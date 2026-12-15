@@ -23,7 +23,9 @@ Progress is saved on your device (localStorage), and the app works offline once 
 |------|------|-----------|
 | AI-200 | Microsoft: Developing AI Cloud Solutions on Azure | 152 |
 | CKA | CNCF: Certified Kubernetes Administrator | 154 |
+| GH-200 | GitHub: GitHub Actions | 155 |
 | CCAR-F | Anthropic: Claude Certified Architect – Foundations | 159 |
+| CCAR-P | Anthropic: Claude Certified Architect – Professional | 156 |
 
 All questions are original practice questions written against the public exam outlines. They are not real exam items.
 

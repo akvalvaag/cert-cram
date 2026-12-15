@@ -1,0 +1,510 @@
+{
+  "questions": [
+    {
+      "id": "g-wf-01",
+      "q": "Where must workflow files live for GitHub Actions to discover them?",
+      "options": [
+        "`.github/workflows/` in the repository, as `.yml` or `.yaml` files",
+        "`.github/actions/` in the repository, as `.yml` or `.yaml` workflow files",
+        "Any folder, as long as the file name ends in `.workflow.yml`",
+        "The repository root, in a single file named `actions.yml`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Workflows are YAML files in `.github/workflows`. Actions (reusable units) can live anywhere, often under `.github/actions` for local ones."
+    },
+    {
+      "id": "g-wf-02",
+      "q": "A workflow should run on pushes to `main`, but only when files under `src/` change. Which trigger does this?",
+      "options": [
+        "`on: push: branches: [main]` with `paths: ['src/**']`",
+        "`on: push: branches: [main]` with `paths-ignore: ['src/**']`",
+        "`on: push: tags: [main]` with `paths: ['src/**']` under the tag",
+        "`on: pull_request: branches: [src/**]` with `types: [main]`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`branches` and `paths` filters combine: the workflow runs only when both match. `paths-ignore` does the opposite."
+    },
+    {
+      "id": "g-wf-03",
+      "q": "You want a button in the Actions tab that starts a deployment and asks for a target environment. Which trigger do you add?",
+      "options": [
+        "`workflow_dispatch` with an `inputs` entry of type `choice`",
+        "`repository_dispatch` with a `types` filter for each environment",
+        "`workflow_call` with an `inputs` entry for the environment",
+        "`schedule` with a cron entry and a `choice` input per run"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`workflow_dispatch` adds a manual \"Run workflow\" button (and API/CLI trigger); its inputs can be strings, booleans, numbers, environments or choices."
+    },
+    {
+      "id": "g-wf-04",
+      "q": "An external system must start a workflow through the REST API with a custom event type and a JSON payload. Which trigger fits?",
+      "options": [
+        "`repository_dispatch`, reading the payload from `github.event.client_payload`",
+        "`workflow_run`, reading the payload from `github.event.workflow_run.inputs` field",
+        "`push`, sending the payload as part of an empty commit's message",
+        "`workflow_call`, reading the payload from the caller's `with:` block"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`repository_dispatch` is triggered by `POST /repos/{owner}/{repo}/dispatches` with an `event_type` and `client_payload`."
+    },
+    {
+      "id": "g-wf-05",
+      "q": "Which cron expression runs a scheduled workflow at 02:30 UTC every weekday?",
+      "options": [
+        "`30 2 * * 1-5`",
+        "`2 30 * * 1-5`",
+        "`30 2 1-5 * *`",
+        "`30 14 * * 0-4`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Cron fields are minute, hour, day of month, month, day of week. Schedules run in UTC (or the time zone you set with `timezone` where supported) on the default branch."
+    },
+    {
+      "id": "g-wf-06",
+      "q": "Job `deploy` must only start after `build` and `test` have both succeeded. What do you add to `deploy`?",
+      "options": [
+        "`needs: [build, test]`",
+        "`after: [build, test]`",
+        "`depends-on: [build, test]`",
+        "`if: build && test`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`needs` creates the dependency. By default a job is skipped if any job it needs fails, unless its `if` uses a status function such as `always()`."
+    },
+    {
+      "id": "g-wf-07",
+      "q": "A cleanup job must run after `test` even if `test` failed, but not if the run was cancelled. Which condition do you use?",
+      "options": [
+        "`if: ${{ !cancelled() }}`",
+        "`if: ${{ success() }}`",
+        "`if: ${{ failure() && cancelled() }}`",
+        "`if: ${{ needs.test.result == 'success' }}`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`!cancelled()` runs for success or failure but not on cancellation. `always()` would also run when the workflow is cancelled."
+    },
+    {
+      "id": "g-wf-08",
+      "q": "How does a step pass a value to later steps in the same job?",
+      "options": [
+        "Append `name=value` to the file at `$GITHUB_OUTPUT` and read `steps.<id>.outputs.name`",
+        "Run `echo \"::set-output name=name::value\"` and read `env.name` in each of the later steps",
+        "Export the variable in the shell; later steps inherit it from the same process",
+        "Write it to `$GITHUB_STEP_SUMMARY` and read it back from `job.summary.name`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Step outputs go in `$GITHUB_OUTPUT` and need a step `id`. `set-output` is deprecated, and each step runs in a new shell process."
+    },
+    {
+      "id": "g-wf-09",
+      "q": "A step sets `BUILD_ID` and every later step in the job needs it as an environment variable. What should the step do?",
+      "options": [
+        "`echo \"BUILD_ID=$id\" >> \"$GITHUB_ENV\"`",
+        "`echo \"BUILD_ID=$id\" >> \"$GITHUB_PATH\"`",
+        "`export BUILD_ID=$id` at the end of the step",
+        "`echo \"BUILD_ID=$id\" >> \"$GITHUB_STATE\"`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Lines written to `$GITHUB_ENV` become environment variables for the following steps of the job. `$GITHUB_PATH` prepends directories to `PATH`."
+    },
+    {
+      "id": "g-wf-10",
+      "q": "Job `build` computes a version number that job `release` needs. How do you pass it?",
+      "options": [
+        "Map a step output to `jobs.build.outputs.version` and read `needs.build.outputs.version`",
+        "Write it to `$GITHUB_ENV` in `build`; all jobs in the same run share environment variables",
+        "Store it in a repository variable with `vars.version` and read it back in `release`",
+        "Read `steps.version.outputs.value` directly from `release`, since step IDs are global"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Jobs run on separate runners. Job outputs (mapped from step outputs) are the way to pass small strings; use artifacts for files."
+    },
+    {
+      "id": "g-wf-11",
+      "q": "A matrix tests on three operating systems and two Node versions. One combination fails, and you want the others to keep running. What do you set?",
+      "options": [
+        "`strategy.fail-fast: false`",
+        "`strategy.max-parallel: 1`",
+        "`continue-on-error: false` on the job",
+        "`strategy.matrix.exclude` for the failing combination"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With `fail-fast` (the default) GitHub cancels in-progress matrix jobs when one fails. Setting it to false lets them all finish."
+    },
+    {
+      "id": "g-wf-12",
+      "q": "You want one extra matrix combination, Node 22 on Windows, with an extra variable `experimental: true`. What do you use?",
+      "options": [
+        "`strategy.matrix.include` with that combination and the extra key",
+        "`strategy.matrix.exclude` listing every other Windows combination",
+        "A second job that copies the matrix and overrides `runs-on`",
+        "`strategy.matrix.extra` with the combination and its variables"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`include` adds combinations or extra keys to existing ones; `exclude` removes combinations. Both work on the expanded matrix."
+    },
+    {
+      "id": "g-wf-13",
+      "q": "Only one deployment to production should run at a time, and a newer run should cancel an older one that's still in progress. What do you add?",
+      "options": [
+        "`concurrency: { group: prod-deploy, cancel-in-progress: true }`",
+        "`strategy: { max-parallel: 1, fail-fast: true }` on the deploy job",
+        "`timeout-minutes: 1` on the deploy job so the old run times out",
+        "`environment: { name: production, queue: latest }` on the job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Runs and jobs in the same concurrency group run one at a time. Without `cancel-in-progress`, the newest pending run waits and older pending ones are cancelled."
+    },
+    {
+      "id": "g-wf-14",
+      "q": "Integration tests need a PostgreSQL database for the duration of the job. What's the simplest way?",
+      "options": [
+        "A `services:` container with the `postgres` image and a health check",
+        "A separate job that runs `postgres` and shares its network with `needs:`",
+        "A composite action that installs PostgreSQL on every runner image",
+        "A `container:` job that runs the tests inside the `postgres` image"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Service containers start alongside the job (Linux runners) and are reachable by service name in container jobs, or on `localhost` with mapped ports otherwise."
+    },
+    {
+      "id": "g-wf-15",
+      "q": "Every `run:` step in a workflow should use `bash` and start in the `app/` folder. What's the cleanest way?",
+      "options": [
+        "`defaults: run: { shell: bash, working-directory: app }` at the workflow level",
+        "`env: { SHELL: bash, PWD: app }` at the workflow level for all of the jobs",
+        "`cd app` at the start of the first step, which then applies to the steps after it",
+        "`runs-on: ubuntu-latest/bash/app` in every job of the workflow"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`defaults.run` sets the shell and working directory for `run` steps in all jobs (or per job). Each step starts a fresh shell, so a `cd` doesn't carry over."
+    },
+    {
+      "id": "g-wf-16",
+      "q": "What is the difference between a reusable workflow and a composite action?",
+      "options": [
+        "A reusable workflow holds whole jobs, while a composite action is a set of steps used inside a job",
+        "A reusable workflow can only be called from the same repository, and a composite action from anywhere",
+        "A composite action can use secrets and environments, while a reusable workflow cannot use either one",
+        "They are the same feature; the name depends on whether the file is in `.github/actions` or not"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Reusable workflows (`on: workflow_call`) are called with `jobs.<id>.uses` and can define jobs, runners and environments. Composite actions bundle steps called with `steps[*].uses`."
+    },
+    {
+      "id": "g-wf-17",
+      "q": "How do you call a reusable workflow in another repository and pass it the caller's secrets?",
+      "options": [
+        "`jobs.deploy.uses: org/repo/.github/workflows/deploy.yml@v1` with `secrets: inherit`",
+        "`steps: - uses: org/repo/.github/workflows/deploy.yml@v1` with `env: ${{ secrets }}`",
+        "`jobs.deploy.uses: org/repo@v1` with `with: { secrets: all }` passed to the workflow",
+        "`jobs.deploy.workflow: org/repo/deploy.yml` with `secrets: copy` from the caller"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Reusable workflows are called at job level with `uses: owner/repo/.github/workflows/file.yml@ref`. Pass secrets explicitly or with `secrets: inherit` (same organization or enterprise)."
+    },
+    {
+      "id": "g-wf-18",
+      "q": "A reusable workflow needs a required string input called `environment`. How does it declare it?",
+      "options": [
+        "Under `on: workflow_call: inputs: environment: { type: string, required: true }`",
+        "Under `on: workflow_dispatch: inputs: environment: { required: true }` alone",
+        "Under `inputs:` at the top level of the workflow file, next to the `jobs:` key it uses",
+        "In an `action.yml` file next to the workflow, with the input and its type"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`workflow_call` defines the reusable workflow's `inputs`, `secrets` and `outputs`. The caller passes values with `with:` and `secrets:`."
+    },
+    {
+      "id": "g-wf-19",
+      "q": "One job builds a binary that a later job in the same workflow run deploys. How do you hand over the file?",
+      "options": [
+        "`actions/upload-artifact` in the first job and `actions/download-artifact` in the second",
+        "`actions/cache` with the run ID as the key in the first job and in the second job",
+        "Write its path to `$GITHUB_OUTPUT` in the first job and read it from `needs` in the second",
+        "Nothing; jobs in the same workflow run share the runner's workspace folder"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Artifacts are for passing build outputs between jobs and keeping them after the run. Caches are for reusing dependencies between runs and can be evicted."
+    },
+    {
+      "id": "g-wf-20",
+      "q": "What makes a good `actions/cache` key for npm dependencies?",
+      "options": [
+        "The runner OS plus a hash of `package-lock.json`, with a `restore-keys` prefix fallback",
+        "The commit SHA, so every commit gets a new cache with only its own dependencies",
+        "A fixed string such as `npm-cache`, so the same cache is always found and restored in each run",
+        "The run number, so that caches never collide between two concurrent workflow runs"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}` changes only when dependencies change; `restore-keys` restores the nearest older cache on a miss."
+    },
+    {
+      "id": "g-wf-21",
+      "q": "Which statements about workflow `env` and `vars` are true? (Select 2)",
+      "options": [
+        "`env` can be set at workflow, job or step level, and the most specific level wins",
+        "`vars` reads configuration variables set on the organization, repository or environment",
+        "`vars` values are masked in logs exactly like the secrets that are stored in the repository",
+        "`env` values set in one job are visible to every other job that runs in the same workflow"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "`env` is scoped to where it's declared. Configuration variables (`vars`) are for non-sensitive settings and are not masked; use secrets for sensitive values."
+    },
+    {
+      "id": "g-wf-22",
+      "q": "Which expression checks that a workflow was triggered by a push to a tag that starts with `v`?",
+      "options": [
+        "`github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')`",
+        "`github.event_name == 'tag' && startsWith(github.ref_name, 'refs/tags/v')`",
+        "`github.event == 'push' && contains(github.tag, 'v*')`",
+        "`github.ref_type == 'branch' && startsWith(github.ref, 'v')`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "For tag pushes, `github.ref` is `refs/tags/<name>` and `github.ref_type` is `tag`. `github.ref_name` holds just the short name."
+    },
+    {
+      "id": "g-wf-23",
+      "q": "A workflow must run after the `CI` workflow completes on `main`, and only if CI succeeded. Which trigger and check do you use?",
+      "options": [
+        "`on: workflow_run` for `CI` with `types: [completed]`, plus `if: github.event.workflow_run.conclusion == 'success'`",
+        "`on: workflow_call` from the last job of `CI`, plus `if: needs.ci.result == 'success'` in the called workflow",
+        "`on: push` to `main` with `needs: CI` on the first job, which waits for that workflow to complete",
+        "`on: check_suite` with `types: [success]` and a `workflow: CI` filter on the check suite event"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`workflow_run` fires when another workflow is requested or completes. The completed event fires for failures too, so check the conclusion."
+    },
+    {
+      "id": "g-wf-24",
+      "q": "A step is flaky, and you want the job to continue (and show as passed) even if that one step fails. What do you set on the step?",
+      "options": [
+        "`continue-on-error: true`",
+        "`if: always()` on the step",
+        "`timeout-minutes: 0`",
+        "`fail-fast: false`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`continue-on-error` lets the job carry on after the step fails; the step's `outcome` is failure but its `conclusion` is success. `if: always()` only controls whether a step runs."
+    },
+    {
+      "id": "g-wf-25",
+      "q": "What's the default maximum time a job can run on a GitHub-hosted runner before it's cancelled, and how do you lower it?",
+      "options": [
+        "6 hours; set `timeout-minutes` on the job or step",
+        "1 hour; set `max-duration` on the job or step",
+        "24 hours; set `timeout` in the workflow's `defaults`",
+        "There's no limit; set `cancel-after` on the job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Jobs on GitHub-hosted runners stop after 6 hours (360 minutes). `timeout-minutes` lowers it per job or step to stop runaway jobs sooner."
+    },
+    {
+      "id": "g-wf-26",
+      "q": "A job should run inside the `node:22` image instead of directly on the runner. What do you add?",
+      "options": [
+        "`container: node:22` on the job",
+        "`services: node:22` on the job",
+        "`runs-on: node:22` on the job",
+        "`image: node:22` on each step"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With `container`, all the job's `run` steps (and container-compatible actions) run in that container on a Linux runner."
+    },
+    {
+      "id": "g-wf-27",
+      "q": "A pull request workflow should run when a PR is opened or updated, but also when the label `run-e2e` is added. Which trigger fits?",
+      "options": [
+        "`pull_request` with `types: [opened, synchronize, reopened, labeled]`",
+        "`pull_request` with `branches: [run-e2e]` and no activity types",
+        "`label` with `types: [created]` and a `pull_request` branch filter on the label",
+        "`push` with `tags: [run-e2e]` and a pull request branch filter"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "By default `pull_request` runs on opened, synchronize and reopened. Adding `labeled` lets you check `github.event.label.name` in an `if`."
+    },
+    {
+      "id": "g-wf-28",
+      "q": "A job deploys to production and must use the secrets and protection rules configured for `production`. What do you add?",
+      "options": [
+        "`environment: production` on the job",
+        "`env: { ENVIRONMENT: production }` on the job",
+        "`secrets: production` at the top of the workflow",
+        "`runs-on: production` on the job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Referencing an environment applies its protection rules (reviewers, wait timer, branch rules) before the job starts and gives the job that environment's secrets and variables."
+    },
+    {
+      "id": "g-wf-29",
+      "q": "How do you add a Markdown summary, such as a test results table, to a workflow run's summary page?",
+      "options": [
+        "Append Markdown to the file at `$GITHUB_STEP_SUMMARY`",
+        "Print Markdown between `::summary::` and `::endsummary::`",
+        "Upload a file named `SUMMARY.md` with `actions/upload-artifact`",
+        "Write it to `$GITHUB_OUTPUT` under the key `summary`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Each step can append GitHub-flavored Markdown to `$GITHUB_STEP_SUMMARY`; the job summaries are shown on the run's summary page."
+    },
+    {
+      "id": "g-wf-30",
+      "q": "Which of these does NOT trigger a new workflow run?",
+      "options": [
+        "A push made by a step using the default `GITHUB_TOKEN`",
+        "A push made with a personal access token of a user account",
+        "A push made by a GitHub App installation token",
+        "A push made by a developer from their own machine"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "To prevent recursive runs, events caused by `GITHUB_TOKEN` don't start new workflows (except `workflow_dispatch` and `repository_dispatch`). Use a GitHub App token if you need that."
+    },
+    {
+      "id": "g-wf-31",
+      "q": "A matrix job needs its matrix built at run time from a list of changed services. How do you do it?",
+      "options": [
+        "Output a JSON array from an earlier job and use `matrix: ${{ fromJSON(needs.plan.outputs.services) }}`",
+        "Set `matrix: dynamic` and write the list of changed services to `$GITHUB_MATRIX` in the first step",
+        "Use `matrix.include: ${{ env.SERVICES }}` with the services listed as a comma-separated string",
+        "Matrices can't be built at run time; create one job per service and use `if` to skip the rest"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`fromJSON` turns a job output string into an array or object, so a planning job can decide the matrix for a later job."
+    },
+    {
+      "id": "g-wf-32",
+      "q": "A secret should be available to a single step, not the whole job. How do you expose it?",
+      "options": [
+        "Set it in that step's `env:` as `${{ secrets.NAME }}`",
+        "Write it to `$GITHUB_ENV` in the step before it runs",
+        "Reference `secrets.NAME` in the job's `outputs:` block",
+        "Add it to the workflow's `defaults.run.env` setting"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Scope secrets as narrowly as possible: step-level `env` (or `with`) passes it only to the step that needs it."
+    },
+    {
+      "id": "g-wf-33",
+      "q": "Which runner label gives you GitHub's latest Ubuntu image?",
+      "options": [
+        "`ubuntu-latest`",
+        "`linux-latest`",
+        "`ubuntu-current`",
+        "`self-hosted-ubuntu`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "GitHub-hosted labels include `ubuntu-latest`, `windows-latest` and `macos-latest`, plus versioned labels such as `ubuntu-24.04` if you want to pin."
+    },
+    {
+      "id": "g-wf-34",
+      "q": "A job should run on `main` pushes but be skipped for pushes to any other branch. What's the right `if`?",
+      "options": [
+        "`if: github.ref == 'refs/heads/main'`",
+        "`if: github.branch == 'main'`",
+        "`if: github.head_ref == 'main'` on push",
+        "`if: env.BRANCH == 'main'` on the job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "For pushes, `github.ref` is the full ref; `github.ref_name` is `main`. `github.head_ref` is only set for pull request events."
+    },
+    {
+      "id": "g-wf-35",
+      "q": "Which statements about the `pull_request` event are true? (Select 2)",
+      "options": [
+        "For PRs from forks, the `GITHUB_TOKEN` is read-only and repository secrets aren't passed",
+        "The workflow runs on the merge commit of the PR branch into the base branch by default",
+        "It always runs with the workflow definition from the base branch, never from the PR",
+        "It gets a write token and the base repository's secrets, even for PRs from forks"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "`pull_request` checks out `refs/pull/N/merge` and uses the PR's workflow file, with restricted permissions for forks. `pull_request_target` runs the base branch's workflow with secrets."
+    },
+    {
+      "id": "g-wf-36",
+      "q": "A Windows job needs to run a PowerShell Core script in one step. What do you set on the step?",
+      "options": [
+        "`shell: pwsh`",
+        "`shell: cmd`",
+        "`runs-on: pwsh`",
+        "`uses: powershell`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`pwsh` is PowerShell Core (the default on Windows runners). Other built-in shells include `bash`, `sh`, `cmd`, `powershell` and `python`."
+    }
+  ]
+}

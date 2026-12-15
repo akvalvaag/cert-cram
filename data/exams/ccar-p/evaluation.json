@@ -1,0 +1,371 @@
+{
+  "questions": [
+    {
+      "id": "p-ev-01",
+      "q": "A team keeps tweaking a prompt based on a few examples they try by hand. What should they do before the next change?",
+      "options": [
+        "Build an eval set of real, representative cases, edge cases included",
+        "Ask the model which version of the prompt it prefers and keep that one",
+        "Ship each version to all users and watch for complaints on the forum",
+        "Freeze the prompt for good, since every change carries the same risk"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Without a measured baseline you can't tell improvements from regressions. Start with real inputs and clear success criteria."
+    },
+    {
+      "id": "p-ev-02",
+      "q": "An extraction task outputs a date and an amount. Which grading method is best?",
+      "options": [
+        "Code-based checks against expected values",
+        "An LLM judge that rates each output from 1 to 10",
+        "A human review of every output, every time",
+        "A count of how many words each output contains"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Use the cheapest reliable grader: exact or normalised matching for structured outputs. Reserve LLM judges and humans for open-ended quality."
+    },
+    {
+      "id": "p-ev-03",
+      "q": "You use an LLM judge to grade support answers. How do you know its grades can be trusted?",
+      "options": [
+        "Compare its grades with human grades on a sample and check agreement",
+        "Use the same model and prompt as the system under test, for consistency",
+        "Ask the judge to explain its grade; a long explanation shows it's reliable",
+        "Run it once on the full set; LLM judges are deterministic and accurate"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Calibrate judges against humans, give them a specific rubric, and re-check when the rubric, model or data changes."
+    },
+    {
+      "id": "p-ev-04",
+      "q": "Prompt B scores 82% and prompt A 80% on a 50-case eval. What should you conclude?",
+      "options": [
+        "Not much yet: the gap may be noise; use more cases or repeated runs",
+        "Prompt B is clearly better and should be shipped to production now",
+        "Prompt A is better, since the earlier prompt is always more stable",
+        "The eval is broken, because two prompts should never score differently"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "One case is 2% here. Check variance across runs and sample size before deciding; look at which cases changed."
+    },
+    {
+      "id": "p-ev-05",
+      "q": "How do you stop prompt regressions reaching production?",
+      "options": [
+        "Run the eval suite in CI on every prompt or model change",
+        "Review each prompt change by reading it carefully in the PR",
+        "Only change prompts on Fridays, when traffic is the lowest",
+        "Keep every prompt in one file so changes are easy to spot"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Treat prompts like code: version them and gate changes on automated evals, with thresholds for key metrics."
+    },
+    {
+      "id": "p-ev-06",
+      "q": "A Q&A system invents policy details that aren't in the source documents. Which changes reduce this? (Select 2)",
+      "options": [
+        "Allow the model to say it doesn't know when the sources don't cover it",
+        "Ask for supporting quotes or citations before the final answer",
+        "Raise the temperature so the model explores more possible answers",
+        "Remove the documents so the model relies on its own knowledge"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Grounding, explicit permission to abstain and quote-first answering cut hallucinations; citations make the grounding verifiable."
+    },
+    {
+      "id": "p-ev-07",
+      "q": "A cheaper model needs three attempts on average to finish a task that the larger one finishes in one. How should you compare cost?",
+      "options": [
+        "By cost per completed task, including retries and extra turns",
+        "By price per million tokens, which shows the cheaper model wins",
+        "By cost of the first attempt, since retries are rare in production",
+        "By latency only, since cost differences are usually too small"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A cheaper request that needs more turns or retries isn't cheaper. Measure end-to-end cost and quality per finished task."
+    },
+    {
+      "id": "p-ev-08",
+      "q": "How do you confirm in production that prompt caching is working?",
+      "options": [
+        "Check `cache_read_input_tokens` in the response usage",
+        "Check whether the responses arrive in under one second",
+        "Check that the answers are identical for identical prompts",
+        "Check the HTTP status code, which is 304 for cache hits"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Usage reports cache writes and reads. Zero reads across repeated identical prefixes means something is invalidating the cache."
+    },
+    {
+      "id": "p-ev-09",
+      "q": "Users say a chat app feels slow. Which metric best reflects that experience for streaming responses?",
+      "options": [
+        "Time to first token",
+        "Total tokens per request",
+        "Requests per minute served",
+        "Average output token price"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With streaming, perceived latency is dominated by time to first token; total time also matters for long outputs and agents."
+    },
+    {
+      "id": "p-ev-10",
+      "q": "An agent reaches the right final answer, but takes 40 tool calls where 6 would do. What should the eval also measure?",
+      "options": [
+        "The trajectory: number and kind of tool calls, cost and time",
+        "Only the final answer, since the path doesn't matter to users",
+        "The length of the system prompt, which drives the tool calls",
+        "The model's confidence score, which predicts the extra calls"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Agent evals should check outcomes and efficiency (and safety of the path), not just whether the end state is correct."
+    },
+    {
+      "id": "p-ev-11",
+      "q": "An agent passes a task 70% of the time. Users need it to succeed every time they run it. Which metric matters most?",
+      "options": [
+        "Consistency across repeated trials (pass^k), not pass@k",
+        "pass@k, since the agent succeeds within a few of its attempts",
+        "Average output length, which correlates with success",
+        "Time to first token on the first attempt of each trial"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "pass@k asks whether any of k tries succeeds; pass^k asks whether all succeed. Customer-facing reliability needs the latter."
+    },
+    {
+      "id": "p-ev-12",
+      "q": "After months of tuning, the prompt scores 98% on the eval but users report more problems. What's a likely cause?",
+      "options": [
+        "Overfitting to the eval; keep a held-out set and refresh it from real traffic",
+        "The model has changed its weights without notice, so scores are no longer valid",
+        "The eval is too large, so the high score hides the problems in the small cases",
+        "Users have changed how they rate answers, so their complaints can be ignored"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tuning against a fixed set can overfit. Hold out test data, sample new production cases and look at failure categories."
+    },
+    {
+      "id": "p-ev-13",
+      "q": "You're migrating to a newer model. What should the evaluation plan include? (Select 2)",
+      "options": [
+        "Re-run the full eval suite and compare against the current model",
+        "Re-check token counts and cost, since tokenizers can differ",
+        "Skip evals, since newer models are always better on every task",
+        "Keep every old prompt workaround, since none can ever hurt"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "New models change behaviour, cost and sometimes API surface. Prompts written for older models may need simplifying."
+    },
+    {
+      "id": "p-ev-14",
+      "q": "How do you keep evaluating quality after launch?",
+      "options": [
+        "Sample live traffic for automated and human grading; track trends",
+        "Re-run the launch eval once a year against the same fixed dataset",
+        "Wait for support tickets, which capture every quality problem",
+        "Ask the model to grade its own answers before showing each one"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Production monitoring catches drift in inputs and behaviour; feed failures back into the eval set."
+    },
+    {
+      "id": "p-ev-15",
+      "q": "A fraud classifier is 99% accurate, but fraud is only 1% of cases. Which metrics should you report instead?",
+      "options": [
+        "Precision and recall (or F1) for the fraud class",
+        "Overall accuracy, broken down by day of the week",
+        "Average response length for each predicted class",
+        "Mean latency, since accuracy is already high"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With imbalanced classes, a model that never flags fraud is 99% accurate. Per-class precision and recall show what matters."
+    },
+    {
+      "id": "p-ev-16",
+      "q": "How should you evaluate the quality of generated summaries?",
+      "options": [
+        "An LLM judge with a specific rubric, checked against human ratings",
+        "Word overlap with a reference summary, used as the only quality measure",
+        "The summary's length compared with the length of the source text",
+        "The number of times each summary mentions the document's title"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Rubrics covering faithfulness, coverage and clarity, graded by a calibrated judge, track quality better than overlap metrics alone."
+    },
+    {
+      "id": "p-ev-17",
+      "q": "Which practice keeps eval results comparable over time?",
+      "options": [
+        "Version the dataset, rubric and grader along with the results",
+        "Rewrite the eval cases every week so they stay fresh and new",
+        "Let each engineer keep their own private copy of the eval set",
+        "Delete old results once a new score is higher than the last"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "If the dataset or grader changes, scores aren't comparable. Version all of it and record which version produced each result."
+    },
+    {
+      "id": "p-ev-18",
+      "q": "How do you pick the `effort` level for a new route?",
+      "options": [
+        "Run the eval at several effort levels; pick the lowest that meets the bar",
+        "Always use the maximum effort, since it can only make answers better",
+        "Always use the lowest effort, since it's the cheapest option that is available",
+        "Ask the model to choose its own effort level in the system prompt"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Effort trades quality for tokens and latency, and the trade-off depends on the workload. Measure it per route."
+    },
+    {
+      "id": "p-ev-19",
+      "q": "Before launching a public-facing assistant, what kind of testing should you add beyond functional evals?",
+      "options": [
+        "Red-teaming for jailbreaks, prompt injection and harmful outputs",
+        "Load testing only, since quality is already covered by the evals",
+        "A spelling check of the system prompt and the tool descriptions",
+        "Nothing else; functional evals cover every risk a launch can have"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Adversarial testing finds failure modes normal cases miss. Turn findings into regression cases in the eval suite."
+    },
+    {
+      "id": "p-ev-20",
+      "q": "What should a tool-use eval check for each test case? (Select 2)",
+      "options": [
+        "Whether the right tool was chosen, or correctly no tool at all",
+        "Whether the tool arguments are valid and correct for the case",
+        "Whether the tool names are written in snake_case or camelCase",
+        "Whether the model called every available tool at least once"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Tool selection and argument accuracy are the core of tool-use quality, alongside handling of tool errors."
+    },
+    {
+      "id": "p-ev-21",
+      "q": "You need to run a 20,000-case eval cheaply. Nobody needs the results within the hour. What do you use?",
+      "options": [
+        "The Message Batches API",
+        "Fast mode, for priority",
+        "One giant combined request",
+        "Streaming for each case"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Batch processing costs about half and doesn't use your real-time rate limits the same way, which suits offline evals."
+    },
+    {
+      "id": "p-ev-22",
+      "q": "An LLM judge compares two answers side by side and prefers the first one shown more often than chance. How do you correct this?",
+      "options": [
+        "Run each comparison in both orders and combine the results",
+        "Always show the newer answer first so it gets the advantage",
+        "Ask the judge to ignore the order in capital letters",
+        "Use a smaller model as the judge, which has no such bias"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Position bias is a known judge failure. Swapping order (and treating disagreement as a tie) removes it."
+    },
+    {
+      "id": "p-ev-23",
+      "q": "Human raters disagree with each other on a third of the cases. What does that tell you?",
+      "options": [
+        "The rubric is unclear; refine it until raters agree well",
+        "The model is inconsistent, so it needs more examples",
+        "The raters are wrong, so all of their scores should be ignored",
+        "Nothing; disagreement is normal and can't be improved"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Low inter-rater agreement means the criteria are ambiguous. Your eval can't be more reliable than its labels."
+    },
+    {
+      "id": "p-ev-24",
+      "q": "You have only 15 real examples. How can you grow the eval set responsibly?",
+      "options": [
+        "Have Claude generate varied and edge cases, and review them by hand",
+        "Copy the 15 examples 100 times so the eval set has 1,500 cases",
+        "Use the model's own outputs as the expected answers for each new case",
+        "Wait until production traffic gives you 1,000 examples to use"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Synthetic cases expand coverage quickly, but humans must check the inputs and expected outputs before they count."
+    },
+    {
+      "id": "p-ev-25",
+      "q": "A small model fails on multi-step legal reasoning no matter how the prompt is phrased. What's the likely diagnosis?",
+      "options": [
+        "Model mismatch: use a more capable model or split it up",
+        "A prompt typo that the eval set hasn't picked up yet",
+        "Too few few-shot examples; 50 more will fix the issue",
+        "Temperature set too low; raising it will add the missing reasoning"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Some tasks exceed a model tier. Error analysis showing consistent reasoning failures points to model choice or decomposition, not wording."
+    },
+    {
+      "id": "p-ev-26",
+      "q": "The eval shows 30 failures. What's the most productive next step?",
+      "options": [
+        "Group the failures by cause and fix the largest category first",
+        "Rewrite the whole prompt from scratch in a single new version",
+        "Switch to the largest model, which will fix all of the failures",
+        "Remove the failing cases from the eval set as too hard to pass"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Error analysis turns failures into targeted changes and shows whether the issue is prompt, retrieval, tools or model."
+    }
+  ]
+}

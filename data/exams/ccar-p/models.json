@@ -1,0 +1,298 @@
+{
+  "questions": [
+    {
+      "id": "p-mo-01",
+      "q": "A product extracts three fields from short receipts at very high volume. Accuracy on the eval is the same for every model tier. Which model do you choose?",
+      "options": [
+        "The smallest, fastest tier, since it meets the bar at the lowest cost",
+        "The most capable tier, since it will always handle surprises much better",
+        "The middle tier, since a middle option is the safest default for production",
+        "Whichever tier has the largest context window, since receipts can be long"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Choose the cheapest model that meets the quality bar on your own eval; revisit if the task or traffic changes."
+    },
+    {
+      "id": "p-mo-02",
+      "q": "A high-volume chat route is too expensive on the main model, but quality matters. What's a good first lever to test before changing models?",
+      "options": [
+        "Lower the `effort` setting and measure quality on the eval",
+        "Raise `max_tokens` so the model finishes its answers in one go",
+        "Remove the system prompt to cut input tokens on every request",
+        "Turn on streaming, which bills output tokens at a lower rate"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Effort trades thoroughness against token spend within one model; chat and classification often hold quality at low or medium effort. Caching is the other early win."
+    },
+    {
+      "id": "p-mo-03",
+      "q": "On current Claude models, how should you enable deeper reasoning for complex tasks?",
+      "options": [
+        "Use adaptive thinking and tune the `effort` level",
+        "Set a fixed `budget_tokens` for thinking on every call",
+        "Ask the model to \"think step by step\" in capital letters",
+        "Raise the `temperature` so it explores more reasoning paths"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Adaptive thinking lets the model decide how much to think; effort controls depth and spend. Fixed thinking budgets are deprecated or rejected on current models."
+    },
+    {
+      "id": "p-mo-04",
+      "q": "A request has a 30,000-token policy manual, a tool list and a user question. How do you order them for prompt caching?",
+      "options": [
+        "Stable content first (tools, system, manual), the question after the cache breakpoint",
+        "The user question first, so the model reads it before the manual and caches the answer",
+        "The manual in the user message and the tools last, since tools change on every request",
+        "Order doesn't matter; the cache matches on content anywhere in the request"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Caching is a prefix match, rendered tools → system → messages. Anything volatile must come after the last cached block."
+    },
+    {
+      "id": "p-mo-05",
+      "q": "Cache hits are always zero although the system prompt is the same on every request. What is a likely cause?",
+      "options": [
+        "Something in the prefix changes per request, e.g. a timestamp in the system",
+        "The system prompt is too short, so the cache keeps it for only 30 seconds",
+        "Caching only works with streaming requests, and these requests aren't streamed",
+        "Each request uses a different `max_tokens`, which is part of the cache key"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Any byte change in the prefix invalidates the cache: timestamps, request IDs, unsorted JSON or a changing tool list. Also check the minimum cacheable length."
+    },
+    {
+      "id": "p-mo-06",
+      "q": "Users of an internal tool send a request roughly every 20 minutes against the same large context. How do you keep cache hits?",
+      "options": [
+        "Use the 1-hour cache TTL instead of the default 5-minute TTL",
+        "Send a dummy request every 4 minutes from every user's client",
+        "Store the cached prompt in the Files API between the requests",
+        "Nothing; cached prefixes last for 24 hours by default anyway"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The default TTL is 5 minutes (refreshed on each hit). The 1-hour option costs more to write but suits traffic with longer gaps."
+    },
+    {
+      "id": "p-mo-07",
+      "q": "How are cached input tokens billed compared with normal input tokens?",
+      "options": [
+        "Cache writes cost more than input; cache reads cost about a tenth",
+        "Cache writes and reads are both free, but the cache has a monthly fee",
+        "Cache reads cost the same as normal input, but are processed faster",
+        "Cache writes cost a tenth, and cache reads cost twice the normal rate"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Writes carry a premium (1.25× for 5 minutes, 2× for 1 hour); reads are about 0.1× the base input price, so caching pays off after a hit or two."
+    },
+    {
+      "id": "p-mo-08",
+      "q": "A prompt includes three examples, and outputs now copy their exact wording too closely. What helps?",
+      "options": [
+        "Make the examples more diverse and say they only illustrate the pattern",
+        "Remove the instructions and keep only the examples in the whole prompt",
+        "Repeat the best example three times so the model learns it well",
+        "Put the examples after the user's question at the very end"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Few-shot examples are powerful; varied, relevant examples wrapped in tags show the pattern without being copied literally."
+    },
+    {
+      "id": "p-mo-09",
+      "q": "A prompt mixes instructions with three long documents. How do you make it clear which part is which?",
+      "options": [
+        "Wrap each document in XML tags, e.g. `<document>`, with its source",
+        "Write the instructions in capital letters so they stand out",
+        "Separate the documents with long rows of dashes and several blank lines",
+        "Put each document in a separate API request and merge answers"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tags such as `<documents>`, `<document>`, `<source>` and `<instructions>` help Claude parse the prompt and let you refer to parts by name."
+    },
+    {
+      "id": "p-mo-10",
+      "q": "Where should very long documents go relative to the question in a long-context prompt?",
+      "options": [
+        "Documents at the top, with the question and instructions at the end",
+        "The question at the top, with the documents at the very end",
+        "The question in the system prompt, with the documents in the user turn",
+        "It makes no difference to quality where the question is placed"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Putting long documents first and the query last noticeably improves response quality. Asking for relevant quotes first also helps."
+    },
+    {
+      "id": "p-mo-11",
+      "q": "Legacy code prefills the assistant turn with `{` to force JSON. It fails on a current model. What's the replacement?",
+      "options": [
+        "Structured outputs with a JSON schema in `output_config.format`",
+        "A higher `temperature`, so the model starts with a brace more often",
+        "A stop sequence of `}` so the model ends the JSON object on time",
+        "A longer prefill, such as `{\"result\":`, which current models accept"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Assistant prefill returns an error on current models. Use structured outputs or system prompt instructions to control the format."
+    },
+    {
+      "id": "p-mo-12",
+      "q": "An agent's quality drops late in long sessions, even though the context window isn't full. What's the best mitigation?",
+      "options": [
+        "Curate context: keep it lean, clear stale tool results, retrieve just in time",
+        "Use a larger context window, so the model can keep everything it has seen",
+        "Repeat the system prompt every few turns so the model never forgets it",
+        "Lower the temperature as the session grows, so outputs stay consistent"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "As context grows, attention spreads thin (\"context rot\"). Treat context as a limited budget: high-signal tokens only, loaded when needed."
+    },
+    {
+      "id": "p-mo-13",
+      "q": "What's the difference between context editing and compaction?",
+      "options": [
+        "Context editing clears old tool results; compaction summarises earlier context",
+        "Context editing summarises earlier turns; compaction deletes the system prompt",
+        "They're the same feature with two names in different SDK languages",
+        "Context editing runs on the client; compaction only runs in the Batches API"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Context editing removes stale tool results (or thinking blocks); compaction replaces earlier history with a summary when a threshold is reached."
+    },
+    {
+      "id": "p-mo-14",
+      "q": "An agent has access to 400 tools, and tool definitions use most of the context. What helps?",
+      "options": [
+        "Tool search: mark most tools `defer_loading` so they're found on demand",
+        "Shorter tool names, which also shrink each of the tool definitions themselves",
+        "Splitting the tools across four API keys of 100 tools each",
+        "Listing the tools in the user message instead of `tools`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With tool search, deferred tools aren't loaded until Claude searches for them, saving context and improving tool selection. At least one tool must stay loaded."
+    },
+    {
+      "id": "p-mo-15",
+      "q": "A prompt written for an older model says \"CRITICAL: You MUST ALWAYS use the search tool\". On a newer model it searches far too often. Why?",
+      "options": [
+        "Newer models follow instructions closely, so heavy emphasis now overtriggers",
+        "Newer models ignore lower-case instructions, so the emphasis is still needed",
+        "The search tool's definition is wrong, and the emphasis has nothing to do with it",
+        "Newer models always search before answering, whatever the prompt says"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Emphasis that compensated for older models' inattention causes overuse on newer ones. State when to use a tool and why, in normal language."
+    },
+    {
+      "id": "p-mo-16",
+      "q": "Why does explaining the reason behind an instruction often work better than a bare rule?",
+      "options": [
+        "The model can generalise from the purpose to cases the rule didn't name",
+        "The model ignores any instruction that comes without a stated reason",
+        "Reasons are cached separately, which cuts the cost of every request",
+        "Reasons count as examples, which turns a zero-shot prompt into few-shot"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "E.g. \"Never use ellipses, because a text-to-speech engine will read this\" lets Claude apply the intent beyond the literal rule."
+    },
+    {
+      "id": "p-mo-17",
+      "q": "An operator must add an instruction (\"switch to concise mode\") mid-conversation without invalidating the cached history. What's supported on current models?",
+      "options": [
+        "Append a `system` role message to `messages` instead of editing `system`",
+        "Edit the top-level `system` prompt; caches ignore any system prompt changes",
+        "Insert the instruction into the first user message of the conversation",
+        "Start a new conversation with the instruction and a summary of history"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Mid-conversation system messages carry operator authority and keep the cached prefix intact. Editing the top-level system prompt invalidates what follows it."
+    },
+    {
+      "id": "p-mo-18",
+      "q": "How do Agent Skills keep the context small while offering many capabilities?",
+      "options": [
+        "Only each skill's name and description load first; the rest loads on demand",
+        "Skills run on a separate model, so they never use the main model's context",
+        "Skills are compressed by the API into a few tokens before they're loaded",
+        "Only one skill can be installed at a time, so the context never grows much"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Progressive disclosure: metadata first, then the full `SKILL.md` and bundled files only when Claude decides the skill is relevant."
+    },
+    {
+      "id": "p-mo-19",
+      "q": "Before migrating a prompt-heavy app to a newer model, finance asks how token costs will change. What do you do?",
+      "options": [
+        "Count tokens for real requests on the new model with the token counting API",
+        "Assume the counts are identical, since every model shares the same tokenizer",
+        "Divide the old token count by the price difference between the two models",
+        "Estimate from the number of words, which is always the same as the tokens"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tokenizers change between model generations; re-baseline with `count_tokens` and real traffic, then apply the new prices."
+    },
+    {
+      "id": "p-mo-20",
+      "q": "A user uploads a scanned PDF with tables and charts and asks questions about it. What's the simplest approach?",
+      "options": [
+        "Send the PDF as a document block; Claude reads its text and visuals",
+        "Convert the PDF to plain text first, since Claude can't read charts",
+        "Describe each chart by hand and add the descriptions to the prompt",
+        "Split each page into a separate request and merge the answers"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Claude accepts PDFs (and images) directly and understands text, tables and charts; the Files API avoids re-uploading the same file."
+    },
+    {
+      "id": "p-mo-21",
+      "q": "Reviewers must be able to check exactly which source passages support each claim in an answer. Which feature fits?",
+      "options": [
+        "Citations on the document blocks, which return the cited text and its location",
+        "A higher effort level, which makes the model quote more of its sources",
+        "Structured outputs with a `sources` field, which the model fills with page numbers",
+        "Prompt caching on the documents, which records which parts were read"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The citations feature returns cited text with character or page locations that you can verify. It can't be combined with structured outputs in one request."
+    }
+  ]
+}

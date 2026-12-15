@@ -1,5 +1,7 @@
 [
-  { "id": "ai-200" },
-  { "id": "cka" },
-  { "id": "ccar-f" }
+  {"id": "ai-200"},
+  {"id": "cka"},
+  {"id": "gh-200"},
+  {"id": "ccar-f"},
+  {"id": "ccar-p"}
 ]

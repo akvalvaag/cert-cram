@@ -1,0 +1,159 @@
+{
+  "questions": [
+    {
+      "id": "p-lc-01",
+      "q": "An executive asks you to promise the assistant will \"never be wrong\". How do you respond?",
+      "options": [
+        "Explain it's probabilistic, share measured error rates and safeguards",
+        "Agree, since a careful enough prompt removes every error the model could make",
+        "Refuse to discuss accuracy, since model quality can't be put into numbers",
+        "Promise it for launch and plan to fix any errors once users report them"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Set expectations with evidence from evals, explain residual risk, and show how human review and monitoring handle it."
+    },
+    {
+      "id": "p-lc-02",
+      "q": "When should success metrics for an AI project be agreed?",
+      "options": [
+        "Before building, tied to the business outcome it serves",
+        "After launch, once you can see which numbers look the best",
+        "Never; AI projects are exploratory and shouldn't be measured",
+        "Only when the project is about to be cancelled for its cost"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Agreed outcome metrics (e.g. handle time, resolution rate, cost per case) plus quality guardrails define what \"working\" means."
+    },
+    {
+      "id": "p-lc-03",
+      "q": "What's a sensible rollout plan for a new AI feature in a large company?",
+      "options": [
+        "Pilot with a small group, expand in stages, and monitor at each step",
+        "Launch to every user at once so feedback arrives as fast as possible",
+        "Keep it internal forever, since external users bring too much risk",
+        "Launch first to the most critical customers, who need it the most"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Staged rollouts with clear go/no-go criteria limit blast radius and build evidence for wider release."
+    },
+    {
+      "id": "p-lc-04",
+      "q": "Anthropic announces a deprecation date for the model your product uses. What should you do?",
+      "options": [
+        "Plan a migration: test the replacement on your evals, switch before the date",
+        "Wait until the date passes, since retired models keep working for a few more years",
+        "Ask users to choose a new model themselves in the product's settings",
+        "Freeze the product and stop changing it until the retirement date"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Track deprecation notices, budget time for evaluation and prompt changes, and migrate before retirement when requests start failing."
+    },
+    {
+      "id": "p-lc-05",
+      "q": "Why pin a specific model ID in production rather than a moving alias?",
+      "options": [
+        "So behaviour only changes when you choose to migrate",
+        "Because aliases are billed at a higher price than specific IDs",
+        "Because aliases don't support tools, caching or streaming",
+        "Because a pinned model never needs to be migrated again"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Pinned IDs make behaviour reproducible and changes deliberate; aliases suit experimentation."
+    },
+    {
+      "id": "p-lc-06",
+      "q": "How should user feedback (thumbs up/down) be used after launch?",
+      "options": [
+        "Review negative cases, categorise them and add them to the eval set",
+        "Count the thumbs-up rate and report it as the accuracy of the system",
+        "Use it to retrain Claude's weights directly for your product",
+        "Ignore it, since users don't know what a correct answer looks like"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Feedback is a signal for finding failure modes; turning examples into eval cases closes the improvement loop."
+    },
+    {
+      "id": "p-lc-07",
+      "q": "Who should be able to change a production system prompt, and how?",
+      "options": [
+        "Through version control, review and evals, like any code change",
+        "Anyone with console access, directly in production, when needed",
+        "Only the model, which can rewrite its own prompt over time",
+        "Only the original author, without review, to keep it consistent"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Prompts change behaviour as much as code does. Manage them with versioning, review, automated evals and rollback."
+    },
+    {
+      "id": "p-lc-08",
+      "q": "Finance asks why the AI bill doubled last month. What's the most useful explanation?",
+      "options": [
+        "Cost per task and volume by feature, with levers to cut it",
+        "The total token count for the month, without a breakdown",
+        "The model's price per million tokens, compared with competitors",
+        "A note that AI costs are unpredictable and can't be explained"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tie spend to business units of work and show levers (caching, batching, model and effort choices, output length) with their expected effect."
+    },
+    {
+      "id": "p-lc-09",
+      "q": "How should AI risks be communicated to a steering committee?",
+      "options": [
+        "A risk register with likelihood, impact, owners and mitigations",
+        "A list of every possible failure without any prioritisation",
+        "A statement that the provider handles all risks of the product",
+        "Nothing until a risk turns into an actual incident in production"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Structured risk tracking makes trade-offs explicit and assigns accountability for mitigations."
+    },
+    {
+      "id": "p-lc-10",
+      "q": "An AI feature is being retired. What must the decommissioning plan cover? (Select 2)",
+      "options": [
+        "Deleting or archiving stored prompts, logs and indexes per retention policy",
+        "Revoking the feature's API keys, credentials and integrations",
+        "Keeping its API keys active in case the feature is needed again",
+        "Leaving its data in place, since retention rules don't apply to AI"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Retirement includes data lifecycle obligations and removing access paths that could be misused later."
+    },
+    {
+      "id": "p-lc-11",
+      "q": "Operations and the AI team disagree about whether the assistant decides refunds or only recommends them. How do you settle it?",
+      "options": [
+        "Agree a written decision boundary with the business owner; build to it",
+        "Let the model decide case by case which refunds it may approve on its own",
+        "Build both modes and let each agent pick whichever one they prefer to use",
+        "Leave it open; the boundary can be decided after the system is launched"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Who decides, who recommends and who approves must be explicit before launch; the harness then enforces it."
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "questions": [
+    {
+      "id": "p-dp-01",
+      "q": "Claude Code keeps using the wrong test command and import style in a repository. What's the first fix?",
+      "options": [
+        "Add a concise `CLAUDE.md` with the build and test commands and conventions",
+        "Tell each developer to repeat the conventions at the start of every session",
+        "Fine-tune a model on the repository so it learns the conventions by itself",
+        "Switch to a larger model tier, which will guess the project's conventions"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`CLAUDE.md` is loaded into every session as project memory. Keep it short and specific; long, stale files dilute it."
+    },
+    {
+      "id": "p-dp-02",
+      "q": "Every PR must be formatted with the project's formatter after Claude edits a file, with no exceptions. What do you use?",
+      "options": [
+        "A `PostToolUse` hook that runs the formatter after file edits",
+        "A line in `CLAUDE.md` asking Claude to run the formatter",
+        "A reminder in the PR template for reviewers to check formatting",
+        "A custom slash command that developers run before committing"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Hooks are deterministic: they run every time, whatever the model decides. Instructions in memory are followed most, but not all, of the time."
+    },
+    {
+      "id": "p-dp-03",
+      "q": "A team repeats the same multi-step release-notes workflow in Claude Code every week. How do they package it for everyone?",
+      "options": [
+        "A skill or custom slash command in the repository",
+        "A long message each developer copies from a wiki page",
+        "A separate fine-tuned model just for release notes",
+        "A shared screen recording of one developer doing it"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Skills and commands in the repository (or a plugin) turn repeated prompts into shared, versioned tools."
+    },
+    {
+      "id": "p-dp-04",
+      "q": "Security wants to stop Claude Code from reading `.env` files or running `curl` across the whole company. Where is this enforced?",
+      "options": [
+        "In managed settings deployed by IT, with deny rules users can't override",
+        "In each repository's `CLAUDE.md`, as a rule that Claude is asked to follow",
+        "In each developer's personal settings, which they configure at onboarding",
+        "In the model's system prompt, which Anthropic updates for each company"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Managed (enterprise) settings take precedence over user and project settings, so permission deny rules hold across the organization."
+    },
+    {
+      "id": "p-dp-05",
+      "q": "How can Claude Code run inside a CI pipeline without an interactive session?",
+      "options": [
+        "Headless mode (`claude -p`), with permissions set for the job",
+        "By opening a terminal UI on the CI runner and waiting for a user",
+        "It can't; Claude Code only works with a person at the keyboard",
+        "By recording a session locally and replaying it on the CI runner"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Print/headless mode runs a single task non-interactively with structured output options; the GitHub Action builds on this."
+    },
+    {
+      "id": "p-dp-06",
+      "q": "A large investigation fills the main Claude Code session's context with log output. What helps?",
+      "options": [
+        "Delegate the investigation to a subagent that returns a short summary",
+        "Paste the logs into the session in smaller pieces over several turns",
+        "Turn off the main session's context window limit for this one task",
+        "Start a new session for each log file and copy answers between them"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents work in their own context and return only what matters, keeping the main conversation focused."
+    },
+    {
+      "id": "p-dp-07",
+      "q": "Every developer should get the team's issue-tracker MCP server in Claude Code automatically when they clone the repository. Where do you configure it?",
+      "options": [
+        "A project-scoped `.mcp.json` in the repository",
+        "Each developer's global user settings, set up by hand",
+        "The repository's README, with steps to install it",
+        "A system prompt that tells Claude where the server is"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Project-scoped MCP configuration is shared through version control; Claude Code asks users to approve project servers."
+    },
+    {
+      "id": "p-dp-08",
+      "q": "A developer is about to ask Claude Code for a large refactor across many modules. What's the best way to start?",
+      "options": [
+        "Use plan mode to agree a plan before any files are changed",
+        "Ask for everything in one go and review the final diff only",
+        "Turn off all permission prompts so the work goes faster",
+        "Ask Claude to change one random module first as a test"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Planning first surfaces misunderstandings cheaply; then implement in verifiable steps with tests."
+    },
+    {
+      "id": "p-dp-09",
+      "q": "Leadership asks whether Claude Code is improving engineering productivity. What should you measure?",
+      "options": [
+        "Delivery outcomes such as cycle time and throughput, alongside quality",
+        "Lines of code generated by Claude, since more code means more output",
+        "The number of prompts each developer sends per day in Claude Code",
+        "Token usage per developer, since higher usage means higher productivity"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Measure outcomes (lead time, PR throughput, defect and incident rates, developer satisfaction), not activity counts."
+    },
+    {
+      "id": "p-dp-10",
+      "q": "Several teams have built useful commands, hooks and skills. How do you distribute them across the company?",
+      "options": [
+        "Package them as plugins in an internal plugin marketplace",
+        "Email the files to every developer once a quarter",
+        "Ask each team to copy them into their repositories by hand",
+        "Merge them all into one huge `CLAUDE.md` for every repo"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Plugins bundle commands, agents, skills, hooks and MCP servers; a marketplace lets teams discover and update them."
+    },
+    {
+      "id": "p-dp-11",
+      "q": "Platform engineering wants visibility into Claude Code usage and cost across teams. What do you set up?",
+      "options": [
+        "Usage analytics and OpenTelemetry metrics exported to your monitoring",
+        "A weekly survey asking developers how many tokens they think they used",
+        "A rule that each developer pastes their session cost into a spreadsheet",
+        "Nothing; the cost per developer can't be measured for Claude Code"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Claude Code can export OpenTelemetry metrics and events, and admins have usage dashboards, so cost and adoption can be tracked."
+    },
+    {
+      "id": "p-dp-12",
+      "q": "A developer wants Claude Code to work on two features at once without them interfering. What's the recommended setup?",
+      "options": [
+        "Separate git worktrees, each with its own Claude Code session",
+        "One session that switches branches back and forth between tasks",
+        "Two sessions in the same folder, editing files at the same time",
+        "One session with both tasks described in a single long prompt"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Worktrees give each session an isolated checkout of the same repository, so parallel work doesn't collide."
+    },
+    {
+      "id": "p-dp-13",
+      "q": "What helps a large engineering organization adopt Claude Code successfully? (Select 2)",
+      "options": [
+        "Internal champions who share workflows and good practices",
+        "Shared, reviewed configurations such as skills and settings",
+        "Requiring every developer to use it for every task right away",
+        "Banning `CLAUDE.md` files so that all sessions behave the same"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Enablement works through examples, shared tooling and guardrails, with measured rollout rather than blanket mandates."
+    }
+  ]
+}

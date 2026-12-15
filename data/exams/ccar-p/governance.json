@@ -1,0 +1,358 @@
+{
+  "questions": [
+    {
+      "id": "p-go-01",
+      "q": "A public chatbot must block abusive or off-topic requests before they reach the main model. What's a cost-effective guardrail?",
+      "options": [
+        "A fast, cheap model call that screens input against a policy first",
+        "A longer system prompt for the main model listing every banned topic",
+        "A keyword block list maintained by hand for every possible attack",
+        "Letting the main model answer, then deleting bad answers each night"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A lightweight screening call (with clear categories and structured output) catches most problems cheaply; layer it with output checks and monitoring."
+    },
+    {
+      "id": "p-go-02",
+      "q": "An email assistant summarises incoming mail and can send replies. Which risk is specific to this design?",
+      "options": [
+        "Indirect prompt injection: an email's text tells the agent to act",
+        "Model drift: the model's weights change as it reads more emails",
+        "Context overflow: emails are always longer than the context window",
+        "Rate limiting: reading emails uses a separate, smaller rate limit"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Content the agent reads is untrusted data. Limit tools, separate reading from acting, and confirm sensitive actions with the user."
+    },
+    {
+      "id": "p-go-03",
+      "q": "A lender wants Claude to help with credit decisions. What does Anthropic's usage policy expect for this kind of high-risk use?",
+      "options": [
+        "A qualified human reviews decisions, and users are told AI is used",
+        "Nothing extra, as long as the model's answers are logged for a year",
+        "That Claude makes final decisions alone, to avoid human bias in them",
+        "That the bank only uses the smallest model tier for these decisions"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "High-risk consumer-facing uses (e.g. finance, legal, healthcare, employment) require human-in-the-loop review and disclosure of AI use."
+    },
+    {
+      "id": "p-go-04",
+      "q": "Support transcripts sent to Claude contain names and card numbers. What should the design do?",
+      "options": [
+        "Minimise and redact sensitive data before it's sent or logged",
+        "Send everything, since the API encrypts data in transit anyway",
+        "Ask the model to forget personal data after each conversation",
+        "Store transcripts in the system prompt so they're kept private"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Data minimisation and redaction reduce exposure in prompts, logs, caches and vector stores; card data also has PCI DSS obligations."
+    },
+    {
+      "id": "p-go-05",
+      "q": "A healthcare customer needs to process protected health information with Claude. What's required?",
+      "options": [
+        "A BAA covering the deployment, and only features covered by it",
+        "Nothing; health data is fine on any plan and with any feature",
+        "A prompt that tells Claude the conversation is HIPAA-protected",
+        "A smaller model, since larger models are not HIPAA-compatible"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HIPAA workloads need a business associate agreement, and not every feature is eligible; check eligibility before designing around it."
+    },
+    {
+      "id": "p-go-06",
+      "q": "A customer exercises their GDPR right to erasure. Which stores must the AI system's design cover? (Select 2)",
+      "options": [
+        "Your vector index and document stores holding their data",
+        "Your application logs and conversation history databases",
+        "The model's weights, which must be retrained without them",
+        "The prompt cache, which keeps their data for many years"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Erasure applies to data you store. Claude isn't trained on API inputs by default, and prompt caches expire within minutes to an hour."
+    },
+    {
+      "id": "p-go-07",
+      "q": "A US federal agency needs Claude in an environment with a FedRAMP authorization. What do you check?",
+      "options": [
+        "Which deployment options hold the required authorization",
+        "Whether the system prompt states the FedRAMP requirements",
+        "Whether the model's training data was gathered in the US",
+        "Whether the agency's users all have US-based IP addresses"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Authorization is a property of the hosting environment (e.g. specific government cloud regions), not of prompts or users."
+    },
+    {
+      "id": "p-go-08",
+      "q": "A resume-screening assistant is being evaluated. What fairness check should be part of it?",
+      "options": [
+        "Compare outcomes across groups with matched qualifications",
+        "Remove the eval cases that mention gender or age from the set",
+        "Ask the model whether it's biased and log what it answers",
+        "Check that the output is the same length for every resume"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Counterfactual or matched-pair tests (same qualifications, different demographic signals) reveal disparate treatment; keep humans in the loop for hiring."
+    },
+    {
+      "id": "p-go-09",
+      "q": "Which transparency practices are appropriate for a customer-facing assistant? (Select 2)",
+      "options": [
+        "Tell users they're talking to an AI, not a person",
+        "Offer a way to reach a human for important issues",
+        "Hide AI use so the experience feels more natural",
+        "Present AI answers as verified expert opinions"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Disclosure and escalation paths build trust and are expected for many use cases; don't overstate reliability."
+    },
+    {
+      "id": "p-go-10",
+      "q": "An auditor asks how a claims agent reached a decision three months ago. What should the system have kept?",
+      "options": [
+        "An audit trail of inputs, tool calls, outputs and human approvals",
+        "Only the final decision, since intermediate steps aren't relevant",
+        "The model's internal weights at the time of the decision",
+        "Nothing; agent decisions can't be reconstructed afterwards"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Structured logs with retention policies (and PII controls) make decisions reviewable and support incident analysis."
+    },
+    {
+      "id": "p-go-11",
+      "q": "A request ends with `stop_reason: \"refusal\"`. What should the application do?",
+      "options": [
+        "Handle it explicitly, e.g. route to a fallback or human; don't loop",
+        "Resend the identical request until a normal answer comes back",
+        "Strip the safety-related words from the prompt and resend it",
+        "Show the user a generic error and silently drop the request"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Refusals are a normal outcome to design for: show an appropriate message, offer escalation, or use a configured fallback; retrying unchanged rarely helps."
+    },
+    {
+      "id": "p-go-12",
+      "q": "Which layers help defend a public assistant against jailbreak attempts? (Select 2)",
+      "options": [
+        "Input screening and output checks against your policies",
+        "Monitoring and rate limits for users who probe repeatedly",
+        "Keeping the system prompt secret as the only defence",
+        "Turning off logging so attackers can't see what failed"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Defence in depth: screens, a clear system prompt, output validation, least-privilege tools, monitoring and abuse limits."
+    },
+    {
+      "id": "p-go-13",
+      "q": "An agent writes and runs code. What's the most important control?",
+      "options": [
+        "Run it in an isolated sandbox with limited network and file access",
+        "Ask the agent to review its own code for safety before each run",
+        "Run it on a developer's laptop so that a person can watch what happens",
+        "Limit the code to 50 lines, since short code can't do any harm"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Treat model-generated code as untrusted: sandbox it, allow-list network destinations, and keep secrets out of reach."
+    },
+    {
+      "id": "p-go-14",
+      "q": "Which data can a team send to an AI provider? Who should decide?",
+      "options": [
+        "A data classification policy, applied by security and legal",
+        "Each developer, based on what the feature needs at the time",
+        "The model, which can tell which data is too sensitive to send",
+        "Nobody; all company data is fine once the contract is signed"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Map data classes to approved deployments, retention settings and controls before building; make it enforceable in the architecture."
+    },
+    {
+      "id": "p-go-15",
+      "q": "A few users run scripts that send thousands of requests per hour to your AI feature. What protects cost and fairness?",
+      "options": [
+        "Per-user rate limits and quotas in your application",
+        "A bigger API rate limit tier so nobody gets throttled",
+        "A system prompt telling users to slow down their use",
+        "Nothing; the provider bills heavy users separately"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Your API limits are shared across your users. Enforce per-user limits and spend controls in your own application."
+    },
+    {
+      "id": "p-go-16",
+      "q": "Different product teams share one Claude organization. How do you separate their keys, limits and spend?",
+      "options": [
+        "Separate workspaces, each with its own keys and limits",
+        "One shared API key, with a team name in each prompt",
+        "Separate model tiers, one assigned to each of the teams",
+        "Separate prompts, which the console bills to each team"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Workspaces scope API keys, rate and spend limits and usage reporting, so teams can be governed independently."
+    },
+    {
+      "id": "p-go-17",
+      "q": "A new AI feature starts giving harmful advice after a prompt change. What should already be in place?",
+      "options": [
+        "A feature flag or quick rollback to the last good prompt",
+        "A weekly review meeting where prompt changes are discussed",
+        "A model with no system prompt, which avoids prompt mistakes",
+        "A contract clause that moves the liability to the provider"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Version prompts and configs, gate them on evals, and keep a kill switch so you can contain problems in minutes."
+    },
+    {
+      "id": "p-go-18",
+      "q": "After a harmful-output incident is contained, what's the most important follow-up?",
+      "options": [
+        "Find the root cause and add the case to the eval and red-team suites",
+        "Delete the logs of the incident to protect the affected users' privacy",
+        "Switch to a different model provider, since this one has failed",
+        "Add the word \"safe\" to the system prompt several more times"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Incidents should produce lasting regression tests and control changes, not one-off fixes."
+    },
+    {
+      "id": "p-go-19",
+      "q": "A coding agent needs to reach a package registry and a test database. How should its network access be configured?",
+      "options": [
+        "An allow list with only the hosts it needs, everything else denied",
+        "Unrestricted access, since blocking hosts breaks agent workflows",
+        "No network at all, with packages pasted into the prompt instead",
+        "Access to the whole corporate network so it can find what it needs"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Least privilege for networking limits data exfiltration and damage if the agent is manipulated."
+    },
+    {
+      "id": "p-go-20",
+      "q": "Users may come to over-trust an assistant's medical-sounding answers. Which mitigations fit? (Select 2)",
+      "options": [
+        "Cite sources and state uncertainty and limits in the answer",
+        "Route clinical decisions to qualified professionals",
+        "Remove all disclaimers so answers sound more confident",
+        "Let the model diagnose conditions to save the users time"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Over-reliance is a recognised failure mode; design the UX and workflow so humans stay accountable for high-stakes decisions."
+    },
+    {
+      "id": "p-go-21",
+      "q": "A company requires that no prompts or outputs be retained by the provider. What should the architect check?",
+      "options": [
+        "Whether a zero-data-retention arrangement applies, and to which features",
+        "Whether prompts can be deleted by sending a second request afterwards",
+        "Whether the provider will train on the data, which settles retention",
+        "Whether the model forgets prompts when the conversation is closed"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ZDR is an organization-level arrangement, and some features (e.g. ones that store files or state) aren't eligible. Design within the eligible set."
+    },
+    {
+      "id": "p-go-22",
+      "q": "A RAG system answers questions about safety regulations. How do you reduce the risk of stating a superseded rule?",
+      "options": [
+        "Keep the index current, show source dates, and cite sources",
+        "Rely on the model's training data, which covers all the rules",
+        "Ask the model to say it's always right about regulations",
+        "Raise the temperature so it mentions several possible rules"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Freshness of the knowledge base, visible provenance and citations let users and reviewers check answers."
+    },
+    {
+      "id": "p-go-23",
+      "q": "A third-party MCP server is proposed for production use. What should the review include?",
+      "options": [
+        "Its source or vendor, the permissions it needs, and what its tools do",
+        "Only the number of tools it offers, since more tools means more value",
+        "Only its response time, since security is handled by the protocol",
+        "Nothing; MCP servers are sandboxed by the client and can't do harm"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "MCP servers run code and can return untrusted content. Vet them like any dependency and grant minimal scopes."
+    },
+    {
+      "id": "p-go-24",
+      "q": "Who should own the decision about which actions an agent may take without approval?",
+      "options": [
+        "The business owner and risk team, written into policy",
+        "The model, which knows best which actions are risky",
+        "The newest developer on the team, as a learning task",
+        "The end users, who can change it in their settings"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Autonomy levels are a governance decision based on impact and reversibility; engineering then enforces them in the harness."
+    },
+    {
+      "id": "p-go-25",
+      "q": "What's the right way to think about the system prompt as a security control?",
+      "options": [
+        "It shapes behaviour but isn't a security boundary; enforce in code",
+        "It's a full security boundary, since the model can never ignore it",
+        "It's secret, so putting credentials in it is safe in production",
+        "It's irrelevant to security, so it can be left empty in production"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Prompts guide the model, but access control, permissions and approvals must be enforced outside the model."
+    }
+  ]
+}

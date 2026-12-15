@@ -1,0 +1,427 @@
+{
+  "questions": [
+    {
+      "id": "g-co-01",
+      "q": "A workflow fails and the logs don't say enough. How do you get detailed step debug logs on the next run?",
+      "options": [
+        "Set the secret or variable `ACTIONS_STEP_DEBUG` to `true`, or re-run with \"Enable debug logging\"",
+        "Add `--verbose` to the `runs-on` label of every job in the workflow you want to debug",
+        "Set `debug: true` under `defaults.run` at the top of the workflow and push a new commit",
+        "Download the logs as a zip file; the debug lines are only included in the downloaded copy"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Step debug logging is controlled by `ACTIONS_STEP_DEBUG` (and runner diagnostics by `ACTIONS_RUNNER_DEBUG`). Re-running with debug logging enabled sets them for that run."
+    },
+    {
+      "id": "g-co-02",
+      "q": "One job in a large matrix failed because of a network blip. What's the quickest way to retry only what failed?",
+      "options": [
+        "Use \"Re-run failed jobs\" on the workflow run",
+        "Push an empty commit to start a new run",
+        "Edit the workflow file and save it unchanged",
+        "Delete the run so GitHub re-queues it again"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "You can re-run all jobs, only failed jobs, or a single job (with its dependents). Re-runs use the same commit and trigger event."
+    },
+    {
+      "id": "g-co-03",
+      "q": "How do you show the status of the `CI` workflow on the `main` branch in your README?",
+      "options": [
+        "Embed the badge URL `.../actions/workflows/ci.yml/badge.svg?branch=main`",
+        "Add `badge: true` to the workflow file so GitHub adds it to the README",
+        "Install the Status Badge action from the Marketplace in a separate job",
+        "Link to the run's summary page; GitHub renders it as a badge automatically"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Each workflow has a badge at `https://github.com/OWNER/REPO/actions/workflows/FILE/badge.svg`, with optional `branch` and `event` parameters."
+    },
+    {
+      "id": "g-co-04",
+      "q": "How long are workflow artifacts and logs kept by default in a public or private repository?",
+      "options": [
+        "90 days, configurable per repository, organization or enterprise, or per artifact",
+        "30 days, with no way to change it short of downloading and re-uploading the files",
+        "Forever, until someone deletes the workflow run or the repository that holds it",
+        "7 days for artifacts and 1 year for logs, set by GitHub for every repository"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The default retention is 90 days. You can lower it (within limits set higher up) or set `retention-days` on `actions/upload-artifact`."
+    },
+    {
+      "id": "g-co-05",
+      "q": "Which `gh` command lists recent runs of the `ci.yml` workflow?",
+      "options": [
+        "`gh run list --workflow ci.yml`",
+        "`gh workflow runs ci.yml --recent`",
+        "`gh actions list --file ci.yml`",
+        "`gh run view --all --name ci.yml`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`gh run list`, `gh run view --log-failed`, `gh run rerun --failed` and `gh run watch` cover most run management; `gh workflow run` dispatches a workflow."
+    },
+    {
+      "id": "g-co-06",
+      "q": "A scheduled workflow in a public repository stopped running. Nothing else changed in the repository for two months. Why?",
+      "options": [
+        "Scheduled workflows are disabled automatically after 60 days without repository activity",
+        "Cron schedules expire after 1,000 runs and must then be renewed in the workflow's settings",
+        "Schedules only run on the default branch while somebody has the Actions tab open",
+        "GitHub pauses all scheduled workflows in public repositories during the weekend"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "In public repositories, scheduled workflows are disabled when there's been no repository activity for 60 days. Re-enable the workflow in the Actions tab."
+    },
+    {
+      "id": "g-co-07",
+      "q": "A workflow uses `actions/checkout@v4`. What does `@v4` refer to?",
+      "options": [
+        "A Git ref (here a major version tag) in the action's repository",
+        "Version 4 of the runner image the action is allowed to run on",
+        "The fourth workflow run that used this action in your repository",
+        "A Marketplace listing ID that GitHub resolves to a release branch"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`uses: owner/repo@ref` accepts a tag, branch or full commit SHA. Major tags like `v4` move to the latest compatible release; a SHA is immutable."
+    },
+    {
+      "id": "g-co-08",
+      "q": "A step shows `Error: Process completed with exit code 127`. What is the most likely cause?",
+      "options": [
+        "A command wasn't found on the runner, e.g. a missing tool or a typo",
+        "The job ran out of memory and the runner killed the step's process",
+        "The step's `GITHUB_TOKEN` lacked permission to write to the repository",
+        "The workflow hit its concurrency limit and the step was cancelled"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Exit code 127 is the shell's \"command not found\". Check the runner image's installed software or add a setup action."
+    },
+    {
+      "id": "g-co-09",
+      "q": "How can a step make a warning appear as an annotation on a specific line of a file in the pull request?",
+      "options": [
+        "Print `::warning file=src/app.js,line=10::Message` to standard output",
+        "Write `warning: src/app.js:10 Message` to the file at `$GITHUB_OUTPUT`",
+        "Return exit code 2, which GitHub reports as a warning on the changed lines",
+        "Upload a file named `annotations.json` as an artifact at the end of the job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Workflow commands such as `::error`, `::warning` and `::notice` accept `file`, `line`, `col` and `title` and appear on the run and in the PR diff."
+    },
+    {
+      "id": "g-co-10",
+      "q": "Which ways can you start a `workflow_dispatch` workflow? (Select 2)",
+      "options": [
+        "The \"Run workflow\" button in the repository's Actions tab",
+        "The REST API or `gh workflow run` with the required inputs",
+        "Commenting `/run` on any pull request in the repository",
+        "Pushing a tag named after the workflow file to the branch"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Manual dispatch works from the UI, the REST API (`POST .../dispatches`) and the CLI; the workflow file must be on the default branch to appear in the UI."
+    },
+    {
+      "id": "g-co-11",
+      "q": "A workflow that worked on `ubuntu-22.04` fails after switching to `ubuntu-latest`. What should you check first?",
+      "options": [
+        "The runner image's software list: `ubuntu-latest` may now point to a newer version with different tools",
+        "The repository's branch protection rules, which apply to each runner label in a different way",
+        "The secret names, because the `ubuntu-latest` runner uses a different secrets store from the others",
+        "The billing plan, because the `ubuntu-latest` runner is only available on paid plans of GitHub"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`-latest` labels move to new OS versions over time. Pin a version label for stability and check the image's release notes."
+    },
+    {
+      "id": "g-co-12",
+      "q": "A job is stuck in \"Queued\" with the message \"Waiting for a runner to pick up this job\". What's a likely cause?",
+      "options": [
+        "No online runner matches the job's `runs-on` labels, e.g. a self-hosted runner is offline",
+        "The workflow file has a YAML syntax error that GitHub only reports once the job has finished",
+        "The job's `GITHUB_TOKEN` expired while it waited and has to be regenerated by an admin",
+        "The repository's artifact storage is full, which blocks new jobs from being scheduled"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Jobs wait until a runner with all requested labels is available. Check the runner's status, labels and runner group access."
+    },
+    {
+      "id": "g-co-13",
+      "q": "Where can you find the full commit SHA, actor and triggering event for a run while it's running?",
+      "options": [
+        "In the `github` context, e.g. `github.sha`, `github.actor` and `github.event_name`",
+        "In the `runner` context, e.g. `runner.sha`, `runner.actor` and `runner.event_name`",
+        "In the `job` context, e.g. `job.sha`, `job.actor` and `job.trigger`",
+        "In the `env` context, which GitHub fills with every event field by default"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The `github` context holds information about the run and event; many values are also available as default environment variables such as `GITHUB_SHA`."
+    },
+    {
+      "id": "g-co-14",
+      "q": "You need to temporarily stop a workflow from running without deleting its file. What do you do?",
+      "options": [
+        "Disable the workflow from the Actions tab or with `gh workflow disable`",
+        "Rename the file's extension from `.yml` to `.yml.off` and keep it in place",
+        "Set `runs-on: none` on every job, which makes the runs skip themselves",
+        "Delete every run of the workflow, which stops it from being triggered"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Disabled workflows keep their file and history but aren't triggered until re-enabled."
+    },
+    {
+      "id": "g-co-15",
+      "q": "Which default environment variable tells a step the path to the checked-out repository?",
+      "options": [
+        "`GITHUB_WORKSPACE`",
+        "`GITHUB_REPOSITORY`",
+        "`RUNNER_TEMP`",
+        "`GITHUB_ACTION_PATH`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`GITHUB_WORKSPACE` is the working directory where `actions/checkout` puts the code. `GITHUB_REPOSITORY` is the `owner/name` string."
+    },
+    {
+      "id": "g-co-16",
+      "q": "A secret's value appears as `***` in the logs. Why?",
+      "options": [
+        "GitHub masks registered secret values wherever they appear in log output",
+        "The secret is empty, and GitHub prints `***` for any empty variable it finds",
+        "Logging was set to the `quiet` level in the repository's Actions settings",
+        "The step failed before it could resolve the secret's value from the store"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Secrets are redacted in logs. Transformed values (e.g. base64-encoded) aren't recognised; mask them yourself with `::add-mask::`."
+    },
+    {
+      "id": "g-co-17",
+      "q": "A workflow referencing an action in another private repository of your organization fails with \"repository not found\". What fixes it?",
+      "options": [
+        "Allow access from other repositories in the action repository's Actions settings",
+        "Make the calling repository public so that it can see the private repository's code",
+        "Add the action repository as a Git submodule of every repository that calls it",
+        "Copy the action's `action.yml` into the calling repository's workflow folder"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Actions and reusable workflows in private or internal repositories can be shared with other repositories in the organization or enterprise through the Access setting."
+    },
+    {
+      "id": "g-co-18",
+      "q": "What's the safest way to use a third-party action from the Marketplace?",
+      "options": [
+        "Review its source and pin it to a full-length commit SHA",
+        "Reference it by `@main` so you always get the latest fixes",
+        "Reference the highest major tag, which can never be moved",
+        "Fork it and reference your fork by its default branch name"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tags and branches can be moved to malicious code; a full commit SHA is immutable. Dependabot can keep SHA pins up to date."
+    },
+    {
+      "id": "g-co-19",
+      "q": "Which statements about the job status functions are true? (Select 2)",
+      "options": [
+        "`success()` is the default condition when a step or job has no `if`",
+        "`always()` runs even when the workflow has been cancelled",
+        "`failure()` returns true only when the current step has failed",
+        "`cancelled()` is true for any job that was skipped by an `if`"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Without an `if`, steps and jobs run only if earlier ones succeeded. `failure()` checks earlier steps or needed jobs, and skipping isn't cancellation."
+    },
+    {
+      "id": "g-co-20",
+      "q": "How do you download the artifacts of a finished run from the command line?",
+      "options": [
+        "`gh run download <run-id>`",
+        "`gh artifact get --run <run-id>`",
+        "`git fetch origin artifacts/<run-id>`",
+        "`gh release download <run-id>`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`gh run download` fetches artifacts (optionally filtered by `--name`). You can also use the run summary page or the REST API."
+    },
+    {
+      "id": "g-co-21",
+      "q": "A step needs to call the GitHub API with the `gh` CLI. How does it authenticate?",
+      "options": [
+        "Set `GH_TOKEN: ${{ github.token }}` in the step's environment",
+        "Run `gh auth login --web` at the start of the step on the runner",
+        "Nothing; `gh` reads the token from the runner's keychain by default",
+        "Pass `--token=GITHUB_TOKEN` as a literal string to each `gh` call"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`gh` reads `GH_TOKEN`. `github.token` (or `secrets.GITHUB_TOKEN`) is the run's automatic token, limited by the workflow's `permissions`."
+    },
+    {
+      "id": "g-co-22",
+      "q": "A run failed with \"Resource not accessible by integration\" when a step tried to comment on a pull request. What's the fix?",
+      "options": [
+        "Grant `pull-requests: write` (or `issues: write`) in the workflow's `permissions`",
+        "Regenerate the `GITHUB_TOKEN` in the repository settings and re-run the job",
+        "Add the GitHub Actions bot to the repository as an outside collaborator with write access",
+        "Move the step to a self-hosted runner, which isn't limited by token scopes"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The error means the `GITHUB_TOKEN` lacks a permission. If `permissions` is set, anything unlisted is `none`; the default may be read-only for the organization."
+    },
+    {
+      "id": "g-co-23",
+      "q": "Where do you look to see how many Actions minutes and how much storage an organization has used?",
+      "options": [
+        "The organization's billing and usage settings (or the usage report)",
+        "The Insights tab of each repository, which shows the minutes used",
+        "The run summary of the most recent workflow run in the organization",
+        "The audit log, filtered to the `actions.minutes` event category"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Billing usage shows minutes (by OS multiplier), storage and spending; you can download a detailed usage report."
+    },
+    {
+      "id": "g-co-24",
+      "q": "A required status check from a workflow is stuck at \"Expected — Waiting for status to be reported\" on a PR. A common cause is:",
+      "options": [
+        "The workflow was skipped by a `paths` or branch filter, so the check never ran",
+        "The PR has too many commits for GitHub to report a status on every one of them",
+        "The repository's Actions minutes reset at the start of the billing period",
+        "The workflow uses a matrix, and required checks can't come from a matrix job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "If a required workflow is filtered out it never reports, and the PR waits forever. Use job-level conditions that report a skipped (passing) status instead."
+    },
+    {
+      "id": "g-co-25",
+      "q": "Which file in a repository can propose workflow templates to every repository in an organization?",
+      "options": [
+        "`workflow-templates/` in the organization's `.github` repository, with a `.properties.json` per template",
+        "`.github/templates/` in every repository, with one `template.yml` per workflow that is offered",
+        "`actions.json` at the root of the organization's default repository, listing every template",
+        "`CODEOWNERS` in the organization's `.github` repository, with a `templates` section in it"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Organization workflow templates live in the public (or, for some plans, private) `.github` repository's `workflow-templates` folder and show up when creating a new workflow."
+    },
+    {
+      "id": "g-co-26",
+      "q": "A step works locally but fails on the runner because a tool expects a newer Node.js. What's the standard fix?",
+      "options": [
+        "Add `actions/setup-node` with the needed `node-version` before the step",
+        "Change `runs-on` to a label with the Node version, such as `node-22-latest`",
+        "Set the `NODE_VERSION` environment variable on the job to the version",
+        "Add `node: 22` to the job's `container` options to update the runner's Node"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Setup actions (`setup-node`, `setup-python`, `setup-java`, `setup-go`...) install the version and add it to `PATH`, often with built-in caching."
+    },
+    {
+      "id": "g-co-27",
+      "q": "A workflow fails before any job starts with \"Invalid workflow file\". Where do you see the exact problem?",
+      "options": [
+        "On the run page, which shows the line and the YAML or expression error",
+        "In the runner's diagnostic logs, which only exist for self-hosted runners",
+        "In the repository's audit log under the `workflows.parse_error` event",
+        "Nowhere; GitHub only reports that the file is invalid, with no details"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Syntax and expression errors are reported on the failed run (and in the editor when you edit the file on GitHub). Tools like `actionlint` catch them before you push."
+    },
+    {
+      "id": "g-co-28",
+      "q": "Which statements about caches created by `actions/cache` are true? (Select 2)",
+      "options": [
+        "Caches not accessed in 7 days are evicted, and older ones go first when the size limit is hit",
+        "A run on a feature branch can restore caches created on the default branch",
+        "Caches are shared between all repositories in an organization that use the same key",
+        "A cache entry can be updated in place by saving a new value under the same key"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Caches are scoped to a repository and branch (with access to the base and default branch). Keys are immutable: save under a new key to update."
+    },
+    {
+      "id": "g-co-29",
+      "q": "You want to see every job of a run and the time each step took. Where do you look?",
+      "options": [
+        "The run's page: select a job to see its steps with their durations",
+        "The repository's Insights tab, under Code frequency for the branch",
+        "The pull request's Files changed tab, under each file that was built",
+        "The organization's audit log, filtered by the run ID of the workflow"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The run page shows the job graph; each job's log lists steps with durations. The run's Usage view shows billable time per job."
+    },
+    {
+      "id": "g-co-30",
+      "q": "A Marketplace action shows a \"Verified creator\" badge. What does that mean?",
+      "options": [
+        "GitHub has verified the publisher organization, not that the code is free of bugs",
+        "GitHub has security-audited the action's code and will keep auditing every release",
+        "The action can only be used by organizations that have been verified by GitHub too",
+        "The action runs in a sandbox with no network access and no access to the secrets"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The badge means GitHub verified the publisher's identity (e.g. a partner organization). You're still responsible for reviewing and pinning what you use."
+    }
+  ]
+}

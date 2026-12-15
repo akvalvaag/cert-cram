@@ -1,0 +1,356 @@
+{
+  "questions": [
+    {
+      "id": "g-se-01",
+      "q": "A workflow deploys to AWS. How should it authenticate without storing long-lived cloud keys in GitHub?",
+      "options": [
+        "OpenID Connect: grant `id-token: write` and trust GitHub's OIDC provider in AWS",
+        "Store an IAM user's access key as an organization secret and rotate it each year",
+        "Use the `GITHUB_TOKEN`, which AWS accepts for repositories it has been linked to",
+        "Put the access key in a repository variable, which is encrypted like a secret"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With OIDC, the job requests a short-lived token from GitHub and exchanges it for cloud credentials; the cloud's trust policy checks claims like repo, branch or environment."
+    },
+    {
+      "id": "g-se-02",
+      "q": "Which claim in GitHub's OIDC token should a cloud trust policy check so that only deployments from the `production` environment get access?",
+      "options": [
+        "The `sub` claim, e.g. `repo:org/app:environment:production`",
+        "The `aud` claim, set to the name of the production environment",
+        "The `iss` claim, which holds the name of the deploying environment",
+        "The `jti` claim, which is the same for every production deployment"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The subject encodes the repository and the ref or environment. `aud` is the intended audience, and `iss` is GitHub's token issuer."
+    },
+    {
+      "id": "g-se-03",
+      "q": "A workflow runs `echo \"Title: ${{ github.event.issue.title }}\"` in a `run` step. What's the risk, and how do you fix it?",
+      "options": [
+        "Script injection; pass the title through an `env` variable and use `\"$TITLE\"` in the script",
+        "Secret leakage; mark the step with `secret: true` so that its output is hidden from the logs",
+        "Nothing; GitHub escapes every expression before it is placed into a shell script",
+        "Rate limiting; cache the issue title so the API isn't called for every new issue"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Expressions are substituted into the script before it runs, so a crafted title can run commands. Environment variables are passed as data, not code."
+    },
+    {
+      "id": "g-se-04",
+      "q": "Why is `pull_request_target` dangerous if the workflow checks out and builds the pull request's code?",
+      "options": [
+        "It runs with the base repository's secrets and a write token, so untrusted code can steal them",
+        "It runs on the fork's runners, which may not have the tools the build needs installed",
+        "It only runs after merge, so broken code reaches the default branch before the checks run",
+        "It ignores the `permissions` block, so the token always gets admin rights on the base repository"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`pull_request_target` runs in the base repository's context. Use it only for trusted tasks such as labelling, never to build or run the PR's code with secrets."
+    },
+    {
+      "id": "g-se-05",
+      "q": "A workflow only needs to read the code and write a comment on pull requests. What `permissions` block follows least privilege?",
+      "options": [
+        "`permissions: { contents: read, pull-requests: write }`",
+        "`permissions: write-all`",
+        "`permissions: { contents: write, pull-requests: write }`",
+        "No `permissions` block, so the token keeps its defaults"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "When `permissions` is set, unlisted scopes are `none`. Declare only what the job needs, at workflow or job level."
+    },
+    {
+      "id": "g-se-06",
+      "q": "A production deployment must be approved by the release managers before it starts. What do you configure?",
+      "options": [
+        "A `production` environment with required reviewers, used by the deploy job",
+        "A branch protection rule on `main` that requires two approving reviews first",
+        "A CODEOWNERS file that lists the release managers for `.github/workflows`",
+        "A `workflow_dispatch` input that asks for the approver's name and email"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Environment protection rules (required reviewers, wait timers, deployment branch and tag rules, custom rules) pause the job until they pass."
+    },
+    {
+      "id": "g-se-07",
+      "q": "Only workflows running on `main` or release tags should be able to deploy to `production`. Where do you set this?",
+      "options": [
+        "In the environment's deployment branches and tags rule",
+        "In the workflow's `on.push.branches` filter for each job",
+        "In the `production` secret's repository access setting",
+        "In the organization's allowed-actions policy settings"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Deployment branch and tag rules stop jobs from other refs using the environment and its secrets, even if someone edits the workflow."
+    },
+    {
+      "id": "g-se-08",
+      "q": "How do you keep actions referenced by commit SHA up to date without tracking each release by hand?",
+      "options": [
+        "Enable Dependabot version updates for the `github-actions` ecosystem",
+        "Switch to `@main` references, which Dependabot then updates for you",
+        "Add a scheduled workflow that runs `git pull` in every action folder",
+        "Turn on automatic updates in each repository's Actions general settings"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Dependabot opens PRs to bump action versions, including SHA pins with a version comment, in `.github/dependabot.yml`."
+    },
+    {
+      "id": "g-se-09",
+      "q": "How can consumers verify that a released binary was built by your workflow from a specific commit?",
+      "options": [
+        "Create artifact attestations (build provenance) and verify them with `gh attestation verify`",
+        "Attach the workflow file to every release so consumers can rebuild the binary themselves and compare",
+        "Sign the release notes with a GPG key that's stored in a repository variable for the workflow",
+        "Publish the SHA-256 of the binary in the README, which proves where the binary came from"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`actions/attest-build-provenance` creates signed SLSA provenance tied to the workflow run, repository and commit, using the job's OIDC identity."
+    },
+    {
+      "id": "g-se-10",
+      "q": "A dependency install step takes 4 minutes on every run. What's the most effective optimisation?",
+      "options": [
+        "Cache the package manager's download directory, keyed on the lock file",
+        "Add `continue-on-error: true` so the install step doesn't block the job",
+        "Split the install step into a separate job that runs at the same time",
+        "Use `max-parallel: 1` so that only one install runs at a time"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Caching dependencies (with `actions/cache` or the built-in `cache` option of setup actions) skips downloads when the lock file hasn't changed."
+    },
+    {
+      "id": "g-se-11",
+      "q": "Documentation-only changes trigger the full 20-minute test suite. How do you avoid that?",
+      "options": [
+        "Add `paths-ignore` for docs (or `paths` for code) to the workflow's triggers",
+        "Set `timeout-minutes: 1` so that the suite stops quickly when only docs change",
+        "Mark the test job with `continue-on-error: true` for documentation changes",
+        "Move the test suite to a schedule that runs it once a night on `main`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Path filters skip the workflow when only matching files change. Be careful with required checks: a skipped workflow doesn't report a status."
+    },
+    {
+      "id": "g-se-12",
+      "q": "Pushes to a pull request branch start a new CI run while the previous one is still running. How do you save runner time?",
+      "options": [
+        "A `concurrency` group per branch (e.g. `ci-${{ github.ref }}`) with `cancel-in-progress: true`",
+        "A `strategy.fail-fast: true` setting, which also cancels any older runs on the same branch",
+        "A scheduled workflow that cancels every run older than five minutes, using the REST API",
+        "Nothing; GitHub automatically cancels older runs of a branch when a new push arrives"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A concurrency group keyed on the branch cancels the superseded run, so only the latest commit is tested."
+    },
+    {
+      "id": "g-se-13",
+      "q": "Which practices reduce the risk from third-party actions? (Select 2)",
+      "options": [
+        "Pin each action to a full commit SHA after reviewing it",
+        "Restrict which actions can run with the organization's allow list",
+        "Always reference the action's default branch to get security fixes",
+        "Give the jobs that use them `permissions: write-all` to avoid failures"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "SHA pins and allow lists limit what code runs. Combine them with a least-privilege `GITHUB_TOKEN` so a compromised action can do less."
+    },
+    {
+      "id": "g-se-14",
+      "q": "A step prints a token it created at run time, and you need it hidden in the logs. What should the step run first?",
+      "options": [
+        "`echo \"::add-mask::$TOKEN\"`",
+        "`echo \"::secret::$TOKEN\" > /dev/null`",
+        "`echo \"::hide-log::true\"`",
+        "`echo \"::stop-commands::\"`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`add-mask` registers a value to be redacted from the rest of the job's logs. Only values known in advance as secrets are masked automatically."
+    },
+    {
+      "id": "g-se-15",
+      "q": "How do you add code scanning to find vulnerabilities in your code on every pull request?",
+      "options": [
+        "Add a CodeQL workflow (default or advanced setup) that runs on pushes and pull requests",
+        "Turn on Dependabot alerts, which also scan the repository's own source code for its bugs",
+        "Add `permissions: security-events: write` to every workflow, which runs a scan",
+        "Enable secret scanning, which reports SQL injection and cross-site scripting issues"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "CodeQL analysis (via `github/codeql-action` or default setup) uploads SARIF results as code scanning alerts and PR annotations."
+    },
+    {
+      "id": "g-se-16",
+      "q": "A workflow must push to a protected branch, but the `GITHUB_TOKEN` is blocked by branch rules. What's the most secure option?",
+      "options": [
+        "A GitHub App with narrow permissions, allowed to bypass the rule, using a short-lived token",
+        "A personal access token from an admin's account with full repo scope, stored as a secret",
+        "Turn off the branch protection rule for the duration of the workflow run, then turn it on",
+        "Give the `GITHUB_TOKEN` admin permission in the workflow's `permissions` block"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "App installation tokens are short-lived, scoped to the installation and auditable; they're preferred over personal tokens tied to one person."
+    },
+    {
+      "id": "g-se-17",
+      "q": "What's the risk of using the output of `actions/cache` restored from a pull request workflow in a release workflow?",
+      "options": [
+        "Cache poisoning: an untrusted run could save a malicious cache that a trusted run restores",
+        "None; caches created in pull request workflows are encrypted for that one pull request only",
+        "The cache counts twice against storage, once for the PR and once for the release run",
+        "Restoring a cache from another workflow is not allowed, so the release workflow fails"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Scope matters: caches from PR branches can't be read by the base branch, but be careful about what trusted workflows restore and keep release builds clean."
+    },
+    {
+      "id": "g-se-18",
+      "q": "A matrix runs 30 combinations but most bugs show up on three. How do you speed up PR feedback without losing coverage?",
+      "options": [
+        "Run the small matrix on pull requests and the full matrix on `main` or on a schedule",
+        "Set `max-parallel: 1` so that the matrix jobs finish in a predictable order on each run",
+        "Remove the matrix and only test one combination, since others rarely fail",
+        "Set `fail-fast: false` so every combination always finishes, even after a failure"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tiering tests keeps PR feedback fast while the full matrix still runs regularly; build the matrix dynamically from the event if needed."
+    },
+    {
+      "id": "g-se-19",
+      "q": "Which statements about secrets in GitHub Actions are true? (Select 2)",
+      "options": [
+        "Secrets aren't passed to workflows triggered by pull requests from forks",
+        "Secrets can't be used directly in `if:` conditions; map them to `env` first",
+        "Secrets can be read by anyone with read access in the repository's settings",
+        "Secrets are returned in plain text by the REST API to repository admins"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Secret values can't be read back from the UI or API (only written). Fork PRs don't receive them (except `GITHUB_TOKEN`, read-only)."
+    },
+    {
+      "id": "g-se-20",
+      "q": "A wait timer is set on an environment. What does it do?",
+      "options": [
+        "Delays the job for a set time after it's triggered, before it can start",
+        "Cancels the job if it runs for longer than the configured time limit",
+        "Waits for the reviewers for this long, then approves the job automatically",
+        "Retries failed deployment jobs after the configured time has passed"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Wait timers (up to 30 days) hold a job before it runs, e.g. to allow a canary to bake; reviewers and branch rules can be combined with it."
+    },
+    {
+      "id": "g-se-21",
+      "q": "Why prefer `permissions` at job level over workflow level when jobs need different access?",
+      "options": [
+        "Each job then gets only what it needs, so a compromised step in one job can do less",
+        "Job-level permissions run faster, because fewer scopes have to be checked at start",
+        "Workflow-level permissions are ignored by GitHub whenever a job matrix is defined",
+        "Only job-level permissions apply to reusable workflows called from that job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Job-level `permissions` override the workflow level for that job, so a write scope can be limited to the one job that needs it."
+    },
+    {
+      "id": "g-se-22",
+      "q": "A Docker image is built in every job of a workflow. How do you speed this up?",
+      "options": [
+        "Use Docker layer caching, e.g. Buildx with the GitHub Actions cache backend",
+        "Run each build with `--no-cache` so the layers are rebuilt in a clean state",
+        "Move the builds to Windows runners, which build Linux images more quickly",
+        "Use `fail-fast: false` so that the builds don't wait for each other to finish"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`docker/build-push-action` with `cache-from: type=gha` and `cache-to: type=gha` reuses unchanged layers between runs. Building once and sharing the image also helps."
+    },
+    {
+      "id": "g-se-23",
+      "q": "What is a safe way to run tests on code from forks while still commenting the results on the pull request?",
+      "options": [
+        "Test with `pull_request` (no secrets), upload results, then comment from a `workflow_run` workflow",
+        "Run everything in `pull_request_target`, checking out the fork's code and running its tests",
+        "Ask contributors to run the tests themselves and paste the results into the pull request as a comment",
+        "Give the `pull_request` workflow `pull-requests: write`, which forks also receive"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Split untrusted work (no secrets, read-only) from privileged work (commenting) and treat the uploaded artifacts as untrusted data in the second workflow."
+    },
+    {
+      "id": "g-se-24",
+      "q": "Which OIDC permission must a job have to request a token from GitHub's OIDC provider?",
+      "options": [
+        "`id-token: write`",
+        "`contents: write`",
+        "`actions: write`",
+        "`deployments: read`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`id-token: write` allows the job to fetch an OIDC JWT; it doesn't grant any extra access to the repository."
+    },
+    {
+      "id": "g-se-25",
+      "q": "Secret scanning push protection is on. What happens when a developer pushes a commit containing a recognised API key?",
+      "options": [
+        "The push is blocked, and the developer must remove the secret or bypass with a reason",
+        "The push succeeds, and GitHub rotates the key with the provider straight away",
+        "The push succeeds, and the key is replaced with `***` in the stored commit",
+        "The push is blocked until the repository's admins have deleted the developer's account"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Push protection stops supported secrets before they reach the repository; bypasses are recorded and can be reviewed."
+    }
+  ]
+}

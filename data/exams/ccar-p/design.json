@@ -1,0 +1,398 @@
+{
+  "questions": [
+    {
+      "id": "p-de-01",
+      "q": "An insurer wants to turn claim emails into structured records: extract fields, validate them against the policy system, then draft a reply. The steps are always the same. Which design fits best?",
+      "options": [
+        "A fixed workflow that chains model calls and code checks between the steps",
+        "An autonomous agent that decides at run time which of the steps to perform",
+        "A multi-agent system with one specialist agent per field that is extracted",
+        "A single prompt that does all three steps in one response, with no checks"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "When the steps are known in advance, a workflow (prompt chaining with programmatic gates) is cheaper, faster and easier to test than an agent."
+    },
+    {
+      "id": "p-de-02",
+      "q": "Analysts ask open-ended questions such as \"why did churn rise in the Nordics last quarter?\" that need an unknown number of queries across several systems. Which approach fits?",
+      "options": [
+        "An agent that plans, calls data tools and iterates until it can answer",
+        "A fixed three-step chain: query sales, query support, write the summary",
+        "A nightly batch job that pre-computes answers to every likely question",
+        "A classifier that routes each question to a pre-written SQL report"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Agents suit open-ended problems where the number and order of steps can't be predicted. Give them good tools, a clear goal and limits."
+    },
+    {
+      "id": "p-de-03",
+      "q": "Each night 40,000 support tickets must be tagged with one of 25 categories. Nobody waits on the result. What's the most cost-effective architecture?",
+      "options": [
+        "Single classification calls through the Message Batches API, with a small model",
+        "An agent per ticket that can look up the customer's history before choosing a tag",
+        "Real-time calls to the most capable model, so the tags are as accurate as possible",
+        "A multi-agent pipeline where a second agent reviews every tag the first one picks"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Simple, non-urgent classification needs a single call per item. Batches cost half the standard price; validate the model tier on an eval before choosing it."
+    },
+    {
+      "id": "p-de-04",
+      "q": "A help desk gets billing questions, technical issues and refund requests, each needing different instructions and tools. Which workflow pattern fits?",
+      "options": [
+        "Routing: classify the request, then send it to a prompt and tools built for that type",
+        "Voting: send every request to three prompts and keep whichever answer appears twice",
+        "Chaining: answer as billing first, then as technical, then as refunds, in that order",
+        "Fan-out: answer each request with all three prompts and show the user every answer"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Routing separates concerns so each downstream prompt can be specialised, and lets cheap categories go to a cheaper model."
+    },
+    {
+      "id": "p-de-05",
+      "q": "A code-migration task needs changes in an unknown set of files that only become clear after reading the codebase. Which pattern fits?",
+      "options": [
+        "Orchestrator-workers: a lead model plans the subtasks and delegates them to workers",
+        "Routing: a classifier picks one of a fixed set of migration prompts for the whole task",
+        "Parallelization: split the repository into equal chunks and process each one blindly",
+        "Prompt chaining: run the same fixed sequence of three prompts against every file"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Orchestrator-workers fits when subtasks can't be predicted up front; the orchestrator decides them from what it finds and combines the results."
+    },
+    {
+      "id": "p-de-06",
+      "q": "A marketing team wants copy refined until it meets a clear brand checklist. Which pattern fits?",
+      "options": [
+        "Evaluator-optimizer: one call drafts, another grades it against the checklist, repeat",
+        "Routing: send the copy to whichever writer prompt best fits the product line and stop",
+        "Sectioning: split the copy into paragraphs and write each one in a separate call",
+        "Voting: generate five drafts and pick the one most similar to the other four drafts"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Evaluator-optimizer works when there are clear evaluation criteria and iterative refinement adds measurable value. Cap the number of loops."
+    },
+    {
+      "id": "p-de-07",
+      "q": "A content-safety review should be robust: a post is flagged if any of three independent checks finds a problem. Which parallelization variant is this?",
+      "options": [
+        "Voting: running the same or similar checks several times and combining the verdicts",
+        "Sectioning: splitting one review into independent subtasks with different instructions",
+        "Chaining: passing each check's output into the next one as part of its input",
+        "Orchestration: letting a lead model decide at run time how many checks to run"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Voting runs the same task several times for confidence or recall. Sectioning splits different subtasks (e.g. one prompt answers while another screens)."
+    },
+    {
+      "id": "p-de-08",
+      "q": "A team proposes a multi-agent research system. What's the main trade-off to put in the design review?",
+      "options": [
+        "It uses many times more tokens than one agent, so it must pay off in breadth or speed",
+        "It can only use the smallest model tier for subagents, which lowers the answer quality",
+        "It can't use tools, because subagents only exchange plain text with the lead agent",
+        "It needs a separate API key for every subagent, which complicates the key rotation"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Multi-agent systems parallelise exploration and isolate context, but token use multiplies. They suit broad, parallelisable, high-value tasks."
+    },
+    {
+      "id": "p-de-09",
+      "q": "A lead agent delegates literature searches to subagents. What should each subagent return?",
+      "options": [
+        "A condensed summary of its findings with sources, not its full context",
+        "Its full transcript, so the lead agent can re-check every step it took",
+        "Only a yes or no, so the lead agent's context stays as small as possible",
+        "Nothing; subagents write directly to the final report without the lead"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents protect the lead's context by doing the reading in their own context and handing back distilled, cited results."
+    },
+    {
+      "id": "p-de-10",
+      "q": "An operations agent can restart services and delete cloud resources. Where should a human approval go?",
+      "options": [
+        "On the destructive tool calls themselves, before they execute",
+        "On the final summary the agent writes once its task is complete",
+        "On every tool call, including reads, so nothing is missed",
+        "Nowhere; a strong system prompt is enough to prevent mistakes"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Gate irreversible or high-impact actions at the point of execution. Approving reads adds friction without much safety."
+    },
+    {
+      "id": "p-de-11",
+      "q": "A customer wants an agent but doesn't want to host the loop, state or a sandbox for tool execution. Which Anthropic option fits?",
+      "options": [
+        "Claude Managed Agents, where Anthropic runs the loop and a per-session sandbox",
+        "The Claude Agent SDK, which Anthropic deploys into the customer's own cloud account",
+        "The Messages API tool runner, which keeps the agent's state on Anthropic's servers",
+        "A Claude Code session left running on a developer's laptop with remote access"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Managed Agents hosts both the harness and the execution environment. The Agent SDK and the tool runner are libraries you host yourself."
+    },
+    {
+      "id": "p-de-12",
+      "q": "A team wants a coding agent with built-in file editing, shell and search tools, running on their own infrastructure. What fits best?",
+      "options": [
+        "The Claude Agent SDK, which packages the Claude Code harness and tools",
+        "The Message Batches API, with one request per file in the repository",
+        "Claude Managed Agents, which requires running on the team's own servers",
+        "A single Messages API call with the whole repository in the prompt"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The Agent SDK gives you Claude Code's loop, built-in tools, hooks, subagents and permissions as a library you deploy."
+    },
+    {
+      "id": "p-de-13",
+      "q": "A legal team has 2 million documents that change daily and wants Claude to answer questions about them. What's the right architecture?",
+      "options": [
+        "Retrieval: index the corpus and put only the relevant passages in each request",
+        "Long context: send the whole corpus in every request, using the full window",
+        "Fine-tuning: train the model on the corpus every night so it knows the content",
+        "Memory: tell the model each new document once so that it remembers them later"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Large, changing corpora need retrieval. Long context suits a bounded set of documents that fits comfortably in the window."
+    },
+    {
+      "id": "p-de-14",
+      "q": "Retrieval misses chunks like \"revenue grew 3%\" because the chunk doesn't say which company or quarter it's about. What improves recall?",
+      "options": [
+        "Contextual retrieval: add short, document-specific context to each chunk before indexing",
+        "Smaller chunks, so that each chunk only holds a single sentence of the source document",
+        "A larger embedding dimension, so the vectors can store the missing company names",
+        "A higher temperature for the model, so that it can guess the missing context"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Prepending context (generated per chunk, made cheap with prompt caching) to both embeddings and a BM25 index, then reranking, substantially reduces failed retrievals."
+    },
+    {
+      "id": "p-de-15",
+      "q": "A chat assistant feels slow: users wait 8 seconds before seeing anything. What's the first design change?",
+      "options": [
+        "Stream the response so text appears as it's generated",
+        "Raise `max_tokens` so the model has room to finish faster",
+        "Add a second model call that checks the answer before showing it",
+        "Move every request to the Message Batches API for priority"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Streaming cuts time to first token for the user. Then consider prompt caching, shorter outputs, lower effort or a faster model, measured on an eval."
+    },
+    {
+      "id": "p-de-16",
+      "q": "A team proposes a cascade: a small model first, escalating to a large one when unsure. What should you measure before building it?",
+      "options": [
+        "Whether one capable model at lower effort meets the bar at a similar cost",
+        "Whether the small model can be prompted to never escalate any of the requests",
+        "Whether the large model is faster than the small one on every single request",
+        "Whether the cascade can share one prompt cache across both of the two models"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Cascades add complexity and lose cache reuse (caches are per model). A single model at lower effort is often simpler and competitive; measure cost per completed task."
+    },
+    {
+      "id": "p-de-17",
+      "q": "An agent sometimes loops for hours on unsolvable tasks. Which design controls help? (Select 2)",
+      "options": [
+        "Clear success criteria and an explicit way to report that it is blocked",
+        "A turn, time or token budget, after which it stops and summarises progress",
+        "A higher temperature so it tries more varied approaches on each new turn",
+        "Removing the tool error messages so that it can't get stuck on failures"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Agents need a definition of done, permission to stop, and budgets (e.g. task budgets or max turns) so runaway loops end gracefully."
+    },
+    {
+      "id": "p-de-18",
+      "q": "An agent's `create_invoice` tool may be retried after a timeout. How do you prevent duplicate invoices?",
+      "options": [
+        "Make the tool idempotent, e.g. with an idempotency key per intended invoice",
+        "Tell the model in the system prompt never to call any tool more than once",
+        "Disable retries in the SDK so that a failed call is never repeated again",
+        "Have the model check the invoice list after each call and delete duplicates"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Side-effecting tools must tolerate retries from the SDK, the agent or the user. Enforce it in the tool, not in the prompt."
+    },
+    {
+      "id": "p-de-19",
+      "q": "A tool call fails because an upstream API returned a 404. How should the harness report it to Claude?",
+      "options": [
+        "As a `tool_result` with `is_error: true` and a clear message, so it can adapt",
+        "By dropping the tool result, so the model doesn't get confused by the failure",
+        "By throwing an exception that ends the conversation with an error for the user",
+        "By returning an empty successful result, so that the model keeps on going"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Error results with actionable messages let Claude retry with different arguments, choose another tool or explain the problem."
+    },
+    {
+      "id": "p-de-20",
+      "q": "A European bank requires that inference runs in the EU. What should the architect check first?",
+      "options": [
+        "Which deployment options and regions (API or cloud platform) meet it",
+        "Whether the system prompt can instruct the model to process data only in the EU",
+        "Whether the model's knowledge cutoff predates the bank's data residency policy",
+        "Whether the prompt cache can be turned off, since caches are stored in the US"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Residency is decided by where the model is served: the Claude API's inference geography controls or a cloud provider's regional deployments. Feature availability varies by platform."
+    },
+    {
+      "id": "p-de-21",
+      "q": "An enterprise already buys all cloud services through AWS and wants to use its existing commitments. Which option fits?",
+      "options": [
+        "Claude through Amazon Bedrock or Claude Platform on AWS, checking features",
+        "The Claude API only, since Claude can't be bought through any cloud marketplace",
+        "Self-hosting Claude's model weights on EC2 GPU instances in the company's account",
+        "Claude through Vertex AI, which is billed through the company's AWS invoices"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Claude is available through cloud platforms. Check that the features you design for (e.g. certain tools or betas) are supported on the chosen platform."
+    },
+    {
+      "id": "p-de-22",
+      "q": "A long-running agent works on a task across many context windows. How should it keep track of progress?",
+      "options": [
+        "Write progress notes to external storage it re-reads, plus compaction",
+        "Keep everything in the context window and hope it never runs out of room",
+        "Start every context window from scratch, with no knowledge of earlier work",
+        "Ask the user to paste a summary of the previous work into each new window"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Durable notes (files, a memory tool, a task list, git history) and server-side compaction let agents continue coherently over long horizons."
+    },
+    {
+      "id": "p-de-23",
+      "q": "What does an \"augmented LLM\" mean as the basic building block of agentic systems?",
+      "options": [
+        "A model enhanced with retrieval, tools and memory that it can use itself",
+        "A model that has been fine-tuned on the company's own private dataset",
+        "A model that runs with a larger context window than its standard version",
+        "A model with a second model attached that rewrites each of its answers"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The augmented LLM can generate its own search queries, choose tools and decide what to remember; workflows and agents are built from it."
+    },
+    {
+      "id": "p-de-24",
+      "q": "A stakeholder wants Claude to apply a VAT rate table that never changes and has no exceptions. What do you recommend?",
+      "options": [
+        "Plain code: deterministic rules don't need a model, and code is exact",
+        "A long system prompt listing the whole table, so that the model can apply it",
+        "A fine-tuned model that has memorised the VAT table for all of the countries",
+        "An agent that looks up the rate on the web each time, to stay up to date"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Use LLMs where judgment, language or ambiguity is involved. Deterministic logic belongs in code, often as a tool the model can call."
+    },
+    {
+      "id": "p-de-25",
+      "q": "During peak hours, some requests fail with overload or rate-limit errors. What belongs in the design? (Select 2)",
+      "options": [
+        "Retries with exponential backoff that honour `retry-after`",
+        "Graceful degradation, e.g. a queue or fallback for non-urgent work",
+        "Retrying immediately in a loop until the request goes through",
+        "Sending each request to several accounts at once and keeping one"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "The SDKs retry with backoff by default. Design for degradation: queue or batch non-urgent work, and plan capacity and rate limits ahead of launch."
+    },
+    {
+      "id": "p-de-26",
+      "q": "A multi-tenant SaaS app uses one vector index for all customers. How do you stop one tenant's documents reaching another tenant's prompts?",
+      "options": [
+        "Filter by tenant in the retrieval query, enforced by the application",
+        "Tell the model in the system prompt to ignore other tenants' documents",
+        "Ask the model to check each passage's tenant ID before using it",
+        "Rely on the embeddings, which keep different tenants far apart"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Access control must be enforced before content reaches the model. Prompt instructions are not a security boundary."
+    },
+    {
+      "id": "p-de-27",
+      "q": "Claude's output feeds a downstream system that requires valid JSON matching a schema. What's the most reliable design?",
+      "options": [
+        "Structured outputs with a JSON schema, plus validation in the consuming code",
+        "A system prompt saying \"respond only in JSON\", plus a regex that fixes errors",
+        "Prefilling the assistant turn with `{` so the model starts the JSON object",
+        "A second model call that converts the free-text answer into the JSON format"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Structured outputs constrain the response to the schema. Assistant prefill isn't supported on current models; validate anyway as defence in depth."
+    },
+    {
+      "id": "p-de-28",
+      "q": "Several teams want their own Claude-based tools (Claude Code, a desktop assistant, custom agents) to reach the same internal ticketing system. What's the most reusable integration?",
+      "options": [
+        "One MCP server for the ticketing system that every client can connect to",
+        "A separate custom tool written into each team's own agent, copied as needed",
+        "A shared system prompt that tells each model the ticketing system's URL",
+        "A nightly export of all tickets pasted into each team's knowledge base"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "MCP standardises how tools and data are exposed to models, so one server serves many MCP-capable clients with consistent permissions."
+    }
+  ]
+}

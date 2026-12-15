@@ -1,0 +1,482 @@
+{
+  "questions": [
+    {
+      "id": "g-en-01",
+      "q": "An organization only wants to allow actions it wrote itself plus actions by GitHub and verified Marketplace creators. Where do you set this?",
+      "options": [
+        "The organization's Actions policies: allow its own actions plus selected non-organization actions",
+        "Each repository's branch protection rules, with a rule that blocks unverified action references",
+        "A CODEOWNERS entry for `.github/workflows/` in every repository that asks the security team to review",
+        "The organization's Dependabot settings, with a rule that blocks pull requests for unverified actions"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Actions permissions at enterprise, organization or repository level can allow all, only local, or local plus selected actions (GitHub-created, verified creators, and listed patterns)."
+    },
+    {
+      "id": "g-en-02",
+      "q": "An enterprise sets an Actions policy that only allows enterprise-owned actions. Can an organization in it allow all Marketplace actions?",
+      "options": [
+        "No; an organization can only be as strict or stricter than the enterprise policy",
+        "Yes; organization settings always override the enterprise settings for its repos",
+        "Yes, but only for public repositories inside that organization of the enterprise",
+        "Only if the organization owner asks GitHub Support to grant an exception for it"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Policies cascade down: enterprise → organization → repository. Lower levels can restrict further but can't loosen what's set above."
+    },
+    {
+      "id": "g-en-03",
+      "q": "A secret should be available to 12 specific repositories in an organization and no others. What do you create?",
+      "options": [
+        "An organization secret with repository access set to \"Selected repositories\"",
+        "A repository secret in each of the 12 repositories, all set to the same value",
+        "An enterprise secret with an allow list that names the 12 repositories",
+        "An environment called `selected` in the organization, holding the secret"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Organization secrets can be granted to all repositories, private and internal ones, or a selected list, so you manage one value in one place."
+    },
+    {
+      "id": "g-en-04",
+      "q": "A secret named `API_KEY` exists at the organization, repository and environment level. A job uses `environment: prod`. Which value does it get?",
+      "options": [
+        "The environment secret, because the most specific level wins",
+        "The organization secret, because the widest level always wins",
+        "The repository secret, because environments can't override it",
+        "None; the workflow fails because the secret name is ambiguous"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Precedence is environment, then repository, then organization. The same rule applies to configuration variables."
+    },
+    {
+      "id": "g-en-05",
+      "q": "Self-hosted runners for the payments team must only be usable by the payments repositories. What do you configure?",
+      "options": [
+        "A runner group with access limited to the payments repositories",
+        "A unique label on the runners that only payments workflows know about",
+        "A branch protection rule on the runners' default branch of each repo",
+        "A firewall rule on the runners that blocks every other repository's IP"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Runner groups control which organizations, repositories and even which workflows may use a set of runners. Labels only route jobs; they don't restrict access."
+    },
+    {
+      "id": "g-en-06",
+      "q": "What network access does a self-hosted runner need?",
+      "options": [
+        "Outbound HTTPS to GitHub; no inbound ports have to be opened",
+        "An inbound port 443 open from GitHub's published IP address ranges",
+        "A site-to-site VPN between the runner's network and GitHub's network",
+        "Inbound SSH from GitHub, which connects to start each queued job"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The runner application polls GitHub over outbound HTTPS (long polling), so it works behind firewalls and NAT without inbound rules."
+    },
+    {
+      "id": "g-en-07",
+      "q": "Why shouldn't you attach self-hosted runners to a public repository?",
+      "options": [
+        "Anyone could open a pull request that runs their code on your machine",
+        "Self-hosted runners can't check out the code of public repositories",
+        "GitHub charges extra minutes for public jobs that run on self-hosted runners",
+        "Public repositories can only use the `ubuntu-latest` GitHub runners"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Fork pull requests can run arbitrary code on the runner, which may persist between jobs and reach your network. Use GitHub-hosted runners for public repositories."
+    },
+    {
+      "id": "g-en-08",
+      "q": "Each job on your self-hosted runners must start on a clean machine, with nothing left over from earlier jobs. What do you use?",
+      "options": [
+        "Ephemeral runners (`--ephemeral`) that take one job and are then removed",
+        "A `post` cleanup step in every workflow that deletes the runner's work folder",
+        "A nightly scheduled workflow that reboots every runner in the runner group",
+        "The `clean: true` option of `actions/checkout`, which also resets the OS"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Ephemeral runners register for a single job and deregister afterwards, typically created on demand by an autoscaler."
+    },
+    {
+      "id": "g-en-09",
+      "q": "You want self-hosted runners on Kubernetes that scale with the number of queued jobs. What does GitHub recommend?",
+      "options": [
+        "Actions Runner Controller (ARC) with runner scale sets",
+        "A Kubernetes CronJob that starts ten runners every hour",
+        "A `services:` block that adds runner Pods for each job",
+        "The cluster autoscaler watching the runners' CPU usage"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ARC is GitHub's Kubernetes operator for autoscaling ephemeral runners based on job demand."
+    },
+    {
+      "id": "g-en-10",
+      "q": "Which labels does a newly registered Linux x64 self-hosted runner get by default?",
+      "options": [
+        "`self-hosted`, `linux` and `x64`",
+        "`ubuntu-latest` and `self-hosted`",
+        "`runner`, `default` and `linux`",
+        "None, until an admin adds labels"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Default labels describe the runner type, OS and architecture. Add custom labels (e.g. `gpu`) and target them with `runs-on: [self-hosted, linux, gpu]`."
+    },
+    {
+      "id": "g-en-11",
+      "q": "A team needs GitHub-hosted runners with more CPU and memory, and a fixed IP range for a partner's firewall. What do you use?",
+      "options": [
+        "Larger runners, with static IP addresses assigned to them",
+        "Self-hosted runners placed in GitHub's own IP address ranges",
+        "The `ubuntu-latest-xl` label, available on every plan",
+        "A matrix that splits the job across smaller runners"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Larger runners (Team and Enterprise plans) offer more resources, GPU options, static IP ranges and Azure private networking, managed in runner groups."
+    },
+    {
+      "id": "g-en-12",
+      "q": "How are Actions minutes counted for private repositories on standard GitHub-hosted runners?",
+      "options": [
+        "With multipliers: Linux 1x, Windows 2x and macOS 10x",
+        "The same for every OS: one minute is one minute",
+        "By the number of steps, not by how long they take",
+        "Only for macOS; the Linux and Windows minutes are always free"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Included minutes are consumed faster on Windows and macOS. Standard runners in public repositories are free."
+    },
+    {
+      "id": "g-en-13",
+      "q": "An organization keeps exceeding its included Actions minutes. How do you control extra spending?",
+      "options": [
+        "Set a budget or spending limit for Actions in the billing settings",
+        "Lower the artifact retention period to one day for every repository",
+        "Disable workflow badges, which count against the minutes for each view",
+        "Switch all workflows to `workflow_dispatch` so they can't run on a push"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Budgets and spending limits stop or alert on paid usage beyond the included minutes and storage."
+    },
+    {
+      "id": "g-en-14",
+      "q": "Where do you set default retention for artifacts and logs for every repository in an organization?",
+      "options": [
+        "In the organization's Actions settings, under artifact and log retention",
+        "In each workflow's `defaults:` block, using a `retention-days` setting per job",
+        "In the organization's `.github` repository, in a `retention.yml` file",
+        "Retention can only be set for each artifact, with `retention-days`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Enterprise, organization and repository settings set the default (up to the limit above). `retention-days` on an upload can only shorten it."
+    },
+    {
+      "id": "g-en-15",
+      "q": "A security team must make sure a scanning workflow runs on every pull request in every repository, without editing each repository. What do you use?",
+      "options": [
+        "An organization ruleset that requires the workflow to pass before merging",
+        "A workflow template in the `.github` repository, offered to new workflows",
+        "An organization secret that contains the scanning workflow's YAML file",
+        "A runner group that only accepts jobs from the scanning workflow's repo"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Rulesets can require workflows from a central repository to run and pass on targeted repositories and branches. Templates only help people start a workflow."
+    },
+    {
+      "id": "g-en-16",
+      "q": "What does a workflow template need so that it shows up when someone creates a new workflow in your organization?",
+      "options": [
+        "A YAML file and matching `.properties.json` in the `.github` repository's `workflow-templates` folder",
+        "A YAML file with `template: true` in any repository that the organization has marked as internal",
+        "A Marketplace listing for the workflow, published and verified from the organization's account",
+        "A YAML file in the `.github/workflows` folder of every repository, with the `on` section empty"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Templates can use `$default-branch` and `$protected-branches` placeholders; the properties file sets the name, description, icon and file patterns."
+    },
+    {
+      "id": "g-en-17",
+      "q": "What is the default `GITHUB_TOKEN` permission setting you should choose for new organizations?",
+      "options": [
+        "Read-only repository contents and packages; workflows request more with `permissions`",
+        "Read and write access to all scopes, so that every workflow keeps working as it is",
+        "No permissions at all, with the token disabled until each repository turns it back on",
+        "Admin access to the repository, since only admins can merge the pull requests"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Least privilege: restrict the default to read and let each workflow or job declare the extra scopes it needs."
+    },
+    {
+      "id": "g-en-18",
+      "q": "Workflows should not be able to approve their own pull requests. Which setting controls this?",
+      "options": [
+        "\"Allow GitHub Actions to create and approve pull requests\" in the Actions settings",
+        "\"Require a pull request before merging\" in each repository's branch protection rules",
+        "\"Require signed commits\" in the organization's repository rulesets for every repo",
+        "\"Restrict who can dismiss pull request reviews\" in each repository's branch rules"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With that setting off, the `GITHUB_TOKEN` can't create or approve pull requests, so a workflow can't satisfy review requirements by itself."
+    },
+    {
+      "id": "g-en-19",
+      "q": "First-time contributors open pull requests from forks. How do you stop workflows running on them until a maintainer has checked the code?",
+      "options": [
+        "Require approval for fork pull request workflows from first-time (or all outside) contributors",
+        "Turn off GitHub Actions for the repository whenever a pull request comes from a fork",
+        "Add `if: github.actor != 'first-timer'` to every job of every workflow in the repository",
+        "Move every workflow to `pull_request_target`, which never runs for pull requests from forks"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The fork pull request workflow settings let you require a maintainer's approval before runs start, for first-time contributors or all outside collaborators."
+    },
+    {
+      "id": "g-en-20",
+      "q": "On GitHub Enterprise Server without internet access, how can workflows use actions from GitHub.com?",
+      "options": [
+        "Sync the actions you need into the instance with the `actions-sync` tool",
+        "Reference them as normal; the server downloads them through its proxy",
+        "Install them as runner plugins on every self-hosted runner in the instance",
+        "They can't; air-gapped instances only run actions written from scratch"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With GitHub Connect, the instance can use actions from GitHub.com directly. Without internet access, `actions-sync` copies selected action repositories in."
+    },
+    {
+      "id": "g-en-21",
+      "q": "What does GitHub Enterprise Server need before you can turn GitHub Actions on?",
+      "options": [
+        "External blob storage (e.g. Azure Blob, Amazon S3 or MinIO) for artifacts, logs and caches",
+        "A GitHub.com organization linked to the instance, which then hosts the instance's runners",
+        "A Kubernetes cluster where the server runs its own built-in pool of hosted runners",
+        "Nothing; Actions is turned on by default with storage on the appliance's data disk"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Actions on GHES stores artifacts, logs and caches in external storage, and jobs run on self-hosted runners you provide."
+    },
+    {
+      "id": "g-en-22",
+      "q": "Where can an organization owner see who created, updated or removed an organization secret?",
+      "options": [
+        "In the organization's audit log, filtered on the secret events",
+        "In the Actions tab of the organization's `.github` repository, under Secrets",
+        "In the secret's settings page, which lists every value it had",
+        "Nowhere; secret changes aren't recorded anywhere in GitHub"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The audit log records Actions events such as secret and variable changes, runner registration and policy changes; it can be streamed to a SIEM."
+    },
+    {
+      "id": "g-en-23",
+      "q": "Which statements about configuration variables (`vars`) are true? (Select 2)",
+      "options": [
+        "They can be defined at the organization, repository and environment level",
+        "They suit non-sensitive settings, because their values aren't masked in logs",
+        "They're encrypted with libsodium and can only be read by GitHub Actions jobs",
+        "They're passed to workflows that run on pull requests from forks only"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Variables are plain configuration values with the same precedence rules as secrets. Use secrets for anything sensitive."
+    },
+    {
+      "id": "g-en-24",
+      "q": "Your self-hosted runners have automatic updates turned off. What do you need to keep in mind?",
+      "options": [
+        "You must update them yourself soon after each release, or they stop getting jobs",
+        "Nothing; GitHub supports every runner version for as long as it stays registered",
+        "They'll be deleted from the organization the first time a new version is released",
+        "GitHub updates the runner's operating system and tools instead of the runner app"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "GitHub only queues jobs to supported runner versions. With auto-update disabled (common for container images), you must update within the grace period."
+    },
+    {
+      "id": "g-en-25",
+      "q": "Who manages the operating system and installed software of GitHub-hosted runners?",
+      "options": [
+        "GitHub, which publishes and regularly updates the runner images",
+        "Your organization, which patches the images at every login",
+        "The workflow author, who must install every tool in each job",
+        "Microsoft Azure, which you configure in your Azure subscription"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "GitHub maintains the runner images (in the `actions/runner-images` repository) and documents the included software."
+    },
+    {
+      "id": "g-en-26",
+      "q": "An enterprise wants all GitHub-hosted runner traffic to go through its Azure virtual network to reach private resources. What feature fits?",
+      "options": [
+        "Azure private networking for GitHub-hosted runners",
+        "A self-hosted runner group named `azure-private`",
+        "Static IPs for standard runners in every repository",
+        "A VPN step at the start of every job in the workflow"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Azure private networking injects GitHub-hosted runners into your Azure VNet subnet, so they reach private resources and follow your network policies."
+    },
+    {
+      "id": "g-en-27",
+      "q": "What's the default cache storage limit for a repository, and what happens when it's reached?",
+      "options": [
+        "10 GB; the least recently used caches are evicted to make room",
+        "1 GB; new caches fail to save until someone deletes the old ones",
+        "100 GB; the oldest workflow runs and their logs are deleted first",
+        "Unlimited; caches are billed as artifact storage for each repository"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Repositories get 10 GB of cache storage by default. Caches are also evicted if not accessed in 7 days."
+    },
+    {
+      "id": "g-en-28",
+      "q": "A runner group should only run jobs from one specific reusable deployment workflow. Is that possible?",
+      "options": [
+        "Yes; runner groups can be restricted to selected workflows",
+        "No; runner groups can only be restricted to whole repositories",
+        "Only with a label that the workflow file has to match",
+        "Only on GitHub Enterprise Server, not on GitHub.com"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Runner groups (Enterprise plans) can limit use to specific workflows, e.g. a reusable workflow at a pinned ref, which helps protect deployment runners."
+    },
+    {
+      "id": "g-en-29",
+      "q": "Which statements about sharing actions from a private repository are true? (Select 2)",
+      "options": [
+        "Access can be granted to repositories in the same organization (or enterprise)",
+        "The setting lives in the action repository's Actions settings, under Access",
+        "Workflows in public repositories can use it once access has been granted",
+        "The action has to be published to the Marketplace as a private listing first"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Private and internal repositories can share actions and reusable workflows within the organization or enterprise, but not with public repositories or other organizations."
+    },
+    {
+      "id": "g-en-30",
+      "q": "A self-hosted runner should run its jobs as an unprivileged user. Why does this matter?",
+      "options": [
+        "Workflow code runs with the runner's permissions, so limiting them limits the damage",
+        "GitHub refuses to send any job to a runner that has administrator privileges on the host",
+        "Unprivileged runners use fewer billable minutes than the ones with admin rights",
+        "It doesn't matter; jobs always run in an isolated sandbox on self-hosted runners"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Self-hosted runners don't sandbox jobs. Least-privilege accounts, ephemeral machines and network segmentation limit what a malicious job can reach."
+    },
+    {
+      "id": "g-en-31",
+      "q": "An organization wants to stop workflows from using a specific action that has a known vulnerability. What's the quickest way?",
+      "options": [
+        "Block it in the allowed-actions policy, e.g. with a `!owner/action@*` pattern",
+        "Delete the action's repository from GitHub, using the organization's admin rights",
+        "Ask every repository owner to remove the reference and track it in a spreadsheet",
+        "Add the action to the repositories' `.gitignore`, which blocks it from running"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The allow-list policy accepts patterns, including blocks prefixed with `!`, so runs that reference the action fail until it's removed or updated."
+    },
+    {
+      "id": "g-en-32",
+      "q": "Which runners can be shared across all organizations of an enterprise?",
+      "options": [
+        "Enterprise-level self-hosted or larger runners, assigned through runner groups",
+        "Only repository-level runners, which are copied automatically to each of the organizations",
+        "None; every runner belongs to exactly one organization of the enterprise",
+        "Any runner whose label is `enterprise`, without any further configuration"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Runners registered at the enterprise level are shared with organizations through enterprise runner groups; organizations can then limit them further."
+    },
+    {
+      "id": "g-en-33",
+      "q": "What's a reason to use an organization-level reusable workflow for deployments instead of letting every team write their own?",
+      "options": [
+        "One reviewed workflow enforces the same steps, approvals and security settings everywhere",
+        "Reusable workflows run on dedicated GitHub hardware that's faster than any other runner",
+        "Reusable workflows don't use Actions minutes, so a central one cuts every team's bill",
+        "Teams can't see the logs of a reusable workflow, so the deployment details stay secret"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Centralised reusable workflows give consistency and governance; combined with rulesets and runner group workflow restrictions, they enforce how deployments happen."
+    },
+    {
+      "id": "g-en-34",
+      "q": "How can an enterprise use GitHub.com actions on GitHub Enterprise Server when the server has internet access?",
+      "options": [
+        "Enable automatic access to GitHub.com actions through GitHub Connect",
+        "Install the Marketplace app on the server's management console",
+        "Clone each action into the workflows folder of every repository",
+        "Register GitHub.com as an extra self-hosted runner for the server instance"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With GitHub Connect, workflows on GHES can use actions from GitHub.com on demand. Local copies with the same name take precedence."
+    }
+  ]
+}

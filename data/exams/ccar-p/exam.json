@@ -1,0 +1,17 @@
+{
+  "id": "ccar-p",
+  "vendor": "Anthropic",
+  "code": "CCAR-P",
+  "name": "Claude Certified Architect – Professional",
+  "description": "Scenario-based: solution design, models and context engineering, integration, evaluation and optimization, governance and safety, developer enablement, and lifecycle management.",
+  "source": "Based on the published CCAR-P domains and weights (updated 7 December 2026). Original practice questions, not real exam items.",
+  "domains": [
+    { "id": "design", "name": "Solution Design & Architecture", "weight": "18%", "file": "design.json" },
+    { "id": "models", "name": "Claude Models, Prompting & Context Engineering", "weight": "13%", "file": "models.json" },
+    { "id": "integration", "name": "Integration", "weight": "21%", "file": "integration.json" },
+    { "id": "evaluation", "name": "Evaluation, Testing & Optimization", "weight": "17%", "file": "evaluation.json" },
+    { "id": "governance", "name": "Governance, Safety & Risk Management", "weight": "16%", "file": "governance.json" },
+    { "id": "devprod", "name": "Developer Productivity & Operational Enablement", "weight": "8%", "file": "devprod.json" },
+    { "id": "lifecycle", "name": "Stakeholder Communication & Lifecycle Management", "weight": "7%", "file": "lifecycle.json" }
+  ]
+}

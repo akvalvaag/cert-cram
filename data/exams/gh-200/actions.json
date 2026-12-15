@@ -1,0 +1,427 @@
+{
+  "questions": [
+    {
+      "id": "g-ac-01",
+      "q": "Which three types of custom actions can you build?",
+      "options": [
+        "JavaScript, Docker container, and composite actions",
+        "JavaScript, Python, and PowerShell script-based actions",
+        "Workflow, job, and step actions for each level",
+        "Public, private, and internal Marketplace actions"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "JavaScript actions run directly on the runner, Docker actions run in a container (Linux runners only), and composite actions combine several steps."
+    },
+    {
+      "id": "g-ac-02",
+      "q": "What's the name of the metadata file that defines an action's inputs, outputs and how it runs?",
+      "options": [
+        "`action.yml` (or `action.yaml`)",
+        "`workflow.yml` in the action folder",
+        "`package.json` with an `action` key",
+        "`.github/action-metadata.json`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Every action has an `action.yml` with `name`, `description`, `inputs`, `outputs`, `runs` and optional `branding`."
+    },
+    {
+      "id": "g-ac-03",
+      "q": "In a JavaScript action's `action.yml`, what does the `runs` section look like?",
+      "options": [
+        "`runs: { using: 'node20', main: 'dist/index.js' }` with an optional `pre`/`post`",
+        "`runs: { using: 'javascript', script: 'src/index.js' }` with an optional `setup`",
+        "`runs: { shell: 'node', run: 'node index.js' }` like any `run` step would use",
+        "`runs: { image: 'node:20', entrypoint: 'index.js' }` with an optional `args`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "JavaScript actions name a supported Node runtime in `using` and an entry file in `main`. `pre` and `post` scripts run before and after the job."
+    },
+    {
+      "id": "g-ac-04",
+      "q": "A JavaScript action has `node_modules` dependencies. How do you make sure they're available when the action runs?",
+      "options": [
+        "Bundle the code and its dependencies into one file (e.g. with `ncc` or esbuild) and commit it",
+        "List the dependencies in `action.yml`; the runner runs `npm install` before the action starts",
+        "Add a setup step in each calling workflow that runs `npm install` inside the action's folder",
+        "Publish the action to npm; GitHub pulls it from the registry together with all its dependencies"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The runner doesn't install dependencies for actions. Either commit `node_modules` or, better, bundle everything into a `dist` file."
+    },
+    {
+      "id": "g-ac-05",
+      "q": "Inside a JavaScript action, how do you read the input `name` and fail the step cleanly if something goes wrong?",
+      "options": [
+        "`core.getInput('name')` and `core.setFailed(message)` from `@actions/core`",
+        "`process.argv.name` and `process.exit(0)` with the error message printed",
+        "`github.inputs.name` and `throw new Error()` inside the action's main file",
+        "`env.INPUT` and `console.error()` from Node's built-in modules"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The toolkit's `@actions/core` reads inputs (also available as `INPUT_<NAME>` variables), sets outputs, masks values and sets the failure status and message."
+    },
+    {
+      "id": "g-ac-06",
+      "q": "How does a JavaScript action set an output called `version`?",
+      "options": [
+        "`core.setOutput('version', value)`",
+        "`core.exportVariable('version', value)`",
+        "`process.env.OUTPUT_VERSION = value`",
+        "`core.setState('version', value)`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`setOutput` writes to `$GITHUB_OUTPUT`. `exportVariable` sets an environment variable for later steps, and `setState` passes data to the action's own `post` script."
+    },
+    {
+      "id": "g-ac-07",
+      "q": "Which is true about Docker container actions?",
+      "options": [
+        "They only run on Linux runners, and start slower than JavaScript actions",
+        "They run on any runner OS, using Docker Desktop installed on each image",
+        "They can't take inputs, because a container has no access to the step's `with:`",
+        "They run inside the job's container when the job uses `container:` already"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Docker actions need a Linux runner with Docker. Building or pulling the image adds start-up time, but you control the whole environment."
+    },
+    {
+      "id": "g-ac-08",
+      "q": "In a Docker action's `action.yml`, how do you pass the input `who` to the container's entrypoint as an argument?",
+      "options": [
+        "`runs: { using: docker, image: Dockerfile, args: ['${{ inputs.who }}'] }`",
+        "`runs: { using: docker, image: Dockerfile, env: { ARGS: who } }` in the file",
+        "`runs: { using: docker, image: Dockerfile, cmd: inputs.who }` in the file",
+        "Nothing; inputs are passed to the entrypoint as arguments in alphabetical order"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`args` become the container's `CMD` arguments. Inputs are also available inside the container as `INPUT_WHO` environment variables."
+    },
+    {
+      "id": "g-ac-09",
+      "q": "What must every `run` step in a composite action specify?",
+      "options": [
+        "`shell`, such as `bash` or `pwsh`",
+        "`id`, so the outputs can be read",
+        "`name`, to appear in the job's log",
+        "`working-directory` for the step"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Composite actions don't inherit the workflow's `defaults.run.shell`, so every `run` step must set `shell`."
+    },
+    {
+      "id": "g-ac-10",
+      "q": "How does a composite action expose a value computed in one of its steps as the action's output?",
+      "options": [
+        "Map it in `outputs.<name>.value: ${{ steps.<id>.outputs.<name> }}` in `action.yml`",
+        "Write it to `$GITHUB_ENV`; composite actions turn all environment variables into outputs",
+        "Call `core.setOutput()` from the last step of the composite action as a shell command",
+        "List the step's ID in `outputs.from` so that GitHub copies all of the step's outputs"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Composite action outputs need an explicit `value` expression that references a step output."
+    },
+    {
+      "id": "g-ac-11",
+      "q": "A composite action needs a script that lives next to its `action.yml`. How does a step find it reliably?",
+      "options": [
+        "Use `${{ github.action_path }}` (or `$GITHUB_ACTION_PATH`) as the folder",
+        "Use a relative path, because steps run inside the action's folder by default",
+        "Use `$GITHUB_WORKSPACE`, which always points to the folder of the action",
+        "Use `$RUNNER_TEMP/action`, where GitHub copies the files of every action"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Steps run in the workspace (the caller's repository). `github.action_path` points to where the action's files were downloaded."
+    },
+    {
+      "id": "g-ac-12",
+      "q": "How should you version an action so users can choose between stable updates and fixed releases?",
+      "options": [
+        "Publish semver releases (`v1.2.3`) and move a major tag (`v1`) to the latest compatible one",
+        "Keep only a `main` branch and tell users to reference it, so they always run the newest code",
+        "Create a new repository for every release, named after its version, so references never change",
+        "Bump the version in `action.yml`; GitHub resolves `@latest` to the highest version in the file"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Users can pin `@v1` for compatible updates, `@v1.2.3` for a fixed release, or a SHA for immutability. Never break compatibility within a major tag."
+    },
+    {
+      "id": "g-ac-13",
+      "q": "What does an action need before you can publish it to the GitHub Marketplace? (Select 2)",
+      "options": [
+        "A public repository with the `action.yml` file at the root",
+        "A unique action name that doesn't clash with existing names",
+        "A paid GitHub plan and a verified domain for the account",
+        "A Docker image pushed to the GitHub Container Registry"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Marketplace actions need a public repository with a single `action.yml` at the root (no workflow files required) and a unique name; you publish by drafting a release."
+    },
+    {
+      "id": "g-ac-14",
+      "q": "What does the `branding` key in `action.yml` control?",
+      "options": [
+        "The icon and colour shown for the action on the Marketplace",
+        "The name shown for each step that uses the action in the log",
+        "The license of the action's code shown on the Marketplace",
+        "The publisher's verified badge shown next to the action name"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`branding.icon` (a Feather icon name) and `branding.color` style the Marketplace listing."
+    },
+    {
+      "id": "g-ac-15",
+      "q": "An action's input has `required: true` but no `default`, and a workflow doesn't pass it. What happens?",
+      "options": [
+        "The runner logs a warning; the action must check the value itself",
+        "The workflow fails to start, with an error before any job runs",
+        "The step is skipped and reported as neutral on the run's summary",
+        "The input is set to the string `undefined` and the step continues"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`required` is advisory: the runner warns, and the action gets an empty string. Use `core.getInput(name, { required: true })` to fail properly."
+    },
+    {
+      "id": "g-ac-16",
+      "q": "You want to test a local action in the same repository as the workflow. How do you reference it?",
+      "options": [
+        "Check out the repository, then `uses: ./.github/actions/my-action`",
+        "`uses: local/my-action@main` without checking out the repository",
+        "`uses: ${{ github.repository }}/my-action` with a matching version tag",
+        "`run: action ./my-action` as a normal step that calls the action"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Local actions are referenced by path relative to the workspace, so the repository must be checked out first."
+    },
+    {
+      "id": "g-ac-17",
+      "q": "A JavaScript action needs to clean up a temporary resource even if the main step fails. What do you add?",
+      "options": [
+        "A `post` script in `runs`, optionally with a `post-if` condition",
+        "A `finally` block around the action's main function call",
+        "An `always: true` flag on the action's `runs` definition",
+        "A second action that every calling workflow runs with `if: always()`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`post` runs at the end of the job; by default it runs `always()`. `core.saveState`/`getState` passes data from main to post."
+    },
+    {
+      "id": "g-ac-18",
+      "q": "Which toolkit package helps a JavaScript action call the GitHub REST or GraphQL API with the run's token?",
+      "options": [
+        "`@actions/github`, which provides an authenticated Octokit client",
+        "`@actions/core`, which provides an `api.request()` helper function",
+        "`@actions/exec`, which runs `curl` against the API with the token",
+        "`@actions/io`, which has a built-in HTTP client for the GitHub API"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`github.getOctokit(token)` returns an authenticated client, and `github.context` holds the event payload, repo and ref."
+    },
+    {
+      "id": "g-ac-19",
+      "q": "Which `using` values are valid in an action's `runs` section? (Select 2)",
+      "options": [
+        "`composite`",
+        "`docker`",
+        "`bash`",
+        "`workflow`"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Valid values are a supported Node runtime (e.g. `node20`), `docker` and `composite`."
+    },
+    {
+      "id": "g-ac-20",
+      "q": "A Docker action should use a prebuilt image instead of building one each run. What do you put in `runs.image`?",
+      "options": [
+        "`docker://ghcr.io/org/tool:1.4.0`",
+        "`Dockerfile:ghcr.io/org/tool:1.4.0`",
+        "`image: pull ghcr.io/org/tool:1.4.0`",
+        "`registry=ghcr.io/org/tool:1.4.0`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`docker://` references a public image (pulled at run time); a path to a `Dockerfile` makes the runner build it. Prebuilt images start faster."
+    },
+    {
+      "id": "g-ac-21",
+      "q": "An action needs to make a secret available to later steps but keep it out of the logs. What should it do?",
+      "options": [
+        "Call `core.setSecret(value)` (`::add-mask::`) before outputting or logging the value",
+        "Base64-encode the value, since GitHub doesn't log encoded values of a secret",
+        "Write the value only to `$GITHUB_STEP_SUMMARY`, which isn't part of the logs",
+        "Name the output so it starts with `SECRET_`, which GitHub then masks automatically"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Values generated at run time aren't known secrets. Mask them before they could be printed. Be careful passing secrets as outputs at all."
+    },
+    {
+      "id": "g-ac-22",
+      "q": "How should an action report a non-fatal problem that users should notice?",
+      "options": [
+        "`core.warning(message)`, which creates a warning annotation",
+        "`console.log('WARNING: ' + message)` in plain text to the log",
+        "Exit with code 1, which GitHub reports as a warning by default",
+        "Set the output `warning` to the message and leave it to the user"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`core.warning`, `core.error` and `core.notice` create annotations (with optional file and line properties) visible on the run summary."
+    },
+    {
+      "id": "g-ac-23",
+      "q": "Which statements about composite actions are true? (Select 2)",
+      "options": [
+        "They can call other actions with `uses:` inside their steps",
+        "They run on any runner OS, as long as the steps' commands are available",
+        "They can define their own jobs and `runs-on` for each of their steps",
+        "They can read the caller's secrets through the `secrets` context directly"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Composite actions are steps inside the caller's job. They can't define jobs, and secrets must be passed in as inputs."
+    },
+    {
+      "id": "g-ac-24",
+      "q": "A breaking change is needed in your action. What's the right release approach?",
+      "options": [
+        "Release it as a new major version (`v2`) and keep `v1` working for existing users",
+        "Push it to the `v1` tag so that every user gets it automatically on their next run",
+        "Delete the old tags so users are forced to read the release notes and update",
+        "Change the default branch to `v2`, which moves all users to the new release"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Users pinned to `@v1` expect compatibility. Ship breaking changes under a new major tag and document how to migrate."
+    },
+    {
+      "id": "g-ac-25",
+      "q": "How can you test a JavaScript action's logic before publishing it?",
+      "options": [
+        "Unit test the code, then run the action from a workflow in its own repository with `uses: ./`",
+        "Publish a draft listing to the Marketplace, which runs a set of tests on every release",
+        "Run `gh action test`, which simulates every event type on your local machine",
+        "There's no way; actions can only be tested by other repositories that use them"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Combine unit tests with an integration workflow that runs the action from the same repository. Tools like `act` can run workflows locally too."
+    },
+    {
+      "id": "g-ac-26",
+      "q": "Inside a Docker action, where is the caller's checked-out repository available?",
+      "options": [
+        "At `/github/workspace`, mounted as the container's working directory",
+        "Nowhere; Docker actions only see the files that are listed in their `inputs`",
+        "At `/repo`, but only if the caller sets `mount: true` on the step",
+        "At `/home/runner/work`, copied into the image when it's built"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The runner mounts `GITHUB_WORKSPACE` at `/github/workspace` and sets it as the working directory, along with other mounted paths such as the file commands."
+    },
+    {
+      "id": "g-ac-27",
+      "q": "Users of your action report it broke when GitHub deprecated an old Node runtime. What do you change?",
+      "options": [
+        "Update `runs.using` to a supported Node version, test, and release a new version",
+        "Nothing; the runner picks the newest Node version for every action automatically",
+        "Add `actions/setup-node` to the action's `action.yml` before its main script",
+        "Tell users to set `NODE_VERSION` in their workflow's environment variables"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The `using` value decides the runtime. When GitHub deprecates one, update it, verify compatibility, and move your version tags."
+    },
+    {
+      "id": "g-ac-28",
+      "q": "Where should a reusable action live if many repositories in your organization use it but it must not be public?",
+      "options": [
+        "In an internal or private repository whose Actions access setting allows the organization",
+        "In a public repository, because private actions can't be used from other repositories",
+        "In the `.github` repository's `workflow-templates` folder, next to the templates",
+        "Copied into each repository that uses it, since there's no other way to share it"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Private and internal repositories can share actions and reusable workflows within the organization or enterprise through the repository's Actions access setting."
+    },
+    {
+      "id": "g-ac-29",
+      "q": "What do you get from the input's `deprecationMessage` field in `action.yml`?",
+      "options": [
+        "A warning in the run's log when a workflow still uses that input",
+        "An error that stops any workflow which still uses that input",
+        "A note shown only on the Marketplace listing, next to that input's description",
+        "An automatic pull request to every repository using the input"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`deprecationMessage` lets you phase inputs out gently: workflows that set it get a warning with your message."
+    },
+    {
+      "id": "g-ac-30",
+      "q": "A composite action should run a step only when its input `upload` is `true`. How do you write the condition?",
+      "options": [
+        "`if: inputs.upload == 'true'` on the step",
+        "`if: env.UPLOAD == true` on the step itself",
+        "`if: with.upload` on the step",
+        "`when: upload` on the step"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Composite actions read their inputs from the `inputs` context. Action inputs are strings, so compare against `'true'`."
+    }
+  ]
+}

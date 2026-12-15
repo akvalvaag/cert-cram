@@ -1,0 +1,15 @@
+{
+  "id": "gh-200",
+  "vendor": "GitHub",
+  "code": "GH-200",
+  "name": "GitHub Actions",
+  "description": "Authoring and managing workflows, consuming and troubleshooting them, building actions, managing Actions across an enterprise, and securing and optimizing automation.",
+  "source": "Based on the GH-200 skills measured as of January 2026. Original practice questions, not real exam items.",
+  "domains": [
+    { "id": "workflows", "name": "Author and manage workflows", "weight": "20–25%", "file": "workflows.json" },
+    { "id": "consume", "name": "Consume and troubleshoot workflows", "weight": "15–20%", "file": "consume.json" },
+    { "id": "actions", "name": "Author and maintain actions", "weight": "15–20%", "file": "actions.json" },
+    { "id": "enterprise", "name": "Manage GitHub Actions for the enterprise", "weight": "20–25%", "file": "enterprise.json" },
+    { "id": "security", "name": "Secure and optimize automation", "weight": "10–15%", "file": "security.json" }
+  ]
+}
