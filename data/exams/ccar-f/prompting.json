@@ -1,0 +1,427 @@
+{
+  "questions": [
+    {
+      "id": "cc-pr-01",
+      "q": "Your review prompt says \"check that comments are accurate\" and produces many false positives. Which rewrite best improves precision?",
+      "options": [
+        "\"Be conservative and only report findings you're highly confident in\"",
+        "\"Flag a comment only when its claim contradicts what the code does\"",
+        "\"Check every comment very carefully before deciding to report it\"",
+        "\"Report at most three comment issues per file you review\""
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Explicit categorical criteria beat vague instructions. \"Be conservative\" or confidence-based filtering doesn't reliably improve precision."
+    },
+    {
+      "id": "cc-pr-02",
+      "q": "Why do instructions like \"only report high-confidence findings\" fail to reduce false positives?",
+      "options": [
+        "They aren't specific criteria for what to report or skip",
+        "The model ignores any instruction that mentions confidence",
+        "They make the response exceed `max_tokens`",
+        "They only work together with extended thinking"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Generic caution doesn't define what counts as an issue. Specific categories (report bugs and security issues; skip minor style) do."
+    },
+    {
+      "id": "cc-pr-03",
+      "q": "One category (naming style) has a high false-positive rate and developers are starting to ignore all findings. What's the recommended short-term action?",
+      "options": [
+        "Keep it on; developers will get used to filtering the noise",
+        "Temporarily disable that category while you improve its prompt",
+        "Turn off every category until all prompts have been rewritten",
+        "Ask Claude to attach a confidence score to each style finding it reports"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "High-false-positive categories erode trust in accurate ones. Disable them temporarily while fixing the prompt."
+    },
+    {
+      "id": "cc-pr-04",
+      "q": "Severity labels are inconsistent across reviews. What's the best fix?",
+      "options": [
+        "Let the model choose severity freely and average it over runs",
+        "Define each severity level with concrete code examples",
+        "Use a single severity level so labels can't disagree",
+        "Raise the temperature so the model explores more options"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Explicit severity criteria with concrete examples per level produce consistent classification."
+    },
+    {
+      "id": "cc-pr-05",
+      "q": "Detailed instructions still produce inconsistently formatted findings. What's the most effective technique?",
+      "options": [
+        "Few-shot examples of the exact output format",
+        "Even longer and more detailed written instructions",
+        "Lowering `max_tokens` so the output is shorter",
+        "Setting `tool_choice` to \"auto\" for every request"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Few-shot examples showing location, issue, severity and suggested fix are the most effective way to get consistent format."
+    },
+    {
+      "id": "cc-pr-06",
+      "q": "What makes few-shot examples for ambiguous cases most effective?",
+      "options": [
+        "50 or more examples so that every possible kind of input is covered at least once",
+        "2–4 targeted examples explaining why one action beats the alternatives",
+        "Several examples that all show the same easy, typical case",
+        "Examples given without any explanation, so the model infers the rules"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A few targeted examples that show the reasoning let the model generalise judgment to new cases."
+    },
+    {
+      "id": "cc-pr-07",
+      "q": "How do few-shot examples help with patterns you didn't anticipate?",
+      "options": [
+        "The model generalises the demonstrated judgment to new cases",
+        "They don't; the model only matches the exact examples",
+        "They make the model refuse anything it hasn't seen",
+        "They switch the model into a stricter, rule-based mode for unfamiliar input"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Well-chosen examples teach the underlying judgment, not just the listed cases."
+    },
+    {
+      "id": "cc-pr-08",
+      "q": "Your reviewer flags an idiomatic pattern as a bug. How can few-shot examples reduce such false positives?",
+      "options": [
+        "Show examples contrasting the acceptable pattern with genuine issues",
+        "Add one example of every possible kind of bug that exists in the codebase",
+        "Include only examples of bugs, never acceptable code",
+        "Put examples after the code under review instead of before"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Examples that distinguish acceptable patterns from real issues reduce false positives while still letting the model generalise."
+    },
+    {
+      "id": "cc-pr-09",
+      "q": "Extraction often returns null for required fields when documents are structured differently (citations inline vs in a bibliography). What helps most?",
+      "options": [
+        "Few-shot examples showing extraction from each document structure",
+        "Making every field required so the model must fill them in",
+        "Raising the temperature so the model searches more widely",
+        "Splitting each document into single sentences before extracting"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Few-shot examples across varied formats teach the model where to find information and reduce empty extractions."
+    },
+    {
+      "id": "cc-pr-10",
+      "q": "What's the most reliable way to get schema-compliant JSON from Claude with no syntax errors?",
+      "options": [
+        "Ask for JSON in the prompt, then parse the reply text with a regex",
+        "Define a tool whose input schema is the JSON you want; read the `tool_use` block",
+        "Ask Claude to wrap the JSON in triple backticks so it's easy to find",
+        "Use `}` as a stop sequence so the JSON object always ends cleanly"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Tool use with JSON schemas (especially strict mode) is the most reliable way to get schema-compliant structured output."
+    },
+    {
+      "id": "cc-pr-11",
+      "q": "With tool use and a strict schema, which errors can still occur?",
+      "options": [
+        "Missing closing braces in the generated JSON",
+        "Semantic errors, e.g. line items not summing to the total",
+        "Invalid JSON syntax such as trailing commas",
+        "A string value returned in a field where the schema requires an integer"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Strict schemas remove syntax and type errors but not semantic ones, so you still need validation."
+    },
+    {
+      "id": "cc-pr-12",
+      "q": "The schema requires `contract_end_date`, but many contracts don't state one, and the model invents plausible dates. What's the fix?",
+      "options": [
+        "Add \"do not hallucinate\" in bold to the system prompt",
+        "Make the field nullable so absent information can be null",
+        "Retry the extraction until a real date eventually appears",
+        "Default the field to today's date when nothing is found"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Required fields pressure the model to fabricate. Optional/nullable fields let it report absence honestly."
+    },
+    {
+      "id": "cc-pr-13",
+      "q": "A `document_type` enum can't cover every document you'll see. Which schema pattern is recommended?",
+      "options": [
+        "Remove the enum and accept any free-text string",
+        "Add `\"other\"` plus a detail field, and `\"unclear\"`",
+        "Keep adding enum values until there are hundreds",
+        "Make the field required with no fallback value"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "\"other\" + a detail string keeps categories extensible; \"unclear\" handles ambiguous cases."
+    },
+    {
+      "id": "cc-pr-14",
+      "q": "Source documents write dates as \"3/4/26\", \"March 4th\" and \"2026-03-04\". What should accompany your strict output schema?",
+      "options": [
+        "Format normalisation rules in the prompt (e.g. \"output dates as YYYY-MM-DD\")",
+        "Nothing; a strict schema normalises date formats automatically",
+        "A separate tool for each date format that appears in the documents",
+        "A higher `max_tokens` so the model has room to convert the dates"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Schemas enforce structure, not normalisation. Add explicit normalisation rules to handle inconsistent source formatting."
+    },
+    {
+      "id": "cc-pr-15",
+      "q": "You have several extraction schemas and the document type is unknown. How do you guarantee structured output?",
+      "options": [
+        "Define one tool per schema and set `tool_choice` to \"any\"",
+        "Force the first schema's tool and let it handle any document",
+        "Use `tool_choice: \"auto\"` and hope a tool gets called",
+        "Ask for plain JSON in text and validate it afterwards"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`any` guarantees a tool call while letting the model pick the matching extraction schema."
+    },
+    {
+      "id": "cc-pr-16",
+      "q": "Extraction validation fails because a date is in the wrong format. How should you retry?",
+      "options": [
+        "Resend the identical request and hope it comes back right",
+        "Send the document, the failed extraction and the specific error",
+        "Resend the same request with a higher temperature only",
+        "Give up on the document and send it straight to a human reviewer instead"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Retry-with-error-feedback lets the model self-correct format and structural errors."
+    },
+    {
+      "id": "cc-pr-17",
+      "q": "When will a validation-retry loop NOT help?",
+      "options": [
+        "When a date was output in the wrong format",
+        "When the information simply isn't in the source document",
+        "When a value was placed in the wrong field",
+        "When the output structure was malformed"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Retries can't create information that isn't there (e.g. it's in an external document you didn't provide); they fix format and structure."
+    },
+    {
+      "id": "cc-pr-18",
+      "q": "How can an invoice pipeline detect line items that disagree with the stated total?",
+      "options": [
+        "Trust the stated total and ignore any line items",
+        "Extract `calculated_total` and `stated_total` and flag mismatches",
+        "Ask the model to quietly adjust the line items until they match the stated total",
+        "Reject every invoice that has more than ten line items"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Extracting both values plus a `conflict_detected` flag surfaces inconsistent source data instead of hiding it."
+    },
+    {
+      "id": "cc-pr-19",
+      "q": "Developers dismiss many automated review findings. Which field helps you analyse what causes the false positives?",
+      "options": [
+        "A `timestamp` field on every finding",
+        "A `detected_pattern` field on every finding",
+        "A `model_version` field on every finding",
+        "A random `uuid` field on every finding"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Recording which code construct triggered each finding enables systematic analysis of dismissal patterns."
+    },
+    {
+      "id": "cc-pr-20",
+      "q": "Which statements about the Message Batches API are true? (Select 3)",
+      "options": [
+        "It costs 50% less than standard requests",
+        "Processing can take up to 24 hours, with no latency SLA",
+        "Each request has a `custom_id` for correlating results",
+        "It supports multi-turn tool calling within one request"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Batches save 50%, take up to 24 hours and use `custom_id`. They can't execute tools mid-request and return results."
+    },
+    {
+      "id": "cc-pr-21",
+      "q": "Which workload should NOT use the Message Batches API?",
+      "options": [
+        "Nightly test generation for the main branch",
+        "A blocking pre-merge check",
+        "A weekly compliance audit of documents",
+        "Overnight technical-debt report generation"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Batches have no latency guarantee, so they suit latency-tolerant jobs, not blocking workflows."
+    },
+    {
+      "id": "cc-pr-22",
+      "q": "Your manager wants to move both a blocking pre-merge check and an overnight report to the Batches API. What do you recommend?",
+      "options": [
+        "Move both, and poll frequently for the pre-merge results",
+        "Batch only the overnight report; keep the pre-merge check synchronous",
+        "Keep both synchronous, because batch results arrive out of order",
+        "Move both, falling back to real-time calls whenever a batch takes too long"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Match the API to latency needs: synchronous for blocking checks, batch for overnight work. Out-of-order results are handled with `custom_id`."
+    },
+    {
+      "id": "cc-pr-23",
+      "q": "Results must be delivered within 30 hours of a document arriving, and a batch can take up to 24 hours. How often must you submit batches?",
+      "options": [
+        "At least every 6 hours",
+        "Every 24 hours",
+        "Every 30 hours",
+        "Once a week"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Worst case is waiting for the next submission plus 24 hours of processing: 6 + 24 = 30. The exam guide's example uses 4-hour windows for extra margin."
+    },
+    {
+      "id": "cc-pr-24",
+      "q": "In a 1,000-document batch, 12 requests failed because they exceeded the context limit. What should you do?",
+      "options": [
+        "Resubmit the entire batch of 1,000 documents",
+        "Chunk those 12 and resubmit only them, by `custom_id`",
+        "Resubmit the 12 failed requests without any changes",
+        "Move all future documents over to synchronous requests to avoid failures"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Resubmit only failed items, identified by `custom_id`, with the change that fixes the failure."
+    },
+    {
+      "id": "cc-pr-25",
+      "q": "Before batch-processing 50,000 documents, what reduces costly resubmissions?",
+      "options": [
+        "Submitting everything right away and fixing failures later",
+        "Refining the prompt on a sample set first",
+        "Setting the largest `max_tokens` value allowed",
+        "Splitting the work into 50,000 synchronous calls"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Refining on a sample maximises first-pass success and cuts resubmission cost."
+    },
+    {
+      "id": "cc-pr-26",
+      "q": "How are batch results matched to the requests that produced them?",
+      "options": [
+        "By the `custom_id` you set on each request",
+        "By the order of results, which always matches the input order",
+        "By a hash of each prompt's text",
+        "By the timestamp each result was produced"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Results aren't guaranteed to be in input order; correlate them with `custom_id`."
+    },
+    {
+      "id": "cc-pr-27",
+      "q": "A single-pass review of a 20-file PR gives shallow feedback on some files and contradictory findings. What should you do?",
+      "options": [
+        "Switch to a model with a larger context window for the review",
+        "Run per-file passes plus a separate cross-file integration pass",
+        "Run three full passes and keep only findings that appear twice",
+        "Require developers to keep every PR to three files or fewer"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Multi-pass review avoids attention dilution. Bigger context windows don't fix attention quality, and consensus voting suppresses real bugs."
+    },
+    {
+      "id": "cc-pr-28",
+      "q": "Why is a second, independent Claude instance better at reviewing generated code than asking the generator to self-review?",
+      "options": [
+        "It lacks the generator's reasoning context, so it questions its decisions",
+        "It always uses extended thinking, which self-review cannot use",
+        "It runs on a newer model version than the generating session",
+        "It can execute the code, which the generating session cannot do"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Self-review retains the generation's reasoning and is less likely to challenge it. An independent instance catches subtler issues."
+    },
+    {
+      "id": "cc-pr-29",
+      "q": "What's the purpose of having the model self-report confidence on each review finding in a verification pass?",
+      "options": [
+        "To route findings to the right level of review",
+        "To automatically delete low-confidence findings",
+        "To replace explicit review criteria entirely",
+        "To decide whether to use the Batches API"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Per-finding confidence enables calibrated routing, e.g. sending uncertain findings for closer human review."
+    },
+    {
+      "id": "cc-pr-30",
+      "q": "Which approaches give consistent, actionable review output? (Select 2)",
+      "options": [
+        "Explicit criteria for what to report and what to skip",
+        "Few-shot examples of the desired finding format",
+        "A higher temperature for more varied findings",
+        "Asking the model to \"use its best judgment\""
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Explicit criteria plus few-shot format examples drive precision and consistency; vague judgment and randomness don't."
+    }
+  ]
+}

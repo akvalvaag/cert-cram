@@ -1,0 +1,215 @@
+{
+  "questions": [
+    {
+      "id": "k-st-01",
+      "q": "Which access mode lets a volume be mounted read-write by many nodes at once?",
+      "options": [
+        "ReadWriteOnce (RWO)",
+        "ReadWriteMany (RWX)",
+        "ReadOnlyMany (ROX)",
+        "ReadWriteOncePod (RWOP)"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "RWX allows read-write from many nodes. RWO is a single node (several Pods on it may share); RWOP is a single Pod."
+    },
+    {
+      "id": "k-st-02",
+      "q": "A PVC is deleted. Its PV has `persistentVolumeReclaimPolicy: Retain`. What happens?",
+      "options": [
+        "The PV and its data are deleted together",
+        "The PV becomes `Released` and its data is kept",
+        "The PV is immediately rebound to a new claim",
+        "The data is scrubbed and the PV becomes `Available`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "With Retain, an admin must clean up or reuse the PV manually. Delete removes the backing storage; Recycle is deprecated."
+    },
+    {
+      "id": "k-st-03",
+      "q": "Why use `volumeBindingMode: WaitForFirstConsumer` on a StorageClass?",
+      "options": [
+        "Volumes stay read-only until the first write is made by the consuming Pod's main container",
+        "Provisioning waits for a scheduled Pod, so the volume lands in the right zone",
+        "PVCs bind faster because provisioning is skipped",
+        "It's required for every NFS-based provisioner"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "With Immediate binding, volumes may be created in a zone the Pod can't use. WaitForFirstConsumer respects scheduling constraints."
+    },
+    {
+      "id": "k-st-04",
+      "q": "A PVC is stuck in `Pending`. Which are plausible causes? (Select 2)",
+      "options": [
+        "No PV matches its size, access mode or class, and there's no provisioner",
+        "Its StorageClass uses WaitForFirstConsumer and no Pod uses it yet",
+        "The Pod that uses it has a memory limit",
+        "The namespace has a NetworkPolicy"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "PVCs bind to a matching PV or trigger dynamic provisioning; with WaitForFirstConsumer they wait for a consuming Pod. Check `kubectl describe pvc`."
+    },
+    {
+      "id": "k-st-05",
+      "q": "What must be true to grow an existing PVC by editing `spec.resources.requests.storage`?",
+      "options": [
+        "The PVC must be deleted and recreated first",
+        "Its StorageClass has `allowVolumeExpansion: true`",
+        "The PV must use a `hostPath` volume",
+        "Expansion is never possible in Kubernetes"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Expansion needs `allowVolumeExpansion: true` and a driver that supports it. Shrinking isn't supported."
+    },
+    {
+      "id": "k-st-06",
+      "q": "Which volume type is created when a Pod starts on a node, shared by its containers and deleted with the Pod?",
+      "options": [
+        "hostPath",
+        "emptyDir",
+        "persistentVolumeClaim",
+        "configMap"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "emptyDir lives for the Pod's lifetime; `medium: Memory` puts it in tmpfs."
+    },
+    {
+      "id": "k-st-07",
+      "q": "How does a Pod use a PersistentVolumeClaim named `data`?",
+      "options": [
+        "Reference the PersistentVolume's name directly in the container's `volumeMounts` list",
+        "A `persistentVolumeClaim: { claimName: data }` volume plus a `volumeMounts` entry",
+        "Set `spec.storage: data` on the Pod",
+        "Add the label `pvc=data` to the Pod"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Pods reference PVCs (not PVs) in `spec.volumes`; containers mount the volume by name at a `mountPath`."
+    },
+    {
+      "id": "k-st-08",
+      "q": "A PVC doesn't specify `storageClassName`. What happens if the cluster has a default StorageClass?",
+      "options": [
+        "The default StorageClass is used to provision a volume",
+        "The PVC can only bind to PVs that have no class at all",
+        "The API server rejects the PVC as invalid",
+        "The PVC binds to any available PV, whatever its class"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The DefaultStorageClass admission plugin fills in the default class. Set `storageClassName: \"\"` explicitly to opt out of dynamic provisioning."
+    },
+    {
+      "id": "k-st-09",
+      "q": "How do you mark a StorageClass as the cluster default?",
+      "options": [
+        "Annotation `storageclass.kubernetes.io/is-default-class: \"true\"`",
+        "Set `spec.default: true` on the StorageClass",
+        "Name it `default` in the kube-system namespace",
+        "Pass `--default-storage-class` to the kubelet"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The default is chosen by that annotation; only one class should carry it."
+    },
+    {
+      "id": "k-st-10",
+      "q": "Which object describes a provisioner and parameters used to create volumes on demand?",
+      "options": [
+        "PersistentVolume",
+        "StorageClass",
+        "PersistentVolumeClaim",
+        "VolumeAttachment"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "StorageClasses name a provisioner (often a CSI driver) plus parameters, reclaim policy and binding mode."
+    },
+    {
+      "id": "k-st-11",
+      "q": "A statically created PV has `storageClassName: manual`, 10Gi and RWO. Which PVC binds to it?",
+      "options": [
+        "`storageClassName: manual`, request 5Gi, RWO",
+        "`storageClassName: fast`, request 5Gi, RWO",
+        "`storageClassName: manual`, request 20Gi, RWO",
+        "`storageClassName: manual`, request 5Gi, RWX"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Binding needs a matching class, a compatible access mode and a capacity at least as large as the request."
+    },
+    {
+      "id": "k-st-12",
+      "q": "Why is `hostPath` usually a poor choice for application data?",
+      "options": [
+        "Data is tied to one node and it can expose the host filesystem",
+        "It only supports read-only mounts",
+        "Its contents are wiped every time the container restarts, even if the Pod stays on the node",
+        "It can't be used by more than one container"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "hostPath data doesn't follow the Pod to other nodes and gives access to the node's filesystem, a security risk."
+    },
+    {
+      "id": "k-st-13",
+      "q": "How do you mount a single key of a ConfigMap as one file without hiding the rest of the target directory?",
+      "options": [
+        "Use `subPath` on the volumeMount for that key",
+        "Mount the whole ConfigMap with `readOnly: false` so existing files stay visible",
+        "Use an `emptyDir` with `medium: ConfigMap`",
+        "Set `envFrom` with `asFile: true`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`subPath` mounts one file into an existing directory. Note that subPath mounts don't receive ConfigMap updates."
+    },
+    {
+      "id": "k-st-14",
+      "q": "In a StatefulSet, what creates a separate PVC for each replica?",
+      "options": [
+        "`volumeClaimTemplates`",
+        "A shared `persistentVolumeClaim` volume",
+        "A StorageClass with `perPod: true`",
+        "An `emptyDir` with `sizeLimit`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`volumeClaimTemplates` produce PVCs like `data-db-0`, `data-db-1`, which survive Pod restarts and rescheduling."
+    },
+    {
+      "id": "k-st-15",
+      "q": "What does `ReadWriteOncePod` guarantee that `ReadWriteOnce` doesn't?",
+      "options": [
+        "Only one Pod in the whole cluster can mount the volume",
+        "The volume can be mounted by several nodes at once",
+        "The volume is synchronously replicated across all of the cluster's availability zones",
+        "The volume can be expanded without a restart"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "RWO limits mounting to one node (but several Pods there could share it); RWOP limits it to a single Pod."
+    }
+  ]
+}

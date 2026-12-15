@@ -1,0 +1,508 @@
+{
+  "questions": [
+    {
+      "id": "a-co-01",
+      "q": "Which command builds a container image in Azure and pushes it to ACR without Docker installed locally?",
+      "options": [
+        "`az acr push --registry myreg --image app:v1 .`",
+        "`az acr build --registry myreg --image app:v1 .`",
+        "`docker build -t myreg.azurecr.io/app:v1 . --remote`",
+        "`az acr import --registry myreg --source .`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`az acr build` runs an ACR Tasks quick task: it uploads the context, builds in Azure and pushes to the registry."
+    },
+    {
+      "id": "a-co-02",
+      "q": "You want images rebuilt automatically when their base image is updated or on a commit to the repo. What should you use?",
+      "options": [
+        "ACR geo-replication to every region where the application's containers run",
+        "ACR Tasks with base image update and source commit triggers",
+        "ACR content trust with signed base images",
+        "Container Apps revisions in multiple revision mode"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "ACR Tasks trigger on source commits, base image updates or timers, automating OS and framework patching."
+    },
+    {
+      "id": "a-co-03",
+      "q": "Which ACR SKU is required for geo-replication and private endpoints?",
+      "options": [
+        "Basic",
+        "Standard",
+        "Premium",
+        "Any SKU, as add-ons"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Premium adds geo-replication, private link, higher throughput and more storage."
+    },
+    {
+      "id": "a-co-04",
+      "q": "How do you copy a public image such as `mcr.microsoft.com/dotnet/aspnet:8.0` into your ACR without pulling it locally?",
+      "options": [
+        "`az acr import --name myreg --source mcr.microsoft.com/dotnet/aspnet:8.0`",
+        "`az acr build --image aspnet:8.0 mcr.microsoft.com/dotnet/aspnet`",
+        "`docker push myreg.azurecr.io/aspnet:8.0 --from mcr.microsoft.com`",
+        "`az acr replicate --source mcr.microsoft.com --image aspnet:8.0`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`az acr import` copies images server-side between registries, which is also useful to avoid public registry rate limits."
+    },
+    {
+      "id": "a-co-05",
+      "q": "Why should the ACR admin user stay disabled in production?",
+      "options": [
+        "It's a single shared credential with full push/pull rights",
+        "It noticeably slows down image pulls for every client that uses the registry",
+        "It's only available on the Basic SKU",
+        "It prevents geo-replication from working"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Use Entra ID identities with AcrPull/AcrPush roles (or scoped tokens) instead of the shared admin account."
+    },
+    {
+      "id": "a-co-06",
+      "q": "A CI pipeline outside Azure needs push access to only one repository in ACR. What's the least-privilege option?",
+      "options": [
+        "A repository-scoped token with a scope map",
+        "The registry admin user and password",
+        "The Owner role on the resource group that contains the container registry",
+        "Making the registry publicly writable"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Tokens with scope maps grant per-repository actions (e.g. `content/write`). Workload identity federation is another secret-less option."
+    },
+    {
+      "id": "a-co-07",
+      "q": "What's the recommended way to let an AKS cluster pull images from ACR?",
+      "options": [
+        "Enable the ACR admin user and store its username and password in a Kubernetes Secret",
+        "`az aks update --attach-acr myreg`, granting AcrPull to the kubelet identity",
+        "Allow anonymous pull access on the registry for the cluster's subnet",
+        "Pre-load the images onto every node with a DaemonSet"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`--attach-acr` assigns AcrPull to the cluster's kubelet managed identity, so there are no secrets to manage."
+    },
+    {
+      "id": "a-co-08",
+      "q": "A custom container on App Service listens on port 8080 and the site fails to start. Which app setting tells App Service where to route?",
+      "options": [
+        "`PORT_FORWARD=8080`",
+        "`WEBSITES_PORT=8080`",
+        "`ASPNETCORE_PORT=8080`",
+        "`EXPOSE=8080`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "App Service routes to port 80 by default; set `WEBSITES_PORT` for custom containers that listen elsewhere."
+    },
+    {
+      "id": "a-co-09",
+      "q": "App Service should pull its image from ACR without stored credentials. What do you configure?",
+      "options": [
+        "The ACR admin username and password in the app settings",
+        "A managed identity with AcrPull, and managed identity pull enabled on the site",
+        "Anonymous pull access on the registry, restricted by an IP firewall rule for App Service",
+        "A SAS token on the registry, stored in Key Vault and read at startup"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Give the app's identity AcrPull on the registry and enable managed identity credentials for the pull (`acrUseManagedIdentityCreds`)."
+    },
+    {
+      "id": "a-co-10",
+      "q": "You want to test a new container version in production on App Service and switch over with no downtime. What do you use?",
+      "options": [
+        "A deployment slot, then swap it with production",
+        "A second App Service plan in another region",
+        "Restarting the app after changing the image tag",
+        "Scaling the plan out before updating the image"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Slots (Standard tier and up) let you warm up a new version and swap it in; you can swap back if needed."
+    },
+    {
+      "id": "a-co-11",
+      "q": "In Azure Container Apps, you want 10% of traffic on a new version and 90% on the current one. What do you do?",
+      "options": [
+        "Deploy a second container app and use DNS round-robin between them",
+        "Use multiple revision mode and set traffic weights between revisions",
+        "Use single revision mode with two replicas of each version behind the same ingress",
+        "Scale the old version to 90 replicas and the new one to 10"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "In multiple revision mode, several revisions are active and ingress splits traffic by percentage (canary or blue/green)."
+    },
+    {
+      "id": "a-co-12",
+      "q": "Which change creates a new revision in Azure Container Apps?",
+      "options": [
+        "Changing the ingress traffic weights between the app's existing revisions",
+        "Changing the image, env vars or scale rules in the template",
+        "Adding or updating a secret value only",
+        "Adding a custom domain to the app"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Revision-scope changes (anything under `properties.template`) create a revision; application-scope changes like ingress, secrets and domains don't."
+    },
+    {
+      "id": "a-co-13",
+      "q": "How can you give a specific Container Apps revision a stable URL for testing before sending it traffic?",
+      "options": [
+        "Assign a revision label, which gets its own FQDN",
+        "Create a second environment just for testing",
+        "Use `az containerapp exec` into the revision",
+        "Set the revision's traffic weight to 100% briefly"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Revision labels provide a dedicated URL that follows the label, independent of traffic weights."
+    },
+    {
+      "id": "a-co-14",
+      "q": "A Container Apps worker processes Azure Service Bus messages and should scale to zero when idle. How do you configure scaling?",
+      "options": [
+        "A KEDA `azure-servicebus` scale rule (queue and message count) with `minReplicas: 0`",
+        "An HTTP scale rule based on concurrent requests to the worker app",
+        "A CPU scale rule with `minReplicas: 1` and a high maximum replica count",
+        "Manual scaling, adjusted by an Azure Automation runbook that checks the queue every minute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Container Apps uses KEDA scalers; a Service Bus rule scales on queue length and minReplicas 0 allows scale to zero."
+    },
+    {
+      "id": "a-co-15",
+      "q": "How should a Container Apps KEDA scale rule authenticate to Service Bus without connection strings?",
+      "options": [
+        "Set the rule's `identity` to the app's managed identity",
+        "Embed a SAS key in the rule's metadata",
+        "Disable authentication on the Service Bus namespace for traffic from the environment",
+        "Use the ACR admin credentials"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Scale rules can use a managed identity that has the right role (e.g. Azure Service Bus Data Owner/Receiver) instead of secrets."
+    },
+    {
+      "id": "a-co-16",
+      "q": "A nightly batch embedding job should run to completion on a schedule in Azure Container Apps. What should you use?",
+      "options": [
+        "A container app with `minReplicas: 1` and a sleep loop",
+        "A Container Apps job with a schedule (cron) trigger",
+        "An HTTP scale rule called by a timer",
+        "A Dapr pub/sub component that publishes a message every night"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Container Apps jobs start, finish and exit; triggers can be manual, scheduled (cron) or event-driven."
+    },
+    {
+      "id": "a-co-17",
+      "q": "You need to host an open-source LLM in a container and only pay for GPUs while handling requests. Which Container Apps option fits?",
+      "options": [
+        "The consumption profile without a GPU",
+        "Serverless GPUs, which scale to zero with per-second billing",
+        "A Container Apps job on a cron trigger that starts the model whenever requests are expected",
+        "Azure Container Instances with CPU only"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Serverless GPUs (e.g. A100, T4) bill per second and scale to zero, ideal for bursty inference. Dedicated GPU profiles suit steady load."
+    },
+    {
+      "id": "a-co-18",
+      "q": "An internal API in Container Apps must only be reachable from other apps in the same environment. How should ingress be set?",
+      "options": [
+        "Ingress disabled completely",
+        "Ingress enabled with `external: false`",
+        "External ingress restricted to 0.0.0.0/0",
+        "A public load balancer in front of the app"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Internal ingress exposes the app only within the environment (and its VNet). Disabled ingress means no HTTP traffic at all."
+    },
+    {
+      "id": "a-co-19",
+      "q": "How should a Container App read a database password stored in Key Vault?",
+      "options": [
+        "A Container Apps secret that references the Key Vault secret, read by a managed identity",
+        "Bake the password into the image at build time with a build argument",
+        "Pass the password as a plain-text environment variable directly in the app's template",
+        "Mount the Key Vault into the container as an Azure Files share"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Container Apps secrets can reference Key Vault URIs; the app's identity fetches them and env vars reference the secret by name."
+    },
+    {
+      "id": "a-co-20",
+      "q": "What do all container apps in the same Container Apps environment share?",
+      "options": [
+        "A virtual network boundary and Log Analytics workspace",
+        "A single container image and its versions",
+        "One shared managed identity and all of that identity's role assignments",
+        "The same revision history and traffic weights"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "An environment is the secure boundary: shared networking, logging and Dapr configuration for its apps."
+    },
+    {
+      "id": "a-co-21",
+      "q": "Two Container Apps microservices need service invocation and pub/sub without writing SDK code for each broker. What can you enable?",
+      "options": [
+        "Dapr sidecars with components for pub/sub and state",
+        "KEDA HTTP scale rules on both apps so they can discover each other automatically",
+        "Multiple revision mode on both apps",
+        "Revision labels for each microservice"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Dapr provides building blocks (service invocation, pub/sub, state, bindings) configured as environment components."
+    },
+    {
+      "id": "a-co-22",
+      "q": "In AKS, which manifest setting ensures a Deployment's Pods only receive traffic after the model has loaded?",
+      "options": [
+        "A `livenessProbe` on the container",
+        "A `readinessProbe` on the container",
+        "`terminationGracePeriodSeconds` on the Pod",
+        "`imagePullPolicy: Always` on the container"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Readiness probes gate Service traffic; startup probes protect slow starts from early liveness kills."
+    },
+    {
+      "id": "a-co-23",
+      "q": "An AKS Pod shows `ImagePullBackOff` for `myreg.azurecr.io/api:1.4`. The image exists. What's most likely?",
+      "options": [
+        "The cluster's kubelet identity lacks AcrPull on the registry",
+        "The Pod has no CPU limit set in its spec",
+        "The Service in front of it is type ClusterIP",
+        "The Horizontal Pod Autoscaler is misconfigured and keeps restarting the Deployment"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Check with `az aks check-acr` and fix with `--attach-acr` or an AcrPull role assignment."
+    },
+    {
+      "id": "a-co-24",
+      "q": "After `az aks get-credentials`, which command applies the manifests in folder `k8s/`?",
+      "options": [
+        "`az aks apply -f k8s/`",
+        "`kubectl apply -f k8s/`",
+        "`kubectl create cluster -f k8s/`",
+        "`az aks deploy --manifests k8s/`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`get-credentials` merges the cluster into kubeconfig; `kubectl apply -f` applies manifests declaratively."
+    },
+    {
+      "id": "a-co-25",
+      "q": "Pods in AKS need to access Key Vault without secrets in the cluster. What's the recommended mechanism?",
+      "options": [
+        "Microsoft Entra Workload ID: a ServiceAccount federated with a managed identity",
+        "Pod-managed identity, which is still the preferred approach for new AKS clusters today",
+        "A client secret stored in a ConfigMap and mounted into each Pod",
+        "The node's kubelet identity, shared by every Pod on that node"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Workload ID uses OIDC federation so Pods using an annotated ServiceAccount get Entra tokens; it replaced the deprecated pod-managed identity."
+    },
+    {
+      "id": "a-co-26",
+      "q": "An AKS workload must scale Pods based on Azure Service Bus queue length. What's the simplest approach?",
+      "options": [
+        "Enable the KEDA add-on and create a ScaledObject with an azure-servicebus trigger",
+        "Use the Horizontal Pod Autoscaler with average CPU utilisation as its only scaling metric",
+        "Use the cluster autoscaler with a queue-length node rule",
+        "Write a CronJob that runs `kubectl scale` every minute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The AKS KEDA add-on provides event-driven scalers; ScaledObjects drive an HPA from external metrics."
+    },
+    {
+      "id": "a-co-27",
+      "q": "Pods are `Pending` in AKS because nodes are full. What adds nodes automatically?",
+      "options": [
+        "The cluster autoscaler on the node pool",
+        "The Horizontal Pod Autoscaler on the Deployment",
+        "KEDA scale rules on the pending workload",
+        "A PodDisruptionBudget on the namespace"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The cluster autoscaler adds nodes when Pods can't be scheduled and removes underused nodes. HPA and KEDA scale Pods, not nodes."
+    },
+    {
+      "id": "a-co-28",
+      "q": "An AKS cluster needs GPU nodes for model inference while other workloads stay on cheap CPU nodes. What do you do?",
+      "options": [
+        "Add a separate GPU node pool, taint it, and give inference Pods a toleration and node selector",
+        "Replace the cluster's only node pool with GPU VMs so every Pod can use one",
+        "Run the inference Pods with `privileged: true` so they can use any GPU attached to any node in the cluster",
+        "Request `nvidia.com/gpu` in a ConfigMap that the inference Pods mount"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Dedicated node pools plus taints/tolerations and selectors keep GPU capacity for GPU workloads; Pods request `nvidia.com/gpu` in resources."
+    },
+    {
+      "id": "a-co-29",
+      "q": "Which AKS add-on gives you managed NGINX ingress with Azure DNS and Key Vault certificate integration?",
+      "options": [
+        "The application routing add-on",
+        "The KEDA add-on with an HTTP scaler",
+        "The Azure Policy add-on",
+        "The Container Insights monitoring add-on"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The application routing add-on deploys a managed NGINX ingress controller and integrates with Azure DNS and Key Vault."
+    },
+    {
+      "id": "a-co-30",
+      "q": "Where do you query a Container App's stdout/stderr logs in Log Analytics?",
+      "options": [
+        "`AzureActivity` (control-plane operations)",
+        "`ContainerAppConsoleLogs_CL`",
+        "`Heartbeat` (agent connectivity records)",
+        "`AppServiceConsoleLogs`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Console logs go to ContainerAppConsoleLogs and system events to ContainerAppSystemLogs; `az containerapp logs show --follow` streams them."
+    },
+    {
+      "id": "a-co-31",
+      "q": "You need to run a single short-lived container for a data-processing task with no orchestration. Which service is simplest?",
+      "options": [
+        "Azure Container Instances",
+        "Azure Kubernetes Service",
+        "Azure Service Fabric",
+        "Azure Batch with a custom pool"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ACI runs containers on demand without managing servers or clusters; set `restartPolicy: Never` or `OnFailure` for run-to-completion tasks."
+    },
+    {
+      "id": "a-co-32",
+      "q": "In Azure Container Instances, what is a container group?",
+      "options": [
+        "Containers scheduled on the same host that share network and storage",
+        "A set of container images stored together in ACR",
+        "A scaling policy that adds instances under load",
+        "A resource group that's only allowed to contain container-related resources"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Like a Kubernetes Pod, a container group shares lifecycle, IP, ports and volumes; useful for sidecars."
+    },
+    {
+      "id": "a-co-33",
+      "q": "What's the quickest way to build and deploy local source code to Azure Container Apps with one command?",
+      "options": [
+        "`az containerapp up --source .`",
+        "`az acr build --deploy containerapp`",
+        "`kubectl apply -f . --containerapp`",
+        "`az webapp up --container`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`az containerapp up` can create the environment, build the image (in ACR) and deploy the app."
+    },
+    {
+      "id": "a-co-34",
+      "q": "Which Container Apps scale rule type scales on concurrent HTTP requests per replica?",
+      "options": [
+        "HTTP scale rule",
+        "TCP scale rule",
+        "Custom azure-queue rule",
+        "CPU utilisation rule"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HTTP rules scale on concurrent requests; TCP rules on concurrent connections; custom KEDA rules on external event sources."
+    },
+    {
+      "id": "a-co-35",
+      "q": "Why tag images with a unique version (e.g. the commit SHA) rather than reusing `latest`?",
+      "options": [
+        "Each deployment pins an immutable image, making rollbacks and revisions reliable",
+        "ACR refuses to store any image tagged `latest` in a Premium registry",
+        "The `latest` tag disables ACR's vulnerability scanning and image retention policies",
+        "Unique tags make the images smaller and faster to pull from the registry"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Mutable tags make it unclear what's running and can prevent new revisions from picking up changes."
+    },
+    {
+      "id": "a-co-36",
+      "q": "Which App Service feature lets you run an extra container (e.g. an OpenTelemetry collector or a small model server) next to your main app container?",
+      "options": [
+        "Sidecar containers",
+        "Deployment slots",
+        "WebJobs",
+        "Hybrid Connections"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "App Service for Linux supports sidecar containers that share the app's network, useful for monitoring agents or local AI inference."
+    }
+  ]
+}

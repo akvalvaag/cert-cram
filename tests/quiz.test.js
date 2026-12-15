@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
   createSession, recordAnswer, isDone, currentId, isCorrect, shuffleOptions, stats, validateExam,
+  answerLengthStats,
 } from '../js/quiz.js';
+import { loadRegistry, loadExam, dataFiles } from './load.js';
 
 // Deterministic RNG for repeatable tests.
 function seeded(seed = 42) {
@@ -72,19 +74,27 @@ test('shuffleOptions maps answers to display positions', () => {
   assert.deepEqual(answer.map((k) => q.options[order[k]]).sort(), ['x', 'z']);
 });
 
-const registry = JSON.parse(readFileSync(new URL('../data/exams.json', import.meta.url)));
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
-for (const { file } of registry) {
-  test(`question bank ${file} is valid`, () => {
-    const exam = JSON.parse(readFileSync(new URL(`../data/exams/${file}`, import.meta.url)));
+for (const { id } of loadRegistry()) {
+  const exam = loadExam(id);
+  test(`question bank ${id} is valid`, () => {
     assert.deepEqual(validateExam(exam), []);
-    assert.ok(exam.questions.length >= 50, 'expected a large question set');
+    assert.ok(exam.questions.length >= 150, `expected 150+ questions, got ${exam.questions.length}`);
+    for (const d of exam.domains) {
+      assert.ok(exam.questions.some((q) => q.domainId === d.id), `domain ${d.id} has no questions`);
+    }
   });
-  test(`${file} is precached by the service worker`, () => {
-    assert.ok(sw.includes(`data/exams/${file}`));
+  test(`${id}: the correct answer is not given away by its length`, () => {
+    const s = answerLengthStats(exam.questions);
+    assert.ok(s.longestShare <= 0.35, `correct option is the longest in ${(s.longestShare * 100).toFixed(0)}% of questions`);
+    assert.ok(s.meanRatio <= 1.2, `correct options are on average ${s.meanRatio.toFixed(2)}x as long as wrong ones`);
   });
 }
+
+test('every file the app fetches is precached by the service worker', () => {
+  for (const f of dataFiles()) assert.ok(sw.includes(`'${f}'`), `sw.js does not precache ${f}`);
+});
 
 test('every file the service worker precaches exists', () => {
   const paths = [...sw.matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((p) => /\.(html|css|js|json|webmanifest|svg|png)$/.test(p));

@@ -1,0 +1,15 @@
+{
+  "id": "cka",
+  "vendor": "CNCF / Linux Foundation",
+  "code": "CKA",
+  "name": "Certified Kubernetes Administrator",
+  "description": "Cluster architecture & installation, workloads & scheduling, services & networking, storage, troubleshooting. (The real exam is hands-on; these questions drill the knowledge and commands behind it.)",
+  "source": "Based on the CNCF CKA curriculum domains. Original practice questions, not real exam items.",
+  "domains": [
+    { "id": "troubleshooting", "name": "Troubleshooting", "weight": "30%", "file": "troubleshooting.json" },
+    { "id": "architecture", "name": "Cluster Architecture, Installation & Configuration", "weight": "25%", "file": "architecture.json" },
+    { "id": "networking", "name": "Services & Networking", "weight": "20%", "file": "networking.json" },
+    { "id": "workloads", "name": "Workloads & Scheduling", "weight": "15%", "file": "workloads.json" },
+    { "id": "storage", "name": "Storage", "weight": "10%", "file": "storage.json" }
+  ]
+}

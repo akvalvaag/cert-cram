@@ -1,0 +1,553 @@
+{
+  "questions": [
+    {
+      "id": "k-ar-01",
+      "q": "Which control plane component stores all cluster state?",
+      "options": [
+        "kube-scheduler",
+        "etcd",
+        "kube-controller-manager",
+        "kubelet on each control plane node"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "etcd is the consistent key-value store behind the API server; only kube-apiserver talks to it directly."
+    },
+    {
+      "id": "k-ar-02",
+      "q": "Which component decides which node an unscheduled Pod runs on?",
+      "options": [
+        "kube-scheduler",
+        "The kubelet on the chosen node",
+        "kube-proxy",
+        "kube-controller-manager's node controller"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "kube-scheduler filters and scores nodes for Pods without a `nodeName`; the kubelet on that node then runs the Pod."
+    },
+    {
+      "id": "k-ar-03",
+      "q": "Which component runs the control loops that keep Deployments, ReplicaSets and Nodes at their desired state?",
+      "options": [
+        "kube-apiserver",
+        "kube-controller-manager",
+        "etcd",
+        "kube-scheduler"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "kube-controller-manager runs built-in controllers (Deployment, ReplicaSet, Node, Job and others) that reconcile actual state toward desired state."
+    },
+    {
+      "id": "k-ar-04",
+      "q": "On a kubeadm cluster, where are the control plane static Pod manifests by default?",
+      "options": [
+        "`/var/lib/kubelet/pods`",
+        "`/etc/kubernetes/manifests`",
+        "`/etc/kubernetes/pki/manifests`",
+        "`/opt/cni/bin`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The kubelet watches its `staticPodPath` (`/etc/kubernetes/manifests` on kubeadm clusters) and runs the API server, controller manager, scheduler and etcd from there."
+    },
+    {
+      "id": "k-ar-05",
+      "q": "You delete a static Pod with `kubectl delete pod kube-scheduler-cp1 -n kube-system`. What happens?",
+      "options": [
+        "It's deleted permanently and scheduling stops",
+        "The kubelet recreates it from the manifest on the node",
+        "A Deployment controller in kube-system recreates it on another control plane node",
+        "The API server refuses to delete system Pods"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The API object is only a mirror Pod. To really remove a static Pod, move or delete its manifest file."
+    },
+    {
+      "id": "k-ar-06",
+      "q": "How do you find the kubelet's static Pod path on a node?",
+      "options": [
+        "Check `staticPodPath` in the kubelet config (e.g. `/var/lib/kubelet/config.yaml`)",
+        "Run `kubectl get staticpods -A -o wide` from the control plane to list paths per node",
+        "Read the `static-pods` key in the kube-proxy ConfigMap",
+        "It's always `/etc/kubernetes/manifests` on every distribution and can never be changed"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The path is set by `staticPodPath` in the kubelet configuration file (or the older `--pod-manifest-path` flag)."
+    },
+    {
+      "id": "k-ar-07",
+      "q": "Which command takes an etcd snapshot on a kubeadm control plane node?",
+      "options": [
+        "`etcdctl snapshot save <file>` with `--endpoints`, `--cacert`, `--cert` and `--key`",
+        "`kubectl etcd backup --output /backup/etcd.db`",
+        "`kubeadm backup etcd /backup/etcd.db`",
+        "`etcdctl get / --prefix --keys-only --write-out=json > /backup/etcd-snapshot.db` from any node"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`etcdctl snapshot save` with the endpoint and TLS CA/cert/key (copied from the etcd static Pod manifest) creates a snapshot. `ETCDCTL_API=3` is the default in current etcd versions."
+    },
+    {
+      "id": "k-ar-08",
+      "q": "Where do you find the certificate paths needed for `etcdctl` on a kubeadm cluster?",
+      "options": [
+        "In the etcd static Pod manifest, `/etc/kubernetes/manifests/etcd.yaml`",
+        "In `~/.kube/config` under the `etcd` cluster entry",
+        "In the `etcd-certs` ConfigMap that kubeadm creates in the kube-system namespace",
+        "In `/var/lib/kubelet/config.yaml` under `etcdCertificates`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The etcd manifest lists `--trusted-ca-file`, `--cert-file` and `--key-file` (typically under `/etc/kubernetes/pki/etcd/`)."
+    },
+    {
+      "id": "k-ar-09",
+      "q": "After `etcdutl snapshot restore snap.db --data-dir /var/lib/etcd-restore`, what else must you do?",
+      "options": [
+        "Run `kubectl apply -f snap.db` to load the restored objects",
+        "Point etcd's data `hostPath` in its static Pod manifest at the new directory",
+        "Nothing; etcd automatically detects the newly restored directory and switches to it",
+        "Reboot every worker node so their kubelets reconnect"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Restoring writes a new data directory. Edit `/etc/kubernetes/manifests/etcd.yaml` so its data volume uses it; the kubelet restarts etcd."
+    },
+    {
+      "id": "k-ar-10",
+      "q": "What's the correct order of steps to upgrade the first kubeadm control plane node?",
+      "options": [
+        "Upgrade kubeadm, plan, apply, then drain, upgrade kubelet/kubectl, restart kubelet and uncordon",
+        "Upgrade the kubelet, restart it, run `kubeadm upgrade node`, then upgrade the kubeadm package last of all",
+        "`kubectl upgrade cluster --version`, then reboot all nodes",
+        "Drain all nodes, reinstall the OS, then run `kubeadm init` with the new version"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Upgrade the kubeadm package, plan, apply, then drain, upgrade kubelet/kubectl, `systemctl daemon-reload && systemctl restart kubelet`, and uncordon."
+    },
+    {
+      "id": "k-ar-11",
+      "q": "Which command upgrades the local configuration on a worker node during a kubeadm upgrade?",
+      "options": [
+        "`kubeadm upgrade apply`",
+        "`kubeadm upgrade node`",
+        "`kubeadm join --upgrade`",
+        "`kubectl drain --upgrade`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Workers and extra control plane nodes run `kubeadm upgrade node`, then upgrade kubelet and kubectl and restart the kubelet."
+    },
+    {
+      "id": "k-ar-12",
+      "q": "Can you upgrade a kubeadm cluster directly from v1.30 to v1.32?",
+      "options": [
+        "Yes, kubeadm can skip any number of minor versions",
+        "No, upgrade one minor version at a time",
+        "Yes, but only on clusters with a single node",
+        "No, you have to rebuild the cluster from scratch"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "kubeadm supports upgrading one minor version at a time (1.30 → 1.31 → 1.32)."
+    },
+    {
+      "id": "k-ar-13",
+      "q": "Before maintenance on node `w2`, you want its Pods evicted and no new Pods scheduled there. Which command?",
+      "options": [
+        "`kubectl cordon w2`",
+        "`kubectl drain w2 --ignore-daemonsets`",
+        "`kubectl delete node w2`",
+        "`kubectl taint node w2 maintenance=true:PreferNoSchedule`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`drain` cordons and evicts. DaemonSet Pods can't be evicted, so `--ignore-daemonsets` is usually needed. `cordon` only blocks new scheduling."
+    },
+    {
+      "id": "k-ar-14",
+      "q": "`kubectl drain` refuses because a Pod uses `emptyDir` storage. Which flag allows draining anyway?",
+      "options": [
+        "`--delete-emptydir-data`",
+        "`--ignore-daemonsets`",
+        "`--disable-eviction-checks`",
+        "`--keep-local-volumes`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`--delete-emptydir-data` acknowledges that emptyDir data is lost when those Pods are evicted."
+    },
+    {
+      "id": "k-ar-15",
+      "q": "Which command creates a Role that lets a user get, list and watch Pods in namespace `dev`?",
+      "options": [
+        "`kubectl create role pod-reader --verb=get,list,watch --resource=pods -n dev`",
+        "`kubectl create clusterrolebinding pod-reader --verb=get --resource=pods`",
+        "`kubectl auth grant pods get,list,watch --namespace dev`",
+        "`kubectl create rolebinding pod-reader --verb=get,list,watch -n dev`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Roles define verbs on resources in a namespace; a RoleBinding grants the Role to a user, group or ServiceAccount."
+    },
+    {
+      "id": "k-ar-16",
+      "q": "Which command grants Role `pod-reader` to user `jane` in namespace `dev`?",
+      "options": [
+        "`kubectl create rolebinding jane-read --role=pod-reader --user=jane -n dev`",
+        "`kubectl create role jane --bind=pod-reader -n dev`",
+        "`kubectl auth bind pod-reader jane --namespace dev`",
+        "`kubectl create clusterrolebinding jane-read --role=pod-reader --user=jane`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "RoleBindings reference a Role (or ClusterRole) and subjects (`--user`, `--group` or `--serviceaccount=ns:name`)."
+    },
+    {
+      "id": "k-ar-17",
+      "q": "How do you check whether ServiceAccount `app` in namespace `prod` can delete Deployments?",
+      "options": [
+        "`kubectl auth can-i delete deployments -n prod --as=system:serviceaccount:prod:app`",
+        "`kubectl get rolebindings -n prod --check-access app`",
+        "`kubectl describe sa app -n prod --permissions`",
+        "`kubectl can-i app delete deployments`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl auth can-i` with `--as` impersonates a subject. ServiceAccounts use `system:serviceaccount:<namespace>:<name>`."
+    },
+    {
+      "id": "k-ar-18",
+      "q": "You need the same read access to Secrets in exactly three namespaces. What's the most reusable approach?",
+      "options": [
+        "One ClusterRole with a ClusterRoleBinding",
+        "One ClusterRole, bound by a RoleBinding in each namespace",
+        "Three identical ClusterRoleBindings, one created for each of the three namespaces",
+        "Make the user a cluster-admin for simplicity"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A RoleBinding can reference a ClusterRole and grants it only within that namespace. A ClusterRoleBinding would grant access cluster-wide."
+    },
+    {
+      "id": "k-ar-19",
+      "q": "Which resources are cluster-scoped rather than namespaced? (Select 2)",
+      "options": [
+        "Nodes",
+        "PersistentVolumes",
+        "PersistentVolumeClaims",
+        "ConfigMaps"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Nodes, PersistentVolumes, StorageClasses, ClusterRoles and Namespaces are cluster-scoped. PVCs and ConfigMaps are namespaced. `kubectl api-resources --namespaced=false` lists them."
+    },
+    {
+      "id": "k-ar-20",
+      "q": "How do you create a ServiceAccount and run a Pod with it?",
+      "options": [
+        "`kubectl create sa build`, then set `spec.serviceAccountName: build` in the Pod",
+        "`kubectl create sa build`, then add the label `serviceaccount=build` to the Pod",
+        "Set `spec.user: build` in the Pod; the account is created automatically",
+        "`kubectl create user build`, then reference it from a RoleBinding"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Pods select their identity with `serviceAccountName`. RBAC bindings to that ServiceAccount define what it may do."
+    },
+    {
+      "id": "k-ar-21",
+      "q": "Which command installs or upgrades a Helm release `web` from chart `bitnami/nginx` in one step?",
+      "options": [
+        "`helm apply web bitnami/nginx`",
+        "`helm upgrade --install web bitnami/nginx`",
+        "`helm install --upgrade bitnami/nginx web`",
+        "`kubectl helm install web bitnami/nginx`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`helm upgrade --install` upgrades if the release exists, otherwise installs. Add the repo first with `helm repo add` and `helm repo update`."
+    },
+    {
+      "id": "k-ar-22",
+      "q": "How do you override a chart value such as `replicaCount` during a Helm install?",
+      "options": [
+        "`--set replicaCount=3` or a values file with `-f values.yaml`",
+        "Edit the chart's templates directly in Helm's local cache directory before installing",
+        "`kubectl scale` the release name after installing",
+        "`--replicas 3`, which every Helm chart supports"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Values come from the chart's `values.yaml`, overridden by `-f` files and `--set` flags."
+    },
+    {
+      "id": "k-ar-23",
+      "q": "Which Helm commands list releases and roll one back? (Select 2)",
+      "options": [
+        "`helm list -A`",
+        "`helm rollback web 1`",
+        "`helm undo web`",
+        "`helm revert web --last`"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "`helm list` (with `-A` for all namespaces) shows releases; `helm history` shows revisions; `helm rollback <release> <revision>` rolls back."
+    },
+    {
+      "id": "k-ar-24",
+      "q": "How do you apply a Kustomize overlay in `overlays/prod` with kubectl?",
+      "options": [
+        "`kubectl apply -f overlays/prod --kustomize=false`",
+        "`kubectl apply -k overlays/prod`",
+        "`kubectl kustomize apply overlays/prod`",
+        "`kubectl create -K overlays/prod`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`-k` builds the kustomization and applies it. `kubectl kustomize <dir>` only renders it."
+    },
+    {
+      "id": "k-ar-25",
+      "q": "What does a CustomResourceDefinition (CRD) do?",
+      "options": [
+        "Extends the API with a new resource type",
+        "Sets default CPU and memory limits for a namespace",
+        "Installs and configures a CNI networking plugin",
+        "Adds a new pool of worker nodes to the cluster"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "CRDs register new API types; operators pair them with controllers that reconcile the custom resources."
+    },
+    {
+      "id": "k-ar-26",
+      "q": "What is an operator in Kubernetes?",
+      "options": [
+        "A controller that manages an application using custom resources",
+        "A human administrator with the cluster-admin ClusterRole",
+        "A kubectl plugin that runs one-off maintenance commands",
+        "A special node type that runs only the control plane components and no workloads"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Operators encode operational knowledge in a controller that watches custom resources (defined by CRDs) and reconciles them."
+    },
+    {
+      "id": "k-ar-27",
+      "q": "Which plugin interface provides Pod networking?",
+      "options": [
+        "CSI",
+        "CNI",
+        "CRI",
+        "OCI"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "CNI plugins (Calico, Cilium, Flannel) set up Pod networking. CSI is storage; CRI connects the kubelet to runtimes like containerd."
+    },
+    {
+      "id": "k-ar-28",
+      "q": "Which interface does the kubelet use to talk to containerd?",
+      "options": [
+        "CNI",
+        "CSI",
+        "CRI",
+        "SMI"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "The Container Runtime Interface (CRI) is the gRPC API between the kubelet and runtimes such as containerd and CRI-O."
+    },
+    {
+      "id": "k-ar-29",
+      "q": "How do you switch kubectl to the context `prod-admin`?",
+      "options": [
+        "`kubectl config use-context prod-admin`",
+        "`kubectl context switch prod-admin`",
+        "`kubectl set-context prod-admin --current`",
+        "`kubectl config current-context prod-admin`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`use-context` switches; `get-contexts` lists; `current-context` prints the active one."
+    },
+    {
+      "id": "k-ar-30",
+      "q": "How do you make `dev` the default namespace for the current kubectl context?",
+      "options": [
+        "`kubectl config set-context --current --namespace=dev`",
+        "`kubectl namespace use dev`",
+        "`export KUBE_NAMESPACE=dev`",
+        "`kubectl config use-namespace dev`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`set-context --current --namespace` updates the namespace stored in the active context."
+    },
+    {
+      "id": "k-ar-31",
+      "q": "With kubeadm, how do you print a fresh command for joining a new worker node?",
+      "options": [
+        "`kubeadm token create --print-join-command`",
+        "`kubeadm join --generate-command`",
+        "`kubectl get join-command -n kube-system`",
+        "`kubeadm init phase join --print`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Bootstrap tokens expire (24h by default). This creates a new token and prints the full join command."
+    },
+    {
+      "id": "k-ar-32",
+      "q": "Before running `kubeadm init`, which node prerequisites are typically required? (Select 2)",
+      "options": [
+        "A running container runtime such as containerd",
+        "IP forwarding enabled (`net.ipv4.ip_forward = 1`)",
+        "An existing etcd cluster on separate machines",
+        "A LoadBalancer Service for the API server"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "kubeadm needs a CRI runtime, kubelet/kubeadm installed and kernel networking settings like IP forwarding. Stacked etcd is created by kubeadm itself."
+    },
+    {
+      "id": "k-ar-33",
+      "q": "After `kubeadm init`, nodes stay `NotReady` and CoreDNS Pods stay `Pending`. What's usually missing?",
+      "options": [
+        "A Pod network (CNI) add-on",
+        "An Ingress controller",
+        "metrics-server",
+        "A default StorageClass"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Until a CNI plugin is installed, nodes report the network as not ready and CoreDNS can't start."
+    },
+    {
+      "id": "k-ar-34",
+      "q": "In a highly available kubeadm control plane, what do clients and nodes use to reach the API server?",
+      "options": [
+        "A load balancer in front of all API servers, set as `--control-plane-endpoint`",
+        "The IP of whichever control plane node was created first",
+        "A DNS round-robin record that CoreDNS creates automatically for all control plane nodes",
+        "A NodePort Service that exposes the API server on every node"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HA setups put a stable endpoint (load balancer or VIP) in front of the API servers and pass it as `--control-plane-endpoint`."
+    },
+    {
+      "id": "k-ar-35",
+      "q": "What is the difference between stacked and external etcd topologies?",
+      "options": [
+        "Stacked runs etcd on the control plane nodes; external runs it on separate hosts",
+        "Stacked keeps several etcd versions; external keeps only the latest one",
+        "Stacked is for test clusters only; external is the only supported production option",
+        "Stacked stores data in memory; external stores it on disk"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Stacked etcd is simpler but couples etcd and control plane failures; external etcd needs more hosts but isolates them."
+    },
+    {
+      "id": "k-ar-36",
+      "q": "How many etcd members does a cluster need to tolerate the loss of one member?",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "4"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "etcd needs a majority (quorum). With 3 members, 2 form a quorum, so one can fail. 2 members can't tolerate any failure."
+    },
+    {
+      "id": "k-ar-37",
+      "q": "Which kubectl command lists every resource type and whether it's namespaced?",
+      "options": [
+        "`kubectl api-resources`",
+        "`kubectl explain --all`",
+        "`kubectl get all -A`",
+        "`kubectl api-versions --namespaced`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl api-resources` lists resource names, short names, API groups and the NAMESPACED column. `kubectl get all` only covers a subset of types."
+    },
+    {
+      "id": "k-ar-38",
+      "q": "How do you look up the fields of `spec.template.spec.tolerations` for a Deployment without leaving the terminal?",
+      "options": [
+        "`kubectl explain deployment.spec.template.spec.tolerations`",
+        "`kubectl describe deployment --fields tolerations`",
+        "`kubectl get deployment -o schema`",
+        "`kubectl help tolerations`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl explain` shows field documentation from the API schema; add `--recursive` to see nested fields."
+    },
+    {
+      "id": "k-ar-39",
+      "q": "Which admission controller lets you reject Pods that don't meet the namespace's Pod Security Standard (e.g. `restricted`)?",
+      "options": [
+        "Pod Security Admission, via `pod-security.kubernetes.io/enforce` namespace labels",
+        "The NetworkPolicy controller, via `deny-privileged` annotations on each namespace object",
+        "The ResourceQuota admission plugin, via a `security` quota",
+        "The kube-scheduler, via a `securityPolicy` profile"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Pod Security Admission enforces the privileged, baseline and restricted standards per namespace using labels (enforce, audit, warn)."
+    }
+  ]
+}

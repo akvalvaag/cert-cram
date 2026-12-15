@@ -1,0 +1,354 @@
+{
+  "questions": [
+    {
+      "id": "cc-to-01",
+      "q": "What is the primary signal Claude uses to choose between similar tools?",
+      "options": [
+        "The order in which the tools appear in the request's tools array",
+        "The tool descriptions",
+        "The number of parameters each tool's input schema declares",
+        "How short and memorable each tool's name is"
+      ],
+      "answer": [1],
+      "explanation": "Tool descriptions are the primary mechanism for tool selection. Minimal or overlapping descriptions make selection unreliable."
+    },
+    {
+      "id": "cc-to-02",
+      "q": "Tools `get_customer` (\"Retrieves customer information\") and `lookup_order` (\"Retrieves order details\") are often confused for order questions. What's the most effective first step?",
+      "options": [
+        "Add 5–8 few-shot examples of order questions routed to `lookup_order`",
+        "Expand each description with inputs, example queries and when to use it",
+        "Build a keyword-based routing layer that pre-selects the tool each turn",
+        "Merge them into one `lookup_entity` tool that decides internally"
+      ],
+      "answer": [1],
+      "explanation": "Minimal descriptions are the root cause. Richer descriptions are a low-effort, high-leverage first step; routing layers and consolidation are heavier changes."
+    },
+    {
+      "id": "cc-to-03",
+      "q": "`analyze_content` and `analyze_document` have near-identical descriptions and requests get misrouted. What's the recommended fix?",
+      "options": [
+        "Add a system prompt line telling Claude to choose carefully between them",
+        "Rename and re-describe to remove overlap, e.g. `extract_web_results`",
+        "Remove both input schemas so the model relies on the tool names alone",
+        "Randomise the order of the tools on every request to avoid bias"
+      ],
+      "answer": [1],
+      "explanation": "Renaming tools and rewriting descriptions to eliminate functional overlap fixes misrouting at the source."
+    },
+    {
+      "id": "cc-to-04",
+      "q": "What should a good tool description include? (Select 3)",
+      "options": [
+        "Expected input formats and example queries",
+        "Edge cases and when to use it versus similar tools",
+        "What the tool returns",
+        "The full source code of the tool's implementation"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Inputs, example queries, edge cases, boundaries versus similar tools, and outputs all help selection. Implementation code doesn't."
+    },
+    {
+      "id": "cc-to-05",
+      "q": "A system prompt says \"Always analyze any document the user mentions.\" The model now sends web pages to `analyze_document` instead of `extract_web_results`. Why?",
+      "options": [
+        "`tool_choice` defaults to forcing the first tool listed in the request",
+        "Keyword-sensitive prompt wording overrides the tool descriptions",
+        "The MCP server is still serving cached, outdated tool descriptions",
+        "Web pages can't be processed by any tool, so it falls back"
+      ],
+      "answer": [1],
+      "explanation": "System prompt wording influences tool selection. Keyword-sensitive instructions can create unintended associations, so review prompts alongside descriptions."
+    },
+    {
+      "id": "cc-to-06",
+      "q": "A generic `analyze_document` tool is used for very different jobs and results are inconsistent. What does the exam guide recommend?",
+      "options": [
+        "Split it: `extract_data_points`, `summarize_content`, `verify_claim_against_source`",
+        "Add a `mode` string parameter and describe every possible mode in one paragraph",
+        "Keep it generic, but raise `max_tokens` so it has more room for each job",
+        "Wrap it in a hook that guesses the intended job from the user's wording"
+      ],
+      "answer": [0],
+      "explanation": "Splitting generic tools into purpose-specific tools with defined input/output contracts makes selection and output reliable."
+    },
+    {
+      "id": "cc-to-07",
+      "q": "How should an MCP tool tell the agent that a call failed?",
+      "options": [
+        "Return an empty string so the agent knows nothing was found",
+        "Set `isError: true` with structured error details",
+        "Return a normal success result whose text says \"Operation failed\"",
+        "Drop the request and return no response at all to the client"
+      ],
+      "answer": [1],
+      "explanation": "The MCP `isError` flag marks failures; structured metadata (category, retryability, description) lets the agent choose a recovery."
+    },
+    {
+      "id": "cc-to-08",
+      "q": "Why are uniform error responses like \"Operation failed\" harmful?",
+      "options": [
+        "The agent can't tell error types apart to choose a recovery",
+        "They use more tokens than structured error objects do",
+        "MCP clients reject any error message that has no code",
+        "They force `stop_reason` to become `\"end_turn\"` immediately"
+      ],
+      "answer": [0],
+      "explanation": "Without a category and retryability, the agent might retry permanent errors or give up on transient ones."
+    },
+    {
+      "id": "cc-to-09",
+      "q": "Which four error categories does the exam guide distinguish?",
+      "options": [
+        "Transient, validation, business and permission",
+        "Client, server, network and unknown",
+        "Fatal, warning, info and debug",
+        "Syntax, semantic, runtime and logic"
+      ],
+      "answer": [0],
+      "explanation": "Transient (timeouts, unavailability), validation (bad input), business (policy violations) and permission errors each need a different response."
+    },
+    {
+      "id": "cc-to-10",
+      "q": "A refund request falls outside the 30-day window. What should `process_refund` return?",
+      "options": [
+        "A transient error so the agent will try again a little later",
+        "A business error, `isRetryable: false`, with a friendly explanation",
+        "A generic \"Operation failed\" message without any extra details",
+        "A success response with the refund amount set to zero"
+      ],
+      "answer": [1],
+      "explanation": "Policy violations are business errors and aren't retryable. A clear explanation lets the agent tell the customer why."
+    },
+    {
+      "id": "cc-to-11",
+      "q": "A database tool times out. Which metadata best helps the agent decide what to do?",
+      "options": [
+        "`errorCategory: \"transient\"`, `isRetryable: true` and a description",
+        "`errorCategory: \"validation\"` with the full stack trace attached",
+        "Only an HTTP 500 code, since agents understand HTTP semantics",
+        "`isError: false` with an empty result so the agent can move on"
+      ],
+      "answer": [0],
+      "explanation": "Timeouts are transient and retryable; saying so explicitly prevents both wasted retries on permanent errors and premature give-ups."
+    },
+    {
+      "id": "cc-to-12",
+      "q": "A customer search returns zero matches. How should the tool report it?",
+      "options": [
+        "As a transient error, so that the agent will retry the search",
+        "As a successful query with an empty result set",
+        "As a permission error, since nothing was visible",
+        "With `isError: true` and no further details"
+      ],
+      "answer": [1],
+      "explanation": "Valid empty results must be distinguished from access failures; otherwise the agent may retry pointlessly or report a false outage."
+    },
+    {
+      "id": "cc-to-13",
+      "q": "A subagent's search tool hits a transient error. What's the recommended handling?",
+      "options": [
+        "Immediately end the whole multi-agent workflow",
+        "Retry locally; propagate only unresolved errors, with partial results",
+        "Return an empty result marked as success to keep things moving",
+        "Forward every transient error to the coordinator straight away"
+      ],
+      "answer": [1],
+      "explanation": "Subagents should recover locally from transient failures and only escalate what they can't resolve, including what was attempted and any partial results."
+    },
+    {
+      "id": "cc-to-14",
+      "q": "A single agent has 18 tools and often picks the wrong one. What's the best architectural change?",
+      "options": [
+        "Add detailed examples for all 18 tools to a single long system prompt",
+        "Give each (sub)agent only the 4–5 tools its role needs",
+        "Raise the temperature so the model explores more tool options",
+        "Set `tool_choice` to \"any\" so a tool is always called"
+      ],
+      "answer": [1],
+      "explanation": "Too many tools increase decision complexity and degrade selection. Scope tools to each role."
+    },
+    {
+      "id": "cc-to-15",
+      "q": "A synthesis agent was given web-search tools and keeps searching instead of synthesising. What principle does this illustrate?",
+      "options": [
+        "Agents with tools outside their specialisation tend to misuse them",
+        "Synthesis agents need more tools than any other agent type",
+        "Web search should always be forced with `tool_choice`",
+        "Tool misuse is caused by low `max_tokens` settings"
+      ],
+      "answer": [0],
+      "explanation": "Restrict each subagent's tools to its role; extra tools invite cross-specialisation misuse."
+    },
+    {
+      "id": "cc-to-16",
+      "q": "A document agent has a generic `fetch_url` tool and sometimes fetches unrelated pages. What's the recommended change?",
+      "options": [
+        "Replace it with `load_document`, which validates document URLs",
+        "Keep `fetch_url` but add \"be careful\" to its description",
+        "Give the agent a second, backup `fetch_url` tool",
+        "Remove all tools and paste documents into the prompt"
+      ],
+      "answer": [0],
+      "explanation": "Replacing generic tools with constrained alternatives limits the blast radius of misuse."
+    },
+    {
+      "id": "cc-to-17",
+      "q": "You must guarantee Claude calls SOME tool (one of several extraction tools) rather than replying in text. Which `tool_choice`?",
+      "options": [
+        "`{\"type\": \"auto\"}`",
+        "`{\"type\": \"any\"}`",
+        "`{\"type\": \"none\"}`",
+        "`{\"type\": \"tool\", \"name\": \"extract_invoice\"}`"
+      ],
+      "answer": [1],
+      "explanation": "`any` forces a tool call but lets the model pick which. `auto` allows text; a named tool removes the choice."
+    },
+    {
+      "id": "cc-to-18",
+      "q": "`extract_metadata` must run before any enrichment tools. How do you guarantee it?",
+      "options": [
+        "List `extract_metadata` first in the tools array",
+        "Force it with `tool_choice: {\"type\": \"tool\", \"name\": \"extract_metadata\"}`",
+        "Use `tool_choice: \"auto\"` and ask for it first in the prompt",
+        "Remove every other tool from the request permanently"
+      ],
+      "answer": [1],
+      "explanation": "Forced tool selection guarantees the specific tool is called first; later steps can follow in subsequent turns."
+    },
+    {
+      "id": "cc-to-19",
+      "q": "With `tool_choice: {\"type\": \"auto\"}`, what may Claude do?",
+      "options": [
+        "Call any tool, or respond with text and no tool call",
+        "Only call tools; text responses are blocked",
+        "Only call the first tool in the list",
+        "Neither call tools nor respond with text"
+      ],
+      "answer": [0],
+      "explanation": "`auto` (the default when tools are provided) lets the model decide whether to call a tool."
+    },
+    {
+      "id": "cc-to-20",
+      "q": "Your team needs a shared GitHub MCP server in a repo without committing the token. What do you do?",
+      "options": [
+        "Put the server and token in every developer's `~/.claude.json`",
+        "Use project `.mcp.json` with env var expansion, e.g. `${GITHUB_TOKEN}`",
+        "Hard-code the token in `.mcp.json` and add the file to `.gitignore`",
+        "Describe the server in CLAUDE.md and have people paste the token in chat"
+      ],
+      "answer": [1],
+      "explanation": "Project-scoped `.mcp.json` is for shared tooling and supports environment variable expansion, so secrets stay out of version control."
+    },
+    {
+      "id": "cc-to-21",
+      "q": "Where should you configure an experimental MCP server only you want to try?",
+      "options": [
+        "Project scope, in a `.mcp.json` committed to the repository",
+        "User scope: `~/.claude.json`",
+        "A rule file such as `.claude/rules/mcp.md` in the repository",
+        "The root CLAUDE.md, under a heading for MCP servers"
+      ],
+      "answer": [1],
+      "explanation": "Personal or experimental servers belong in user-level `~/.claude.json` so teammates aren't affected."
+    },
+    {
+      "id": "cc-to-22",
+      "q": "You have a project `.mcp.json` server and a personal `~/.claude.json` server. Which tools are available to Claude Code?",
+      "options": [
+        "Only the project server's tools, since project scope wins",
+        "Tools from both servers, discovered at connection time",
+        "Only the personal server's tools, since user scope wins",
+        "Whichever server responds first; the other is ignored"
+      ],
+      "answer": [1],
+      "explanation": "Tools from all configured MCP servers are discovered at connection time and available simultaneously."
+    },
+    {
+      "id": "cc-to-23",
+      "q": "An agent makes many exploratory calls just to find out which tables and docs exist. Which MCP feature reduces this?",
+      "options": [
+        "Exposing the schemas and doc hierarchy as MCP resources",
+        "Adding a `list_everything` tool that has no description",
+        "Raising `max_tokens` so exploration finishes sooner",
+        "Routing those calls through the Message Batches API"
+      ],
+      "answer": [0],
+      "explanation": "MCP resources expose content catalogues so agents can see what data exists without exploratory tool calls."
+    },
+    {
+      "id": "cc-to-24",
+      "q": "Claude Code keeps using built-in Grep instead of your more capable code-search MCP tool. What should you improve first?",
+      "options": [
+        "Uninstall grep from the machine so Claude can't use it",
+        "The MCP tool's description of its capabilities and output",
+        "Rename the MCP server to \"grep\" so it is chosen instead",
+        "Move the MCP server from project scope to user scope"
+      ],
+      "answer": [1],
+      "explanation": "Detailed MCP tool descriptions explaining capabilities and outputs stop the agent from preferring less capable built-in tools."
+    },
+    {
+      "id": "cc-to-25",
+      "q": "Your team needs a Jira integration for Claude Code. What does the exam guide recommend?",
+      "options": [
+        "Always write a custom MCP server to keep full control over it",
+        "Use an existing community MCP server for a standard integration",
+        "Call the Jira REST API with curl through the Bash tool each time",
+        "Export Jira issues regularly and paste them into CLAUDE.md"
+      ],
+      "answer": [1],
+      "explanation": "Prefer existing community servers for standard integrations; build custom ones for team-specific workflows."
+    },
+    {
+      "id": "cc-to-26",
+      "q": "Which built-in tool finds every file matching `**/*.test.tsx`?",
+      "options": ["Grep", "Glob", "Read", "Edit"],
+      "answer": [1],
+      "explanation": "Glob matches file paths by name or extension pattern; Grep searches file contents."
+    },
+    {
+      "id": "cc-to-27",
+      "q": "Which built-in tool finds all callers of `calculateTax(` across a codebase?",
+      "options": ["Glob", "Grep", "Write", "Read"],
+      "answer": [1],
+      "explanation": "Grep searches file contents for patterns such as function names, error messages or imports."
+    },
+    {
+      "id": "cc-to-28",
+      "q": "An Edit fails because its anchor text appears several times in the file. What's the reliable fallback?",
+      "options": [
+        "Retry the identical Edit until it eventually succeeds",
+        "Read the full file, then Write the modified content",
+        "Use Glob to change the file contents in place",
+        "Delete the file and ask the user to recreate it"
+      ],
+      "answer": [1],
+      "explanation": "Edit needs a unique match. When that isn't available, Read followed by Write is reliable."
+    },
+    {
+      "id": "cc-to-29",
+      "q": "What's the recommended way for an agent to understand an unfamiliar codebase?",
+      "options": [
+        "Read every file in the repository up front before doing anything",
+        "Grep for entry points, then Read to follow imports incrementally",
+        "Ask the user to paste the entire codebase into the conversation",
+        "Write a summary file for every source file before starting"
+      ],
+      "answer": [1],
+      "explanation": "Build understanding incrementally; reading everything up front wastes context."
+    },
+    {
+      "id": "cc-to-30",
+      "q": "A utility is re-exported under several names through wrapper modules. How do you find every usage?",
+      "options": [
+        "Grep only for the original function name across the repository",
+        "Identify all exported names first, then Grep for each of them",
+        "Glob for files with \"util\" in their name and read only those",
+        "Read the wrapper module and assume nothing else uses the function"
+      ],
+      "answer": [1],
+      "explanation": "Trace usage across wrappers by first collecting every exported alias, then searching for each one."
+    }
+  ]
+}

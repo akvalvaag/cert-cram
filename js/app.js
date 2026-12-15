@@ -1,38 +1,47 @@
 import {
-  createSession, currentId, isDone, recordAnswer, isCorrect, shuffleOptions, stats,
+  createSession, currentId, isDone, isFirstAttempt, recordAnswer, isCorrect, shuffleOptions, stats,
 } from './quiz.js';
+import {
+  applyAnswer, dueIds, missedIds, masteredIds, nextDue, INTERVAL_DAYS,
+} from './srs.js';
+import * as hist from './history.js';
+import { renderLineChart, fmtDate } from './charts.js';
 
 const app = document.getElementById('app');
-const STORAGE_PREFIX = 'certcram:session:';
 const LETTERS = 'ABCDEFGHIJ';
 
-let exams = [];            // registry entries with loaded question banks
+let exams = [];
 let view = { name: 'home' };
+let keyHandler = null;
 
 // ---------- storage ----------
-function loadSession(examId) {
+const key = (examId, part) => `certcram:v2:${examId}:${part}`;
+function read(examId, part, fallback) {
   try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + examId);
-    return raw ? JSON.parse(raw) : null;
-  } catch { return null; }
+    const raw = localStorage.getItem(key(examId, part));
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
 }
-function saveSession(session) {
-  localStorage.setItem(STORAGE_PREFIX + session.examId, JSON.stringify(session));
+function write(examId, part, value) {
+  if (value === null) localStorage.removeItem(key(examId, part));
+  else localStorage.setItem(key(examId, part), JSON.stringify(value));
 }
-function clearSession(examId) {
-  localStorage.removeItem(STORAGE_PREFIX + examId);
-}
+const loadSession = (examId) => read(examId, 'session', null);
+const saveSession = (s) => write(s.examId, 'session', s);
+const loadCards = (examId) => read(examId, 'cards', {});
+const loadHistory = (examId) => read(examId, 'history', {});
 
-/** Drop ids that no longer exist in the bank (e.g. after a content update). */
+/** Drop ids that no longer exist in the bank; in "all" mode, newly added questions join the queue. */
 function reconcile(session, exam) {
+  if (isDone(session)) return session;
   const valid = new Set(exam.questions.map((q) => q.id));
   const queue = session.queue.filter((id) => valid.has(id));
   const mastered = session.mastered.filter((id) => valid.has(id));
-  const known = new Set([...queue, ...mastered]);
-  // Questions added to the bank after the session started join the end of the queue.
-  const added = exam.questions.map((q) => q.id).filter((id) => !known.has(id));
-  const finished = session.queue.length === 0;
-  if (finished) return session; // keep finished sessions intact
+  let added = [];
+  if (session.mode === 'all') {
+    const known = new Set([...queue, ...mastered]);
+    added = exam.questions.map((q) => q.id).filter((id) => !known.has(id));
+  }
   return { ...session, queue: [...queue, ...added], mastered, total: queue.length + added.length + mastered.length };
 }
 
@@ -49,110 +58,217 @@ function h(html) {
   t.innerHTML = html.trim();
   return t.content;
 }
-function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
+const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const examById = (id) => exams.find((e) => e.id === id);
+const ids = (questions) => questions.map((q) => q.id);
+
+function relativeDay(ts) {
+  const days = Math.round((ts - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days < 7) return `in ${days} days`;
+  return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+function meter(value, label) {
+  return `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="${esc(label)}"><span style="width:${value}%"></span></span>`;
+}
 
 // ---------- data ----------
 async function loadExams() {
-  const res = await fetch('data/exams.json');
-  const registry = await res.json();
-  exams = await Promise.all(registry.map(async (entry) => {
-    const r = await fetch(`data/exams/${entry.file}`);
-    return { ...entry, ...(await r.json()) };
+  const registry = await (await fetch('data/exams.json')).json();
+  exams = await Promise.all(registry.map(async ({ id }) => {
+    const meta = await (await fetch(`data/exams/${id}/exam.json`)).json();
+    const parts = await Promise.all(meta.domains.map(async (d) => {
+      const { questions } = await (await fetch(`data/exams/${id}/${d.file}`)).json();
+      return questions.map((q) => ({ ...q, domain: d.name, domainId: d.id }));
+    }));
+    return { ...meta, questions: parts.flat() };
   }));
 }
 
-// ---------- views ----------
-function render() {
-  window.scrollTo(0, 0);
-  app.replaceChildren();
-  if (view.name === 'home') renderHome();
-  else if (view.name === 'quiz') renderQuiz();
-  else if (view.name === 'done') renderDone();
+// ---------- routing ----------
+function go(next) {
+  view = next;
+  render();
 }
 
+function render() {
+  window.scrollTo(0, 0);
+  keyHandler = null;
+  app.replaceChildren();
+  ({ home: renderHome, exam: renderExam, quiz: renderQuiz, done: renderDone, progress: renderProgress })[view.name]();
+}
+
+function backButton(label, target) {
+  return { html: `<button class="link back">← ${esc(label)}</button>`, bind: () => app.querySelector('.back').addEventListener('click', () => go(target)) };
+}
+
+// ---------- home ----------
 function renderHome() {
   const cards = exams.map((exam) => {
+    const c = loadCards(exam.id);
+    const all = ids(exam.questions);
+    const mastered = masteredIds(c, all).length;
+    const due = dueIds(c, all).length;
     const s = loadSession(exam.id);
-    let status = `${exam.questions.length} questions`;
-    let action = 'Start';
-    if (s && !isDone(s)) {
-      status = `${s.mastered.length} / ${s.total} mastered · in progress`;
-      action = 'Resume';
-    } else if (s && isDone(s)) {
-      status = `Completed · ${exam.questions.length} questions`;
-      action = 'Cram again';
-    }
-    const progress = s ? pct(s.mastered.length, s.total) : 0;
+    const bits = [`${mastered} / ${all.length} mastered`];
+    if (due) bits.push(`<span class="due">${due} due for review</span>`);
+    if (s && !isDone(s)) bits.push('session in progress');
     return `
-      <li class="exam-card">
-        <button class="exam-open" data-exam="${esc(exam.id)}">
+      <li>
+        <button class="exam-open card" data-exam="${esc(exam.id)}">
           <span class="exam-vendor">${esc(exam.vendor)}</span>
           <span class="exam-code">${esc(exam.code)}</span>
           <span class="exam-name">${esc(exam.name)}</span>
           <span class="exam-desc">${esc(exam.description)}</span>
-          <span class="bar"><span style="width:${progress}%"></span></span>
-          <span class="exam-status">${esc(status)}</span>
-          <span class="exam-action">${action} →</span>
+          ${meter(pct(mastered, all.length), `${exam.code} mastered`)}
+          <span class="exam-status">${bits.join(' · ')}</span>
         </button>
-        ${s ? `<button class="link reset" data-reset="${esc(exam.id)}">Reset progress</button>` : ''}
       </li>`;
   }).join('');
 
   app.append(h(`
     <header class="top">
       <h1>Cert Cram</h1>
-      <p class="sub">Pick an exam. Missed questions come back until you get every one right.</p>
+      <p class="sub">Pick an exam. Missed questions come back until you get every one right, and mastered ones return for review a few days later.</p>
     </header>
     <ul class="exam-list">${cards}</ul>
     <footer class="foot">Works offline once loaded. Progress is stored on this device.</footer>
   `));
+  app.querySelectorAll('[data-exam]').forEach((btn) => btn.addEventListener('click', () => go({ name: 'exam', examId: btn.dataset.exam })));
+}
 
-  app.querySelectorAll('[data-exam]').forEach((btn) => btn.addEventListener('click', () => openExam(btn.dataset.exam)));
-  app.querySelectorAll('[data-reset]').forEach((btn) => btn.addEventListener('click', () => {
-    if (confirm('Reset your progress for this exam?')) { clearSession(btn.dataset.reset); render(); }
+// ---------- exam overview ----------
+function renderExam() {
+  const exam = examById(view.examId);
+  const c = loadCards(exam.id);
+  const history = loadHistory(exam.id);
+  const all = ids(exam.questions);
+  const due = dueIds(c, all);
+  const missed = missedIds(c, all);
+  const next = nextDue(c, all);
+  const s = loadSession(exam.id);
+  const active = s && !isDone(s) ? s : null;
+  const back = backButton('Exams', { name: 'home' });
+
+  const domainRows = exam.domains.map((d) => {
+    const qs = ids(exam.questions.filter((q) => q.domainId === d.id));
+    const m = masteredIds(c, qs).length;
+    const t = hist.totals(history, d.id);
+    return `
+      <li><button class="row card" data-start="domain" data-domain="${esc(d.id)}">
+        <span class="row-main">
+          <span class="row-title">${esc(d.name)}</span>
+          <span class="row-sub">${d.weight ? `${esc(d.weight)} of exam · ` : ''}${plural(qs.length, 'question')}${t.total ? ` · ${pct(t.right, t.total)}% first try` : ''}</span>
+          ${meter(pct(m, qs.length), `${d.name} mastered`)}
+        </span>
+        <span class="row-figure">${pct(m, qs.length)}%</span>
+      </button></li>`;
+  }).join('');
+
+  app.append(h(`
+    <header class="quiz-top">${back.html}<span class="quiz-code">${esc(exam.code)}</span></header>
+    <section class="exam-head">
+      <span class="exam-vendor">${esc(exam.vendor)}</span>
+      <h1 class="exam-title">${esc(exam.name)}</h1>
+      <p class="exam-desc">${esc(exam.description)}</p>
+    </section>
+    ${active ? `
+      <button class="primary resume">
+        Continue: ${esc(active.label)}
+        <span class="btn-sub">${active.mastered.length} / ${active.total} mastered · ${active.queue.length} left</span>
+      </button>` : ''}
+    <h2 class="section">Start a session</h2>
+    <ul class="rows">
+      <li><button class="row card" data-start="all">
+        <span class="row-main"><span class="row-title">Cram everything</span>
+        <span class="row-sub">All ${exam.questions.length} questions, until every one is right</span></span>
+        <span class="row-figure">${exam.questions.length}</span>
+      </button></li>
+      <li><button class="row card" data-start="review" ${due.length ? '' : 'disabled'}>
+        <span class="row-main"><span class="row-title">Review due questions</span>
+        <span class="row-sub">${due.length ? 'Mastered questions whose review date has come' : next ? `Nothing due. Next review ${relativeDay(next)}` : 'Questions you master come back here after a few days'}</span></span>
+        <span class="row-figure">${due.length}</span>
+      </button></li>
+      <li><button class="row card" data-start="missed" ${missed.length ? '' : 'disabled'}>
+        <span class="row-main"><span class="row-title">Missed before</span>
+        <span class="row-sub">${missed.length ? 'Questions you have got wrong at least once' : 'Nothing missed yet'}</span></span>
+        <span class="row-figure">${missed.length}</span>
+      </button></li>
+    </ul>
+    <h2 class="section">Drill one topic area</h2>
+    <ul class="rows">${domainRows}</ul>
+    <button class="secondary progress-btn">View progress</button>
+    <p class="srs-note">Spaced repetition: a question you get right on the first try comes back for review after ${INTERVAL_DAYS.slice(1).join(', ')} days as you keep getting it right. A miss sends it back to the start.</p>
+    <button class="link reset">Reset all progress for this exam</button>
+  `));
+
+  back.bind();
+  app.querySelector('.resume')?.addEventListener('click', () => go({ name: 'quiz', examId: exam.id }));
+  app.querySelector('.progress-btn').addEventListener('click', () => go({ name: 'progress', examId: exam.id }));
+  app.querySelectorAll('[data-start]').forEach((btn) => btn.addEventListener('click', () => {
+    const mode = btn.dataset.start;
+    let pick = all;
+    let meta = { mode, label: 'All questions' };
+    if (mode === 'review') { pick = due; meta.label = 'Review due questions'; }
+    if (mode === 'missed') { pick = missed; meta.label = 'Missed before'; }
+    if (mode === 'domain') {
+      const d = exam.domains.find((x) => x.id === btn.dataset.domain);
+      pick = ids(exam.questions.filter((q) => q.domainId === d.id));
+      meta = { mode, domain: d.id, label: d.name };
+    }
+    startSession(exam, pick, meta);
   }));
+  app.querySelector('.reset').addEventListener('click', () => {
+    if (!confirm(`Reset all progress, reviews and history for ${exam.code}?`)) return;
+    for (const part of ['session', 'cards', 'history']) write(exam.id, part, null);
+    render();
+  });
 }
 
-function openExam(examId) {
-  const exam = exams.find((e) => e.id === examId);
-  let s = loadSession(examId);
-  if (!s || isDone(s)) {
-    s = createSession(examId, exam.questions.map((q) => q.id));
-  } else {
-    s = reconcile(s, exam);
+function startSession(exam, pick, meta) {
+  const current = loadSession(exam.id);
+  if (current && !isDone(current) && current.mastered.length + Object.keys(current.misses).length > 0) {
+    const sameKind = current.mode === meta.mode && current.domain === (meta.domain || null);
+    const msg = sameKind
+      ? `Restart "${current.label}"? You have ${current.queue.length} questions left in it.`
+      : `Replace your session "${current.label}" (${current.queue.length} left) with "${meta.label}"?`;
+    if (!confirm(msg)) return;
   }
-  saveSession(s);
-  view = { name: isDone(s) ? 'done' : 'quiz', examId };
-  render();
+  saveSession(createSession(exam.id, pick, Math.random, meta));
+  go({ name: 'quiz', examId: exam.id });
 }
 
+// ---------- quiz ----------
 function renderQuiz() {
-  const exam = exams.find((e) => e.id === view.examId);
-  const session = loadSession(exam.id);
-  if (isDone(session)) { view = { name: 'done', examId: exam.id }; return render(); }
+  const exam = examById(view.examId);
+  let session = loadSession(exam.id);
+  if (!session) return go({ name: 'exam', examId: exam.id });
+  session = reconcile(session, exam);
+  saveSession(session);
+  if (isDone(session)) return go({ name: 'done', examId: exam.id });
 
   const q = exam.questions.find((x) => x.id === currentId(session));
   const { order, answer } = shuffleOptions(q);
   const multi = q.answer.length > 1;
-  const seenBefore = session.misses[q.id] > 0;
-  const progress = pct(session.mastered.length, session.total);
+  const missedHere = session.misses[q.id] || 0;
+  const back = backButton(exam.code, { name: 'exam', examId: exam.id });
 
   app.append(h(`
-    <header class="quiz-top">
-      <button class="link back" aria-label="Back to exams">← Exams</button>
-      <span class="quiz-code">${esc(exam.code)}</span>
-    </header>
+    <header class="quiz-top">${back.html}<span class="quiz-code">${esc(session.label)}</span></header>
     <div class="progress">
-      <div class="bar"><span style="width:${progress}%"></span></div>
+      ${meter(pct(session.mastered.length, session.total), 'Session progress')}
       <div class="progress-text">
         <span><strong>${session.mastered.length}</strong> / ${session.total} mastered</span>
         <span>${session.queue.length} left in rotation</span>
       </div>
     </div>
-    <article class="question">
+    <article class="question card">
       <div class="tags">
         <span class="tag">${esc(q.domain)}</span>
-        ${seenBefore ? `<span class="tag retry">Retry · missed ${session.misses[q.id]}×</span>` : ''}
+        ${missedHere ? `<span class="tag retry">Retry · missed ${missedHere}×</span>` : ''}
       </div>
       <h2 class="q-text">${fmt(q.q)}</h2>
       ${multi ? `<p class="hint">Select ${q.answer.length}.</p>` : ''}
@@ -167,6 +283,7 @@ function renderQuiz() {
     </article>
     <p class="kbd-hint">Keys: ${LETTERS.slice(0, order.length).split('').join(' ')} to answer${multi ? ', Enter to check' : ''} · Enter for next</p>
   `));
+  back.bind();
 
   const optionBtns = [...app.querySelectorAll('.option')];
   const submitBtn = app.querySelector('.submit');
@@ -177,8 +294,7 @@ function renderQuiz() {
   const submit = () => {
     if (answered || selected.size === 0) return;
     answered = true;
-    const picks = [...selected];
-    const correct = isCorrect(picks, answer);
+    const correct = isCorrect([...selected], answer);
     optionBtns.forEach((btn, k) => {
       btn.disabled = true;
       if (answer.includes(k)) btn.classList.add('correct');
@@ -186,13 +302,18 @@ function renderQuiz() {
     });
     if (submitBtn) submitBtn.hidden = true;
 
+    // Spaced repetition card + first-try history, then the session itself.
+    const firstTry = isFirstAttempt(session, q.id);
+    const cards = loadCards(exam.id);
+    write(exam.id, 'cards', { ...cards, [q.id]: applyAnswer(cards[q.id], { correct, firstTry }) });
+    if (firstTry) write(exam.id, 'history', hist.recordAnswer(loadHistory(exam.id), q.domainId, correct));
     const updated = recordAnswer(session, correct);
     saveSession(updated);
 
     reveal.hidden = false;
     reveal.className = `reveal ${correct ? 'ok' : 'bad'}`;
     reveal.replaceChildren(h(`
-      <p class="verdict">${correct ? '✓ Correct' : '✗ Not quite — this one will come back later.'}</p>
+      <p class="verdict">${correct ? '✓ Correct' : '✗ Not quite. This one will come back later.'}</p>
       ${correct ? '' : `<p class="answer-line">Answer: ${answer.map((k) => LETTERS[k]).sort().join(', ')}</p>`}
       <p class="explanation">${fmt(q.explanation)}</p>
       <button class="primary next">${isDone(updated) ? 'Finish' : 'Next question'}</button>
@@ -212,7 +333,6 @@ function renderQuiz() {
     submitBtn.disabled = selected.size !== q.answer.length;
   }));
   submitBtn?.addEventListener('click', submit);
-  app.querySelector('.back').addEventListener('click', () => { view = { name: 'home' }; render(); });
 
   keyHandler = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -225,41 +345,127 @@ function renderQuiz() {
   };
 }
 
+// ---------- done ----------
 function renderDone() {
-  const exam = exams.find((e) => e.id === view.examId);
+  const exam = examById(view.examId);
   const session = loadSession(exam.id);
   const st = stats(session);
   const minutes = session.finishedAt ? Math.max(1, Math.round((session.finishedAt - session.startedAt) / 60000)) : null;
   const hardest = st.hardest.slice(0, 5).map((id) => exam.questions.find((q) => q.id === id)).filter(Boolean);
+  const cards = loadCards(exam.id);
+  const next = nextDue(cards, session.mastered);
+  const back = backButton(exam.code, { name: 'exam', examId: exam.id });
 
   app.append(h(`
-    <header class="quiz-top">
-      <button class="link back">← Exams</button>
-      <span class="quiz-code">${esc(exam.code)}</span>
-    </header>
+    <header class="quiz-top">${back.html}<span class="quiz-code">${esc(session.label)}</span></header>
     <section class="done">
       <div class="trophy" aria-hidden="true">🎓</div>
-      <h2>All ${st.total} questions mastered!</h2>
+      <h2>All ${plural(st.total, 'question')} mastered!</h2>
       <dl class="stats">
         <div><dt>First-try correct</dt><dd>${pct(st.firstTryCorrect, st.total)}%</dd></div>
         <div><dt>Total answers</dt><dd>${st.attempts}</dd></div>
-        <div><dt>Questions missed at least once</dt><dd>${st.missedCount}</dd></div>
+        <div><dt>Missed at least once</dt><dd>${st.missedCount}</dd></div>
         ${minutes ? `<div><dt>Time</dt><dd>${minutes} min</dd></div>` : ''}
       </dl>
+      ${next ? `<p class="srs-note">These questions come back for review starting ${relativeDay(next)}.</p>` : ''}
       ${hardest.length ? `
         <h3>Your toughest questions</h3>
         <ul class="hardest">${hardest.map((q) => `<li><span class="tag">missed ${session.misses[q.id]}×</span> ${fmt(q.q)}</li>`).join('')}</ul>` : ''}
-      <button class="primary again">Cram again</button>
+      <button class="primary to-exam">Back to ${esc(exam.code)}</button>
+      <button class="secondary to-progress">View progress</button>
     </section>
   `));
-  app.querySelector('.back').addEventListener('click', () => { view = { name: 'home' }; render(); });
-  app.querySelector('.again').addEventListener('click', () => {
-    clearSession(exam.id);
-    openExam(exam.id);
-  });
+  back.bind();
+  app.querySelector('.to-exam').addEventListener('click', () => go({ name: 'exam', examId: exam.id }));
+  app.querySelector('.to-progress').addEventListener('click', () => go({ name: 'progress', examId: exam.id }));
 }
 
-let keyHandler = null;
+// ---------- progress ----------
+function renderProgress() {
+  const exam = examById(view.examId);
+  const cards = loadCards(exam.id);
+  const history = loadHistory(exam.id);
+  const all = ids(exam.questions);
+  const mastered = masteredIds(cards, all).length;
+  const due = dueIds(cards, all).length;
+  const overall = hist.totals(history);
+  const overallSeries = hist.series(history);
+  const back = backButton(exam.code, { name: 'exam', examId: exam.id });
+
+  const domainStats = exam.domains.map((d) => {
+    const qs = ids(exam.questions.filter((q) => q.domainId === d.id));
+    return { ...d, count: qs.length, mastered: masteredIds(cards, qs).length, totals: hist.totals(history, d.id), series: hist.series(history, d.id) };
+  });
+
+  const meterRows = domainStats.map((d) => `
+    <li class="meter-row">
+      <span class="meter-name">${esc(d.name)}</span>
+      ${meter(pct(d.mastered, d.count), `${d.name} mastered`)}
+      <span class="meter-fig">${pct(d.mastered, d.count)}%</span>
+      <span class="meter-sub">${d.mastered} / ${d.count} mastered${d.totals.total ? ` · ${pct(d.totals.right, d.totals.total)}% first try (${d.totals.total} answered)` : ''}</span>
+    </li>`).join('');
+
+  const days = Object.keys(history).sort();
+  const table = `
+    <table class="data-table">
+      <thead><tr><th scope="col">Day</th><th scope="col">All</th>${exam.domains.map((d) => `<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead>
+      <tbody>${days.map((day) => {
+        const cell = (domainId) => {
+          const p = hist.series({ [day]: history[day] }, domainId)[0];
+          return p ? `${pct(p.right, p.total)}% <span class="muted">(${p.right}/${p.total})</span>` : '<span class="muted">–</span>';
+        };
+        return `<tr><th scope="row">${fmtDate(day, { day: 'numeric', month: 'short', year: 'numeric' })}</th><td>${cell(null)}</td>${exam.domains.map((d) => `<td>${cell(d.id)}</td>`).join('')}</tr>`;
+      }).join('')}</tbody>
+    </table>`;
+
+  app.append(h(`
+    <header class="quiz-top">${back.html}<span class="quiz-code">Progress</span></header>
+    <h1 class="exam-title">${esc(exam.code)} progress</h1>
+    <dl class="stats kpis">
+      <div><dt>Mastered</dt><dd>${mastered}<small> / ${all.length}</small></dd></div>
+      <div><dt>First-try accuracy</dt><dd>${overall.total ? `${pct(overall.right, overall.total)}%` : '–'}</dd></div>
+      <div><dt>Due for review</dt><dd>${due}</dd></div>
+      <div><dt>Questions answered</dt><dd>${overall.total}</dd></div>
+    </dl>
+
+    <h2 class="section">Mastery by topic area</h2>
+    <ul class="meter-list card">${meterRows}</ul>
+
+    <h2 class="section">First-try accuracy over time</h2>
+    ${overallSeries.length ? `
+      <p class="chart-note">Share of questions answered right the first time they came up in a session, per day.</p>
+      <div class="card chart" data-chart="all"></div>
+      <h2 class="section">By topic area</h2>
+      <div class="multiples">
+        ${domainStats.map((d) => `
+          <figure class="card multiple">
+            <figcaption title="${esc(d.name)}">${esc(d.name)}</figcaption>
+            ${d.series.length ? `<div class="chart" data-chart="${esc(d.id)}"></div>` : '<p class="muted empty">No answers yet</p>'}
+          </figure>`).join('')}
+      </div>
+      <details class="table-view"><summary>Show as table</summary>${table}</details>
+    ` : '<p class="muted empty card">Answer some questions and your accuracy will be charted here.</p>'}
+  `));
+  back.bind();
+
+  const drawCharts = () => {
+    app.querySelectorAll('[data-chart]').forEach((host) => {
+      const id = host.dataset.chart;
+      const points = id === 'all' ? overallSeries : domainStats.find((d) => d.id === id).series;
+      renderLineChart(host, points, { compact: id !== 'all', title: id === 'all' ? 'First-try accuracy' : domainStats.find((d) => d.id === id).name });
+    });
+  };
+  drawCharts();
+  onResize = drawCharts;
+}
+
+let onResize = null;
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (view.name === 'progress' && onResize) onResize(); }, 150);
+});
+
 document.addEventListener('keydown', (e) => {
   if (view.name === 'quiz' && keyHandler) keyHandler(e);
 });
@@ -271,7 +477,7 @@ document.addEventListener('keydown', (e) => {
     render();
   } catch (err) {
     console.error(err);
-    app.replaceChildren(h(`<p class="error">Could not load the exams. Check your connection and reload.</p>`));
+    app.replaceChildren(h('<p class="error">Could not load the exams. Check your connection and reload.</p>'));
   }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW registration failed', e));

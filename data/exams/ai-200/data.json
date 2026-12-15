@@ -1,0 +1,595 @@
+{
+  "questions": [
+    {
+      "id": "a-da-01",
+      "q": "You're designing a Cosmos DB for NoSQL container for a multi-tenant chat app with millions of messages. Which partition key is best?",
+      "options": [
+        "`/messageType`, which has five distinct values across all tenants",
+        "`/tenantId`, or a hierarchical key `/tenantId` → `/conversationId`",
+        "`/createdDate`, so that recent messages from all tenants are grouped together",
+        "`/isRead`, since most queries filter on unread messages"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Good partition keys have high cardinality, spread load evenly and match common filters. Low-cardinality or date keys create hot partitions. Hierarchical keys (up to 3 levels) help when one tenant is very large."
+    },
+    {
+      "id": "a-da-02",
+      "q": "What is the cheapest, fastest way to read a single known item from Cosmos DB for NoSQL?",
+      "options": [
+        "A cross-partition query: `SELECT * FROM c WHERE c.id = @id`",
+        "A point read with the item's `id` and partition key value",
+        "Reading the container's change feed from the beginning",
+        "A stored procedure that looks the item up server-side"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Point reads cost about 1 RU for a 1 KB item and skip the query engine. Cross-partition queries fan out and cost more."
+    },
+    {
+      "id": "a-da-03",
+      "q": "Which Cosmos DB consistency level is the default and gives read-your-own-writes within a client session?",
+      "options": [
+        "Strong",
+        "Session",
+        "Bounded staleness",
+        "Eventual"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "From strongest to weakest: Strong, Bounded staleness, Session (default), Consistent prefix, Eventual."
+    },
+    {
+      "id": "a-da-04",
+      "q": "Which consistency level can't be used with a Cosmos DB account that has multi-region writes enabled?",
+      "options": [
+        "Session",
+        "Strong",
+        "Eventual",
+        "Consistent prefix"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Strong consistency isn't supported with multiple write regions because it would require synchronous global commits."
+    },
+    {
+      "id": "a-da-05",
+      "q": "To run vector similarity search in Cosmos DB for NoSQL, which must you configure on the container? (Select 2)",
+      "options": [
+        "A vector embedding policy: path, data type, dimensions and distance function",
+        "A vector index in the indexing policy, such as `diskANN` or `quantizedFlat`",
+        "A unique key policy covering the embedding path",
+        "A stored procedure that calculates cosine similarity"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "With vector search enabled on the account, containers define a vector embedding policy and vector indexes; queries use `VectorDistance()`."
+    },
+    {
+      "id": "a-da-06",
+      "q": "Which Cosmos DB query returns the 5 documents most similar to a query vector?",
+      "options": [
+        "`SELECT TOP 5 c.id, VectorDistance(c.embedding, @q) AS score FROM c ORDER BY VectorDistance(c.embedding, @q)`",
+        "`SELECT TOP 5 * FROM c WHERE c.embedding = @q`",
+        "`SELECT TOP 5 * FROM c ORDER BY COSINE(c.embedding, @q) DESC`",
+        "`SELECT * FROM c WHERE ARRAY_CONTAINS(c.embedding, @q) OFFSET 0 LIMIT 5`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`VectorDistance()` uses the container's distance function; `ORDER BY VectorDistance(...)` returns the most similar first."
+    },
+    {
+      "id": "a-da-07",
+      "q": "Your vectors have 1,536 dimensions and you need low-latency approximate search over tens of millions of items. Which Cosmos DB vector index fits?",
+      "options": [
+        "`flat`",
+        "`diskANN`",
+        "No vector index; a full scan is fine",
+        "A range index on the embedding path"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "DiskANN is built for large-scale, low-latency approximate search. `flat` is exact brute force and supports at most 505 dimensions."
+    },
+    {
+      "id": "a-da-08",
+      "q": "What is the maximum number of dimensions the Cosmos DB `flat` vector index supports?",
+      "options": [
+        "505",
+        "1,536",
+        "4,096",
+        "Unlimited"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`flat` supports up to 505 dimensions; `quantizedFlat` and `diskANN` support up to 4,096."
+    },
+    {
+      "id": "a-da-09",
+      "q": "Why does Microsoft recommend adding the vector path to `excludedPaths` in a Cosmos DB indexing policy?",
+      "options": [
+        "Range-indexing large arrays wastes RUs and slows writes; the vector index covers it",
+        "Vector search returns an error unless the embedding property is completely unindexed by the range index",
+        "Excluded paths are encrypted at rest with customer-managed keys",
+        "It's required before you can choose the `diskANN` index type"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Indexing every element of an embedding array with the default range index adds cost and latency; the dedicated vector index handles search."
+    },
+    {
+      "id": "a-da-10",
+      "q": "In Cosmos DB for NoSQL, how do you combine keyword relevance and vector similarity in one query?",
+      "options": [
+        "`ORDER BY RANK RRF(VectorDistance(c.embedding, @v), FullTextScore(c.text, \"keywords\"))`",
+        "`ORDER BY VectorDistance(c.embedding, @v) + CONTAINS(c.text, \"keywords\")`",
+        "Run two separate queries and concatenate the two result lists",
+        "`WHERE c.text LIKE \"%keywords%\" ORDER BY c._ts DESC`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Hybrid search fuses `VectorDistance` and `FullTextScore` with Reciprocal Rank Fusion (`RRF`). It needs a full-text policy and index on the text path."
+    },
+    {
+      "id": "a-da-11",
+      "q": "You need to regenerate embeddings whenever a product document is created or updated in Cosmos DB. What's the most suitable mechanism?",
+      "options": [
+        "Poll the container every minute with a query on the `_ts` timestamp",
+        "The change feed, e.g. an Azure Functions Cosmos DB trigger",
+        "A unique key policy that rejects stale documents",
+        "Time to Live (TTL) on the container so old items expire"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The change feed is an ordered log of inserts and updates per partition; the Functions trigger or change feed processor tracks progress with leases."
+    },
+    {
+      "id": "a-da-12",
+      "q": "In the default (latest version) change feed mode, which operation is NOT captured?",
+      "options": [
+        "Inserts",
+        "Deletes",
+        "Updates",
+        "Upserts"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Latest-version mode omits deletes. Use all-versions-and-deletes mode (requires continuous backup) or a soft-delete flag with TTL."
+    },
+    {
+      "id": "a-da-13",
+      "q": "What does the Azure Functions Cosmos DB trigger need besides the monitored container?",
+      "options": [
+        "A lease container to store change feed checkpoints",
+        "A Service Bus queue that buffers the changes until the function is ready to process them",
+        "A unique key policy on the monitored container",
+        "Strong consistency on the Cosmos DB account"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The trigger uses the change feed processor, which stores progress in a lease container (it can be created automatically)."
+    },
+    {
+      "id": "a-da-14",
+      "q": "Chat history in Cosmos DB should be deleted automatically 30 days after an item's last write. What do you configure?",
+      "options": [
+        "A change feed processor that scans for and deletes items older than 30 days each night",
+        "Time to Live, e.g. `defaultTimeToLive: 2592000` on the container",
+        "A unique key policy that expires duplicates after 30 days",
+        "Bounded staleness consistency with a 30-day window"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "TTL (seconds) deletes items after their last modification using spare RUs; items can override it with a `ttl` property."
+    },
+    {
+      "id": "a-da-15",
+      "q": "A dev/test Cosmos DB workload has unpredictable, low, bursty traffic. Which capacity mode is most cost-effective?",
+      "options": [
+        "Serverless, billed per RU consumed",
+        "Provisioned throughput fixed at the peak RU/s",
+        "Autoscale with a very high maximum RU/s",
+        "Dedicated gateway with the integrated cache"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Serverless bills only for RUs used, which suits spiky or low-volume workloads. Autoscale scales between 10% and 100% of a configured maximum."
+    },
+    {
+      "id": "a-da-16",
+      "q": "With autoscale throughput set to a maximum of 10,000 RU/s, what's the lowest the container scales down to?",
+      "options": [
+        "1,000 RU/s (10% of the max)",
+        "0 RU/s when idle",
+        "400 RU/s always",
+        "5,000 RU/s (50% of the max)"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Autoscale scales between 10% and 100% of the maximum RU/s and bills for the highest RU/s reached each hour."
+    },
+    {
+      "id": "a-da-17",
+      "q": "In Azure Database for PostgreSQL – Flexible Server, `CREATE EXTENSION vector;` fails because the extension isn't allowed. What must you do first?",
+      "options": [
+        "Upgrade the server to the Hyperscale (Citus) tier",
+        "Add `VECTOR` to the `azure.extensions` server parameter",
+        "Install pgvector from source on the server's file system",
+        "Enable the vector search feature on a Cosmos DB account"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Flexible Server requires extensions to be allow-listed in `azure.extensions` before `CREATE EXTENSION` works."
+    },
+    {
+      "id": "a-da-18",
+      "q": "In pgvector, which operator returns cosine distance?",
+      "options": [
+        "`<->`",
+        "`<=>`",
+        "`<#>`",
+        "`@@`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`<->` is L2 distance, `<=>` is cosine distance and `<#>` is negative inner product."
+    },
+    {
+      "id": "a-da-19",
+      "q": "Which pgvector index type gives a good speed/recall trade-off and can be built before the table has data?",
+      "options": [
+        "IVFFlat",
+        "HNSW",
+        "B-tree",
+        "GIN"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "HNSW builds a navigable graph incrementally. IVFFlat needs representative data to compute its lists first. Azure also offers DiskANN via `pg_diskann`."
+    },
+    {
+      "id": "a-da-20",
+      "q": "You want PostgreSQL to call Azure OpenAI to generate embeddings from SQL. Which extension enables this?",
+      "options": [
+        "`pg_cron`",
+        "`azure_ai`",
+        "`postgis`",
+        "`pg_stat_statements`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`azure_ai` provides functions such as `azure_openai.create_embeddings()` that call Azure OpenAI from the database."
+    },
+    {
+      "id": "a-da-21",
+      "q": "A pgvector HNSW index exists, but similarity queries still do a sequential scan. What's a common cause?",
+      "options": [
+        "The query's distance operator doesn't match the index's operator class",
+        "HNSW indexes are only used for tables that have fewer than 1,000 rows in total",
+        "The `azure_ai` extension needs to be enabled for indexes to work",
+        "PostgreSQL can't use indexes for any `ORDER BY` with `LIMIT`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "An index built with `vector_cosine_ops` is only used for `<=>`; using `<->` (L2) needs `vector_l2_ops`."
+    },
+    {
+      "id": "a-da-22",
+      "q": "Which Azure SQL Database feature lets you store embeddings natively and compare them?",
+      "options": [
+        "The `VECTOR` data type with `VECTOR_DISTANCE()`",
+        "Storing vectors as `NVARCHAR(MAX)` JSON and comparing with `LIKE`",
+        "The `GEOGRAPHY` type with `STDistance()`",
+        "Columnstore indexes on a `FLOAT` column per dimension"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Azure SQL supports a native `VECTOR(n)` type and `VECTOR_DISTANCE('cosine' | 'euclidean' | 'dot', a, b)`."
+    },
+    {
+      "id": "a-da-23",
+      "q": "A RAG app needs results that combine keyword relevance and vector similarity, re-ranked for meaning. Which Azure AI Search features do you use? (Select 2)",
+      "options": [
+        "Hybrid search: keyword plus vector queries merged with RRF",
+        "Semantic ranker",
+        "Synonym maps on their own",
+        "Indexer run schedules"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Hybrid search runs both query types and fuses them with Reciprocal Rank Fusion; the semantic ranker re-ranks the top results with language understanding."
+    },
+    {
+      "id": "a-da-24",
+      "q": "You want Azure AI Search to chunk documents from Blob Storage and generate embeddings during indexing and at query time. What should you use?",
+      "options": [
+        "A custom console app that computes the vectors itself and pushes them into the index",
+        "Integrated vectorization: a skillset with Text Split and an embedding skill, plus a vectorizer",
+        "Blob Storage lifecycle management rules to pre-process documents",
+        "An Azure Data Factory copy activity into the search index"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Skillsets chunk and embed during indexing, and a vectorizer on the index converts text queries to vectors at query time."
+    },
+    {
+      "id": "a-da-25",
+      "q": "Which field type stores embeddings in an Azure AI Search index?",
+      "options": [
+        "`Collection(Edm.Single)` with dimensions and a vector search profile",
+        "`Edm.String` that holds the embedding serialised as JSON",
+        "`Collection(Edm.String)` with one dimension per element",
+        "`Edm.ComplexType` named `vector`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Vector fields are typically `Collection(Edm.Single)` (narrower types exist), with `dimensions` and a `vectorSearchProfile`."
+    },
+    {
+      "id": "a-da-26",
+      "q": "Which vector search algorithms can an Azure AI Search vector profile use? (Select 2)",
+      "options": [
+        "HNSW (approximate)",
+        "Exhaustive KNN (exact)",
+        "IVFFlat",
+        "DiskANN"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Azure AI Search supports HNSW for approximate search and exhaustive KNN for exact search."
+    },
+    {
+      "id": "a-da-27",
+      "q": "What must exist on an Azure AI Search index before you can use the semantic ranker?",
+      "options": [
+        "A semantic configuration naming title, content and keyword fields",
+        "A vector field with at least 1,536 dimensions using the HNSW algorithm",
+        "A scoring profile that boosts recent documents",
+        "An indexer with a cron schedule"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The semantic ranker uses a semantic configuration that prioritises fields; queries set `queryType=semantic` and the configuration name."
+    },
+    {
+      "id": "a-da-28",
+      "q": "A RAG app should only retrieve documents the current user's department may see. What's the simplest approach in Azure AI Search?",
+      "options": [
+        "Store a department field and apply a `$filter` on every query",
+        "Create a separate search service for every department",
+        "Ask the LLM to ignore documents from other departments",
+        "Rely on the semantic ranker to push restricted documents down"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Security trimming with filterable fields (e.g. groups or department) and `$filter` restricts results before they reach the model."
+    },
+    {
+      "id": "a-da-29",
+      "q": "Why do RAG pipelines usually chunk documents with some overlap between chunks?",
+      "options": [
+        "So information spanning a chunk boundary isn't lost",
+        "Because embedding models reject chunks without overlap",
+        "To make the index smaller and cheaper",
+        "Because overlap is required for keyword search"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Overlap keeps context that would otherwise be split across two chunks, improving retrieval quality."
+    },
+    {
+      "id": "a-da-30",
+      "q": "You switch from `text-embedding-ada-002` to `text-embedding-3-large`. What must happen to existing vectors?",
+      "options": [
+        "Re-embed all content with the new model",
+        "Nothing; vectors from both models are comparable",
+        "Only new documents need the new model",
+        "Convert old vectors by padding them with zeros"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Vectors from different models live in different spaces and can't be compared; queries and documents must use the same model."
+    },
+    {
+      "id": "a-da-31",
+      "q": "How can you get smaller vectors from `text-embedding-3-small` or `-large` to save storage?",
+      "options": [
+        "Pass the `dimensions` parameter in the embeddings request",
+        "Truncate the vectors to any length after you've stored them",
+        "Use a different deployment SKU that returns fewer values",
+        "Set `max_tokens` lower on the embeddings request"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The text-embedding-3 models support a `dimensions` parameter that returns shortened embeddings with modest quality loss."
+    },
+    {
+      "id": "a-da-32",
+      "q": "Training-data files in Blob Storage are rarely read after 90 days but must be kept for 7 years. What's most cost-effective?",
+      "options": [
+        "Keep everything in the Hot tier, and enable soft delete and versioning for extra safety",
+        "A lifecycle management policy that tiers blobs to Cool/Cold, then Archive",
+        "Copy the files to a premium Azure Files share",
+        "Delete the files after 90 days and regenerate them on demand"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Lifecycle rules tier or delete blobs by age or last access automatically. Archive is cheapest but must be rehydrated before reading."
+    },
+    {
+      "id": "a-da-33",
+      "q": "A blob in the Archive tier must be read. What has to happen first?",
+      "options": [
+        "Nothing; Archive blobs can be read directly, only more slowly",
+        "Rehydrate it to an online tier, which can take hours",
+        "Enable blob soft delete on the storage account",
+        "Generate a SAS token that grants read permission"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Archive is offline. Rehydrate by changing the tier or copying to an online tier; Standard priority can take up to 15 hours."
+    },
+    {
+      "id": "a-da-34",
+      "q": "What are the minimum storage durations before early-deletion charges for Cool, Cold and Archive blobs?",
+      "options": [
+        "30, 90 and 180 days",
+        "7, 30 and 90 days",
+        "1, 7 and 30 days",
+        "None; there are no early-deletion charges"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Moving or deleting blobs earlier than these minimums incurs a prorated early-deletion charge."
+    },
+    {
+      "id": "a-da-35",
+      "q": "You want lifecycle rules based on when blobs were last READ, not modified. What must you enable?",
+      "options": [
+        "Last access time tracking on the storage account",
+        "Blob versioning on the storage account",
+        "The hierarchical namespace (Data Lake Gen2)",
+        "Immutable storage with time-based retention"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`daysAfterLastAccessTimeGreaterThan` conditions require last access time tracking to be enabled."
+    },
+    {
+      "id": "a-da-36",
+      "q": "Audit logs of AI model decisions must be unchangeable and undeletable for 5 years. Which Blob Storage feature?",
+      "options": [
+        "Immutable storage with a time-based retention policy (WORM)",
+        "Soft delete with a 5-year retention period",
+        "Archive tier with lifecycle rules",
+        "Blob versioning plus a resource lock"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Immutability policies (time-based retention or legal hold) make blobs write-once, read-many for the retention period."
+    },
+    {
+      "id": "a-da-37",
+      "q": "To cut Azure OpenAI costs, you want to return cached answers for prompts that are semantically similar to earlier ones. Which approach fits?",
+      "options": [
+        "An HTTP output cache keyed on the exact prompt string",
+        "Semantic caching backed by a vector store, e.g. Azure Managed Redis or APIM semantic caching",
+        "Time to Live on a Cosmos DB container that stores every previous response for reuse",
+        "A CDN placed in front of the Azure OpenAI endpoint"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Semantic caching embeds prompts and reuses answers above a similarity threshold. Exact-match caching misses paraphrases."
+    },
+    {
+      "id": "a-da-38",
+      "q": "Which store is the natural fit for an AI agent's JSON memory documents together with their embeddings?",
+      "options": [
+        "Azure Table Storage with one column per dimension",
+        "Azure Cosmos DB for NoSQL with vector search",
+        "Azure Files with one file per memory item",
+        "Azure Queue Storage with long message TTLs"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Cosmos DB for NoSQL stores JSON with built-in vector, full-text and hybrid search, keeping data and embeddings together."
+    },
+    {
+      "id": "a-da-39",
+      "q": "Which Azure AI Search component pulls data from a source such as Blob Storage or Cosmos DB on a schedule?",
+      "options": [
+        "An indexer",
+        "A skillset",
+        "A vectorizer",
+        "A scoring profile"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Indexers crawl supported data sources and populate the index, optionally running a skillset to enrich content."
+    },
+    {
+      "id": "a-da-40",
+      "q": "A Cosmos DB query filters on `c.tenantId` and `c.status`, but the partition key is `/tenantId`. How do you keep it single-partition and cheap?",
+      "options": [
+        "Include the `tenantId` value in the query (or the request's partition key)",
+        "Add `ORDER BY c._ts` so the query engine scans less data",
+        "Switch the account to Strong consistency",
+        "Disable indexing on `status` to save RUs"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Queries that include the partition key are routed to one partition; omitting it causes a fan-out across all partitions."
+    },
+    {
+      "id": "a-da-41",
+      "q": "A tenant's data in Cosmos DB grows beyond 20 GB, the limit for one logical partition. What's the recommended fix?",
+      "options": [
+        "Use a hierarchical partition key such as `/tenantId` then `/userId`",
+        "Increase the container's provisioned RU/s",
+        "Switch the container to serverless mode",
+        "Enable TTL so old items are deleted"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Each logical partition is limited to 20 GB. Hierarchical (sub)partitioning spreads a large tenant across several partitions while keeping tenant-scoped queries efficient."
+    },
+    {
+      "id": "a-da-42",
+      "q": "Which Cosmos DB SDK practice improves performance and avoids connection exhaustion?",
+      "options": [
+        "Reuse a single `CosmosClient` instance for the app's lifetime",
+        "Create a new `CosmosClient` for every request",
+        "Use Gateway connection mode for every high-throughput workload to reduce latency",
+        "Dispose the client after each query to free sockets"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`CosmosClient` is thread-safe and caches connections and metadata; use one instance (singleton) per account."
+    }
+  ]
+}

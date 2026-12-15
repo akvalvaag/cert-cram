@@ -1,0 +1,14 @@
+{
+  "id": "ai-200",
+  "vendor": "Microsoft",
+  "code": "AI-200",
+  "name": "Developing AI Cloud Solutions on Azure",
+  "description": "Azure data management for AI, containerized solutions, connecting to and consuming Azure services, and securing, monitoring & troubleshooting.",
+  "source": "Based on the published AI-200 skill domains (Azure AI Cloud Developer Associate). Original practice questions, not real exam items.",
+  "domains": [
+    { "id": "data", "name": "Azure data management for AI", "weight": "25–30%", "file": "data.json" },
+    { "id": "containers", "name": "Containerized solutions", "weight": "20–25%", "file": "containers.json" },
+    { "id": "services", "name": "Connecting to and consuming Azure services", "weight": "20–25%", "file": "services.json" },
+    { "id": "security", "name": "Securing, monitoring, and troubleshooting solutions", "weight": "20–25%", "file": "security.json" }
+  ]
+}

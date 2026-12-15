@@ -1,0 +1,526 @@
+{
+  "questions": [
+    {
+      "id": "a-se-01",
+      "q": "Three Container Apps must share one identity with the same role assignments, and the identity must outlive any one app. Which identity type fits?",
+      "options": [
+        "A system-assigned managed identity on each of the three apps",
+        "A user-assigned managed identity attached to all three apps",
+        "A service principal with a client secret in each app's settings",
+        "The Container Apps environment's own built-in platform identity"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A user-assigned identity is a standalone resource that can be attached to many resources and survives their deletion. System-assigned identities are tied 1:1 to one resource."
+    },
+    {
+      "id": "a-se-02",
+      "q": "An app's managed identity must read secret values from a Key Vault that uses Azure RBAC. Which role is the least privilege that works?",
+      "options": [
+        "Key Vault Secrets User",
+        "Key Vault Secrets Officer",
+        "Key Vault Reader",
+        "Key Vault Administrator"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Secrets User can read secret contents. Reader only sees metadata, not values; Officer and Administrator can also write and delete."
+    },
+    {
+      "id": "a-se-03",
+      "q": "An App Service app needs a database password from Key Vault as an app setting, without code changes. What do you put in the setting's value?",
+      "options": [
+        "`@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/db-pw)`",
+        "`$(KeyVault:kv/db-pw)`, which the platform expands on each restart",
+        "`kv://db-pw`, together with a `KEYVAULT_NAME` setting for the vault",
+        "The secret's current value, pasted in; App Service then encrypts it at rest"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Key Vault references are resolved by the app's managed identity at startup and periodically refreshed. The app just reads a normal environment variable."
+    },
+    {
+      "id": "a-se-04",
+      "q": "Someone accidentally deleted a Key Vault secret. With default settings on a new vault, what can you do?",
+      "options": [
+        "Nothing; deleted secrets are removed immediately and permanently",
+        "Recover it, because soft delete keeps it for the retention period",
+        "Restore it from the vault's automatic daily backup in the portal",
+        "Ask Microsoft support to restore it from the region's geo-replica"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Soft delete is always on for new vaults (7–90 days, default 90). With purge protection also enabled, even a purge can't remove the item before the retention ends."
+    },
+    {
+      "id": "a-se-05",
+      "q": "Compliance requires that nobody, not even an administrator, can permanently delete a key before its retention period ends. What do you enable?",
+      "options": [
+        "Purge protection on the Key Vault",
+        "A resource lock of type ReadOnly on the vault",
+        "Key rotation policy with a 30-day expiry",
+        "Azure Backup for Key Vault on a daily schedule"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Purge protection blocks purging soft-deleted items until retention ends, and it can't be turned off once enabled."
+    },
+    {
+      "id": "a-se-06",
+      "q": "A background daemon with no signed-in user must call your protected API. Which OAuth 2.0 flow does it use?",
+      "options": [
+        "Authorization code with PKCE",
+        "Client credentials",
+        "Device code",
+        "On-behalf-of"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Client credentials lets an app get a token as itself (with app roles), using a certificate, secret, or ideally a managed identity or federated credential."
+    },
+    {
+      "id": "a-se-07",
+      "q": "A web API receives a user's token and must call Microsoft Graph as that same user. Which flow does it use?",
+      "options": [
+        "Client credentials, with a Graph application permission",
+        "On-behalf-of, exchanging the incoming token for a Graph token",
+        "Forwarding the incoming access token to Graph unchanged",
+        "Device code, asking the user to sign in again in a browser on another device"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The on-behalf-of flow exchanges the token the API received for a token to a downstream API, keeping the user's identity and delegated permissions."
+    },
+    {
+      "id": "a-se-08",
+      "q": "A single-page app signs users in with Entra ID. Which flow should it use?",
+      "options": [
+        "Authorization code with PKCE",
+        "Implicit grant, returning tokens in the URL",
+        "Client credentials, with a secret in the bundle",
+        "Resource owner password credentials"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Auth code with PKCE is the recommended flow for SPAs and mobile apps. The implicit grant and ROPC are discouraged, and SPAs can't keep a client secret."
+    },
+    {
+      "id": "a-se-09",
+      "q": "An app should only accept tokens whose `roles` claim contains `Documents.Read`. Where are these roles defined?",
+      "options": [
+        "As app roles in the API's app registration, assigned to users or apps",
+        "As custom Azure RBAC roles on the API's resource group",
+        "As scopes in the client app's API permissions blade",
+        "As security groups in the tenant, which are mapped automatically into `roles`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "App roles are declared in the API's app registration manifest and assigned to users, groups or service principals; they show up in the token's `roles` claim."
+    },
+    {
+      "id": "a-se-10",
+      "q": "A browser client must upload one blob directly to storage for 15 minutes, without an account key leaving the server. What's the most secure SAS?",
+      "options": [
+        "A user delegation SAS, signed with a key from Entra ID",
+        "An account SAS, signed with the storage account key",
+        "A service SAS with a stored access policy and no expiry",
+        "The storage account key itself, sent to the browser"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A user delegation SAS is signed with a user delegation key obtained with Entra credentials, so no account key is used, and access is limited by both the SAS and the caller's RBAC."
+    },
+    {
+      "id": "a-se-11",
+      "q": "Azure OpenAI and Key Vault must only be reachable from your VNet, with no public network access. What do you configure?",
+      "options": [
+        "Private endpoints, private DNS zones, and public network access disabled",
+        "Service tags on the app's NSG that allow only `AzureCloud` traffic",
+        "IP firewall rules that list the app's current outbound IP addresses only",
+        "A VNet peering between your VNet and the Microsoft backbone network"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A private endpoint gives the service a private IP in your subnet; a private DNS zone resolves its name there. Then you turn public access off."
+    },
+    {
+      "id": "a-se-12",
+      "q": "You added a private endpoint for Azure OpenAI, but the app still resolves the public IP and fails. What's the likely cause?",
+      "options": [
+        "The `privatelink.openai.azure.com` DNS zone isn't linked to the app's VNet",
+        "The app has to call the endpoint's private IP directly instead of the host name",
+        "Private endpoints only work with the API key, not with Entra ID tokens",
+        "The resource needs a restart before its private endpoint becomes active"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Name resolution must return the private IP. That needs the privatelink DNS zone, with its A record, linked to the VNet the client resolves from."
+    },
+    {
+      "id": "a-se-13",
+      "q": "You assigned a role to an app's managed identity a minute ago, and the call still returns 403. What's the most likely reason?",
+      "options": [
+        "Role assignments and cached tokens can take a few minutes to take effect",
+        "Managed identities can't hold data-plane roles on this kind of resource",
+        "The role was assigned at the subscription instead of directly at the resource",
+        "The app has to be redeployed from source before roles take effect"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "RBAC changes can take several minutes to propagate, and an already-issued token may lack the new permission until it's refreshed. Wait and retry before debugging further."
+    },
+    {
+      "id": "a-se-14",
+      "q": "How should a .NET or Python app send traces, metrics and logs to Application Insights today?",
+      "options": [
+        "The Azure Monitor OpenTelemetry Distro, configured with a connection string",
+        "The classic Application Insights SDK, configured with an instrumentation key",
+        "A Log Analytics agent installed on every App Service instance",
+        "Writing JSON lines to stdout and importing them with a Data Factory pipeline"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The OpenTelemetry-based distro is the recommended path. It uses a connection string (instrumentation-key-only ingestion is retired) and collects requests, dependencies, exceptions and logs."
+    },
+    {
+      "id": "a-se-15",
+      "q": "A request flows through API Management, a Container App and a function. How do you see the whole call chain in one view?",
+      "options": [
+        "Distributed tracing: propagate W3C trace context and use the transaction view",
+        "Give each component its own Application Insights resource and compare times",
+        "Enable diagnostic logs on each component and join all of their logs by timestamp",
+        "Log a random request ID at each hop and look it up separately in each log"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "When every component sends to Application Insights with trace context propagated (OpenTelemetry does this), operations share an operation ID and the end-to-end transaction view stitches them together."
+    },
+    {
+      "id": "a-se-16",
+      "q": "Which KQL query returns the 10 slowest operations over the last hour in Application Insights?",
+      "options": [
+        "`requests | where timestamp > ago(1h) | summarize avg(duration) by name | top 10 by avg_duration`",
+        "`traces | where severityLevel > 3 and timestamp > ago(1h) | take 10 | order by timestamp desc`",
+        "`dependencies | where success == false | count | top 10 by duration | project name`",
+        "`exceptions | summarize count() by type | top 10 by count_ | where timestamp > ago(1h)`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The `requests` table holds incoming operations with `duration`; summarize by `name`, then `top` by the aggregated column."
+    },
+    {
+      "id": "a-se-17",
+      "q": "Application Insights costs are high because of very high request volume. How do you cut ingestion while keeping representative traces?",
+      "options": [
+        "Enable sampling, which keeps related telemetry for a sampled trace together",
+        "Delete the Application Insights resource and write console logs to a file instead",
+        "Lower Log Analytics retention to one day so less data is collected",
+        "Turn off dependency tracking so that only exceptions get collected"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Sampling reduces volume while keeping whole operations together and adjusting counts. Retention affects storage cost, not ingestion."
+    },
+    {
+      "id": "a-se-18",
+      "q": "You want an alert if your public chat endpoint stops responding from several regions. What do you set up?",
+      "options": [
+        "A standard availability test in Application Insights, with an alert rule",
+        "A KQL query on the `traces` table, run by hand from the portal once every morning",
+        "A Service Health alert for the region that hosts the endpoint",
+        "A budget alert on the subscription for unexpected spending drops"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Availability tests ping the URL from multiple Azure locations and record results; alert rules fire when tests fail from several locations."
+    },
+    {
+      "id": "a-se-19",
+      "q": "A container app crashes on startup. Which command streams its console logs live?",
+      "options": [
+        "`az containerapp logs show -n app -g rg --follow`",
+        "`az containerapp revision list -n app -g rg --all`",
+        "`az monitor activity-log list -g rg --offset 1h`",
+        "`kubectl logs app -n rg --follow --previous`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`az containerapp logs show --follow` streams console logs (add `--type system` for system logs). Container Apps doesn't expose kubectl."
+    },
+    {
+      "id": "a-se-20",
+      "q": "A user sends a prompt that tries to override your system instructions (\"ignore previous instructions...\"). Which Azure AI Content Safety feature detects this?",
+      "options": [
+        "Prompt Shields, which detect direct and indirect prompt injection",
+        "Protected material detection, which finds copyrighted song lyrics",
+        "Groundedness detection, which checks answers against sources",
+        "The hate and violence severity filters on completions"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Prompt Shields flag user prompt attacks (jailbreaks) and document attacks (indirect injection in grounding data) before they reach the model."
+    },
+    {
+      "id": "a-se-21",
+      "q": "A RAG app must flag answers that claim things not supported by the retrieved documents. Which Content Safety capability fits?",
+      "options": [
+        "Groundedness detection",
+        "Prompt Shields for documents",
+        "Protected material detection",
+        "Custom blocklists"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Groundedness detection compares the response to the supplied grounding sources and flags ungrounded content."
+    },
+    {
+      "id": "a-se-22",
+      "q": "Requests to an Azure OpenAI deployment are blocked with a content filter error. Which statements are true? (Select 2)",
+      "options": [
+        "Filters run on both the prompt and the completion",
+        "Filter thresholds can be tuned with a custom content filter configuration",
+        "Filters only apply to completions, so the prompt is never checked",
+        "Disabling the filter requires only a flag in each API request"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Content filtering annotates and can block prompts and completions. You attach a content filter configuration to a deployment to adjust severity thresholds; turning filters off requires approval."
+    },
+    {
+      "id": "a-se-23",
+      "q": "A Cosmos DB call returns status 429 under load. What does it mean, and what's the first response?",
+      "options": [
+        "Request units ran out; retry after the given delay, then consider more RU/s or autoscale",
+        "The logical partition is full; delete old documents until there's room for new writes again",
+        "The key was rotated; reload the connection string from Key Vault and try again",
+        "The item is locked by another writer; wait for the lock and then retry the write"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "429 means rate limited: the operation needed more RU/s than were available in that second. The SDK retries with `x-ms-retry-after-ms`; persistent 429s mean a hot partition or too little throughput."
+    },
+    {
+      "id": "a-se-24",
+      "q": "A developer wants `DefaultAzureCredential` to use their own account when running the app locally. What do they do?",
+      "options": [
+        "Sign in with `az login` (or Visual Studio / VS Code / azd)",
+        "Copy the app's managed identity client ID into an environment variable",
+        "Download the production `.env` file from the App Service's Kudu console",
+        "Create a client secret for the managed identity in the Entra admin center"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Locally there's no managed identity endpoint, so the chain falls through to developer credentials. Their account also needs the same data-plane roles as the app."
+    },
+    {
+      "id": "a-se-25",
+      "q": "An app authenticates fine with an API key but gets 401 once you switch to Entra ID for Azure OpenAI. What should you check first?",
+      "options": [
+        "That the resource has a custom subdomain and the identity holds an OpenAI data role",
+        "That the API key is still sent together with the bearer token in each call",
+        "That the deployment uses the newest model version supported in the region",
+        "That the app's outbound IP address is on the resource's network allow list for Entra calls"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Entra ID auth needs a custom subdomain endpoint (`<name>.openai.azure.com`) and a data-plane role like Cognitive Services OpenAI User for the caller."
+    },
+    {
+      "id": "a-se-26",
+      "q": "Which of these should never be committed to source control? (Select 2)",
+      "options": [
+        "Storage account keys and connection strings with secrets",
+        "Client secrets for an Entra ID app registration",
+        "The managed identity's client ID and the tenant ID",
+        "The Key Vault's URI and the name of the secret"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Keys and client secrets are credentials. IDs and URIs are identifiers; they're not secret on their own because access still needs a token and a role assignment."
+    },
+    {
+      "id": "a-se-27",
+      "q": "Who can see Key Vault secret values when the vault uses the access policy model?",
+      "options": [
+        "Anyone granted the Get secret permission in an access policy",
+        "Only users with the Owner role on the vault's resource group",
+        "Anyone with the Key Vault Reader RBAC role on the vault",
+        "Only the identity that created the vault in the first place"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Under access policies, data-plane permissions are granted per principal (Get, List, Set...). Microsoft recommends the RBAC permission model for new vaults."
+    },
+    {
+      "id": "a-se-28",
+      "q": "You must rotate a storage key used by several apps without downtime. What's the standard approach?",
+      "options": [
+        "Switch apps to the secondary key, regenerate the primary, then switch back",
+        "Regenerate both keys at once and then update every app with the new key as fast as possible",
+        "Create a new storage account and move all of the data across to it",
+        "Lower the key's expiry date in Key Vault and wait for it to roll over"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Two keys exist so one can be rotated while the other is in use. Better still, move apps to Entra ID and disable shared key access."
+    },
+    {
+      "id": "a-se-29",
+      "q": "How do you make sure no app uses storage account keys at all?",
+      "options": [
+        "Set `allowSharedKeyAccess` to false on the storage account",
+        "Rotate both storage keys every day using an automation runbook",
+        "Remove the Contributor role from everyone on the account",
+        "Put the account keys in Key Vault with purge protection"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Disabling shared key authorization rejects requests signed with account keys, including account and service SAS, so only Entra ID (and user delegation SAS) work."
+    },
+    {
+      "id": "a-se-30",
+      "q": "Application Insights shows a spike in failed dependency calls to Azure OpenAI with result code 429. Where can you check which limit you hit?",
+      "options": [
+        "The deployment's metrics and quota: tokens and requests per minute",
+        "The App Service plan's CPU percentage and memory working set metrics",
+        "The subscription's Service Health blade for outages in the region",
+        "The Key Vault diagnostic logs for throttled secret reads by the app"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Azure OpenAI limits are per deployment (TPM and RPM, from the quota you assign). Its metrics show token usage and throttling against that limit."
+    },
+    {
+      "id": "a-se-31",
+      "q": "You need an alert when the error rate of your API goes above 5% for 10 minutes. What do you create?",
+      "options": [
+        "A metric (or log search) alert rule with an action group",
+        "A workbook pinned to an Azure dashboard that the on-call team watches",
+        "A diagnostic setting that sends logs to storage",
+        "An Application Insights smart detection email digest"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Alert rules evaluate a metric or a KQL query on a schedule; the action group decides who's notified (email, SMS, webhook, Logic App...)."
+    },
+    {
+      "id": "a-se-32",
+      "q": "Where do you send a resource's platform logs (such as Key Vault audit events) so you can query them with KQL?",
+      "options": [
+        "A diagnostic setting that sends them to a Log Analytics workspace",
+        "The Activity Log, which already holds data-plane audit events",
+        "Application Insights, which collects resource logs automatically",
+        "A storage account, which you can then query directly with KQL"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Resource logs aren't collected until a diagnostic setting routes them to Log Analytics, storage or Event Hubs. The Activity Log only covers control-plane operations."
+    },
+    {
+      "id": "a-se-33",
+      "q": "Which command assigns a managed identity a data-plane role on one Azure OpenAI resource?",
+      "options": [
+        "`az role assignment create --assignee <principalId> --role \"Cognitive Services OpenAI User\" --scope <resourceId>`",
+        "`az cognitiveservices account update --identity <principalId> --role \"OpenAI User\" --name <resource>`",
+        "`az identity assign --name <identity> --resource <resourceId> --role \"Cognitive Services OpenAI User\" --data-plane`",
+        "`az ad app permission add --id <principalId> --api <resourceId> --api-permissions \"OpenAI.Inference\"`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Azure RBAC role assignments are made with `az role assignment create`, scoped as narrowly as possible, here to the single resource."
+    },
+    {
+      "id": "a-se-34",
+      "q": "An app uses a user-assigned identity, but `DefaultAzureCredential` picks up a different identity on the same host. How do you fix it?",
+      "options": [
+        "Pass the user-assigned identity's client ID, e.g. via `AZURE_CLIENT_ID`",
+        "Remove every system-assigned identity from the subscription so that only one remains",
+        "Give the user-assigned identity Owner on the subscription so it's always chosen first",
+        "Restart the host; `DefaultAzureCredential` picks a different identity at random each time"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "When more than one managed identity is available, tell the credential which one to use by its client ID."
+    },
+    {
+      "id": "a-se-35",
+      "q": "Your app logs full prompts, and some include personal data. What should you do? (Select 2)",
+      "options": [
+        "Redact or mask personal data before it's written to logs",
+        "Restrict who can query the logs with RBAC on the workspace",
+        "Turn off all logging so nothing is ever recorded",
+        "Store the logs in a public blob container for review"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Minimise what you log, mask sensitive fields, and lock down access with RBAC and retention policies. Turning off all telemetry loses the ability to troubleshoot."
+    },
+    {
+      "id": "a-se-36",
+      "q": "A function fails with `Microsoft.Azure.WebJobs.Host: Error indexing method` on startup. Where do you look first?",
+      "options": [
+        "The function app's logs: a missing or wrong app setting for a binding connection",
+        "The storage account's lifecycle policy, which may delete the function code",
+        "The App Service plan's scale-out rules, which may be stopping the instances",
+        "The Event Grid subscription's dead-letter container for the failed events"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Indexing errors usually mean the runtime couldn't set up a trigger or binding, often a missing connection setting, a wrong name or a missing extension."
+    },
+    {
+      "id": "a-se-37",
+      "q": "Which signals help you spot an Azure OpenAI app being abused or misused? (Select 2)",
+      "options": [
+        "Content filter annotations and blocked-request counts",
+        "Unusual token usage per user or per API key in your telemetry",
+        "The model version number reported in each response",
+        "The API version string your client sends in each request"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Content filter results and per-caller usage patterns (tracked in your telemetry or via APIM's token metrics) reveal abuse. Version strings tell you nothing about behaviour."
+    }
+  ]
+}

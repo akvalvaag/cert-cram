@@ -1,0 +1,15 @@
+{
+  "id": "ccar-f",
+  "vendor": "Anthropic",
+  "code": "CCAR-F",
+  "name": "Claude Certified Architect – Foundations",
+  "description": "Agentic architecture, tool design & MCP, Claude Code configuration, prompt engineering & structured output, context management & reliability.",
+  "source": "Based on the CCAR-F Exam Guide v1.0 (July 2026) task statements. Original practice questions, not real exam items.",
+  "domains": [
+    { "id": "agentic", "name": "Agentic Architecture & Orchestration", "weight": "27%", "file": "agentic.json" },
+    { "id": "tools", "name": "Tool Design & MCP Integration", "weight": "18%", "file": "tools.json" },
+    { "id": "claude-code", "name": "Claude Code Configuration & Workflows", "weight": "20%", "file": "claude-code.json" },
+    { "id": "prompting", "name": "Prompt Engineering & Structured Output", "weight": "20%", "file": "prompting.json" },
+    { "id": "context", "name": "Context Management & Reliability", "weight": "15%", "file": "context.json" }
+  ]
+}

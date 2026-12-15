@@ -1,0 +1,578 @@
+{
+  "questions": [
+    {
+      "id": "cc-ag-01",
+      "q": "In a hand-written agentic loop with the Claude API, which condition should keep the loop running?",
+      "options": [
+        "`stop_reason` is `\"tool_use\"`",
+        "The response has no text blocks in it",
+        "The reply text doesn't say \"done\" yet",
+        "Fewer than 10 iterations have run"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Continue while `stop_reason` is `\"tool_use\"` (run the tools, append results, call again) and stop on `\"end_turn\"`. Parsing text for completion signals, checking for text blocks, or using iteration caps as the main stop condition are all anti-patterns."
+    },
+    {
+      "id": "cc-ag-02",
+      "q": "After running the tools Claude requested, how should the results go back to the model?",
+      "options": [
+        "Replace the history with just the tool results to save tokens",
+        "Append `tool_result` blocks in a new user message, keeping the full history",
+        "Insert the results into the system prompt for the next request",
+        "Start a fresh conversation containing a short summary plus all of the tool results"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Tool results are appended to the conversation as `tool_result` blocks (matched to the `tool_use` ids) so the model reasons about its next step with all prior context."
+    },
+    {
+      "id": "cc-ag-03",
+      "q": "An agent stops whenever Claude's reply contains any text, even if it also requested a tool, and tasks end half-finished. What's the root cause?",
+      "options": [
+        "The system prompt is too long for the model to follow all of its instructions",
+        "`max_tokens` is set high, so responses are cut off",
+        "Text presence is used as the completion signal instead of `stop_reason`",
+        "The tools were defined without JSON input schemas"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Claude can return text and `tool_use` blocks in the same response. Treating assistant text as \"finished\" is a listed anti-pattern; only `stop_reason` tells you whether to continue."
+    },
+    {
+      "id": "cc-ag-04",
+      "q": "Which stop condition is listed as an anti-pattern when used as the PRIMARY way to end an agentic loop?",
+      "options": [
+        "Stopping when `stop_reason` is `\"end_turn\"`",
+        "An arbitrary maximum iteration count",
+        "Continuing while `stop_reason` is `\"tool_use\"`",
+        "Returning tool results before the next call"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Iteration caps can be a safety net, but using them as the primary stopping mechanism cuts off legitimate work. The loop should be driven by `stop_reason`."
+    },
+    {
+      "id": "cc-ag-05",
+      "q": "What distinguishes a model-driven agent from a pre-configured workflow?",
+      "options": [
+        "Claude decides which tool to call next based on context",
+        "Tools always run in a fixed, predetermined sequence defined in code",
+        "A decision tree in code picks every next step",
+        "The model can only call one tool per conversation"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "In model-driven decision-making, Claude reasons about which tool to call next from the context. Fixed sequences and decision trees are pre-configured workflows."
+    },
+    {
+      "id": "cc-ag-06",
+      "q": "In a hub-and-spoke multi-agent system, how should one subagent's findings reach another subagent?",
+      "options": [
+        "Directly, through a shared memory store all subagents read",
+        "Automatically, since subagents share conversation history",
+        "Through the coordinator, which routes all communication",
+        "By having subagents edit the coordinator's system prompt"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "The coordinator manages all inter-subagent communication, error handling and routing. That gives observability, consistent error handling and controlled information flow."
+    },
+    {
+      "id": "cc-ag-07",
+      "q": "Your synthesis subagent ignores the web-search results the coordinator gathered earlier. What's the most likely cause?",
+      "options": [
+        "The synthesis subagent's `max_tokens` value is too low",
+        "The findings weren't included in the subagent's prompt",
+        "The search subagent ran after the synthesis subagent",
+        "The coordinator didn't set `tool_choice` to \"any\""
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Subagents run with isolated context: they don't inherit the coordinator's history or share memory between invocations. Prior findings must be passed explicitly in the prompt."
+    },
+    {
+      "id": "cc-ag-08",
+      "q": "With the Claude Agent SDK, a coordinator never spawns its configured subagents. What is most likely missing?",
+      "options": [
+        "`\"Task\"` in the coordinator's `allowedTools`",
+        "A separate `.mcp.json` for each subagent",
+        "`tool_choice` set to `\"auto\"` on the coordinator",
+        "Plan mode enabled for the coordinator session"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents are spawned through the Task tool, so the coordinator's `allowedTools` must include `\"Task\"`."
+    },
+    {
+      "id": "cc-ag-09",
+      "q": "You want three research subagents to run in parallel. How should the coordinator invoke them?",
+      "options": [
+        "One Task call per turn, waiting for each subagent's result before the next",
+        "Ask the first subagent to start the other two",
+        "Multiple Task calls in a single coordinator response",
+        "Set `stream: true` on the coordinator's requests"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Emitting several Task tool calls in one response spawns the subagents in parallel. Spreading them across turns makes them sequential."
+    },
+    {
+      "id": "cc-ag-10",
+      "q": "What does an AgentDefinition configure for a subagent type?",
+      "options": [
+        "Its billing account, API key and rate limits",
+        "The coordinator's conversation history to inherit",
+        "Its description, system prompt and tool restrictions",
+        "Which MCP servers every agent in the whole application may connect to"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "AgentDefinition holds the description (used to decide when to invoke it), the system prompt and the tools that subagent may use."
+    },
+    {
+      "id": "cc-ag-11",
+      "q": "When passing findings between agents, what format best preserves source attribution?",
+      "options": [
+        "One prose paragraph that summarises every finding",
+        "Structured data separating content from metadata like URL and page",
+        "Just the final conclusions, with all sources removed to save context tokens",
+        "The raw HTML of each visited page, passed through unchanged"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Structured formats that keep content separate from metadata (source URLs, document names, page numbers) preserve attribution as context moves between agents."
+    },
+    {
+      "id": "cc-ag-12",
+      "q": "How should a coordinator's prompt to its subagents be written to keep them adaptable?",
+      "options": [
+        "As an exact numbered list of searches to perform",
+        "As the coordinator's full conversation transcript",
+        "As research goals and quality criteria to meet",
+        "As a single sentence so the subagent decides all"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "State goals and quality criteria rather than step-by-step procedures, so subagents can adapt to what they find."
+    },
+    {
+      "id": "cc-ag-13",
+      "q": "A coordinator sends every query through all five subagents, even simple factual lookups. What's the recommended change?",
+      "options": [
+        "Add a sixth subagent that pre-filters every query",
+        "Let the coordinator choose which subagents each query needs",
+        "Lower `max_tokens` on every subagent to cut cost",
+        "Merge all five into one generalist agent that has every tool available"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Coordinators should analyse each query and dynamically select which subagents to invoke instead of always running the full pipeline."
+    },
+    {
+      "id": "cc-ag-14",
+      "q": "Reports on \"AI in creative industries\" cover only visual arts. The coordinator's logs show subtasks for digital art, graphic design and photography. What's the root cause?",
+      "options": [
+        "The search subagent's queries are too narrow",
+        "The coordinator's task decomposition is too narrow",
+        "The synthesis agent can't detect coverage gaps",
+        "The document analysis agent filters out non-visual sources too aggressively"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The subagents did exactly what they were assigned. The coordinator decomposed the topic too narrowly and never assigned music, writing or film."
+    },
+    {
+      "id": "cc-ag-15",
+      "q": "Two research subagents keep returning the same articles. What's the best fix?",
+      "options": [
+        "Partition the scope: distinct subtopics or source types per subagent",
+        "Run both subagents with a higher temperature for more variety",
+        "Deduplicate the results afterwards in the synthesis subagent",
+        "Run the subagents sequentially instead of in parallel"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Partition research scope across subagents (by subtopic or source type) to minimise duplicated work."
+    },
+    {
+      "id": "cc-ag-16",
+      "q": "After synthesis, the coordinator finds the report has gaps on two subtopics. What's the recommended pattern?",
+      "options": [
+        "Publish now and note that the report may be incomplete",
+        "Ask synthesis to fill the gaps from its own knowledge",
+        "Re-delegate targeted queries, then re-run synthesis",
+        "Restart the whole pipeline with the same subtasks"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Iterative refinement: the coordinator evaluates synthesis output for gaps, re-delegates targeted work to search/analysis subagents, then re-invokes synthesis until coverage is sufficient."
+    },
+    {
+      "id": "cc-ag-17",
+      "q": "Why route all subagent communication through the coordinator rather than letting subagents talk directly?",
+      "options": [
+        "It's the only topology the Agent SDK supports",
+        "Observability, consistent error handling and controlled information flow",
+        "Subagents can't make tool calls without a coordinator",
+        "It lowers the per-token price charged for every subagent call in the system"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Central routing gives one place to observe, handle errors consistently and control what information flows where."
+    },
+    {
+      "id": "cc-ag-18",
+      "q": "A support agent must never call `process_refund` before `get_customer` has verified identity. The prompt says so, yet it happens in ~3% of cases. What's the right fix?",
+      "options": [
+        "Repeat the rule three times in the system prompt",
+        "Add few-shot examples showing the correct order",
+        "Block `process_refund` in code until a verified ID exists",
+        "Set the temperature to 0 so the model always behaves deterministically"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "When deterministic compliance is required, prompt instructions have a non-zero failure rate. A programmatic prerequisite (hook or gate) guarantees the order."
+    },
+    {
+      "id": "cc-ag-19",
+      "q": "Which business rule most clearly needs programmatic enforcement rather than prompt guidance?",
+      "options": [
+        "Greet customers by their first name where possible",
+        "Verify identity before any financial operation",
+        "Keep answers to about three short paragraphs",
+        "Suggest related help articles at the end"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Rules with financial or security consequences need deterministic guarantees, which hooks and prerequisite gates provide. Style preferences can stay as prompt guidance."
+    },
+    {
+      "id": "cc-ag-20",
+      "q": "Your MCP tools return dates as Unix timestamps, ISO 8601 strings and locale strings. What's the most reliable way to give the agent consistent data?",
+      "options": [
+        "Tell the model in the system prompt to convert them",
+        "Normalise the results in a PostToolUse hook",
+        "Ask every tool owner to change their API format",
+        "Use a model with a larger context window"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "PostToolUse hooks intercept tool results and transform them deterministically (timestamps, status codes) before the model sees them."
+    },
+    {
+      "id": "cc-ag-21",
+      "q": "Policy: refunds over $500 need a human. Which approach guarantees compliance?",
+      "options": [
+        "A bold rule in the system prompt stating the $500 limit",
+        "A PostToolUse hook that logs every large refund after it has been processed",
+        "A hook that blocks `process_refund` calls over $500 and escalates",
+        "Asking the model to self-report when a refund looks large"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "A hook that intercepts outgoing tool calls can block the violating action before it runs and redirect to escalation. Logging after the fact doesn't prevent anything."
+    },
+    {
+      "id": "cc-ag-22",
+      "q": "What's the key difference between enforcing a rule with a hook and with a prompt instruction?",
+      "options": [
+        "Hooks are deterministic; prompts are probabilistic",
+        "Prompts run faster because they skip the SDK",
+        "Hooks only work with the Message Batches API",
+        "Prompts can block tools; hooks can only log them"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Hooks are code, so they give guaranteed outcomes. Prompt instructions rely on the model complying, which is probabilistic."
+    },
+    {
+      "id": "cc-ag-23",
+      "q": "An agent escalates to a human who can't see the transcript. What should the handoff contain?",
+      "options": [
+        "Only a link to the full raw transcript",
+        "Customer ID, root cause, amounts and a recommended action",
+        "Just the customer's most recent message",
+        "Nothing at all, so that the human isn't biased by the agent's conclusions"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Structured handoff summaries give the human the key facts (customer, root cause, amount, recommended action) without the transcript."
+    },
+    {
+      "id": "cc-ag-24",
+      "q": "A customer writes about a double charge, a missing item and a change of address in one message. What's the recommended handling?",
+      "options": [
+        "Answer only the first issue and ask them to resend the rest",
+        "Split it into distinct issues, investigate each, then reply once",
+        "Escalate any message that contains more than one issue",
+        "Handle the issues strictly one at a time, in the order the customer wrote them"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Decompose multi-concern requests into distinct items, investigate each (in parallel where possible) using shared context, then synthesise a unified resolution."
+    },
+    {
+      "id": "cc-ag-25",
+      "q": "Which task fits a fixed prompt chain rather than dynamic decomposition?",
+      "options": [
+        "Investigating a production incident whose cause is unknown",
+        "Adding comprehensive tests to an unfamiliar legacy codebase",
+        "Reviewing each PR against the same multi-aspect checklist",
+        "Researching an open-ended topic with unknown subtopics"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Prompt chaining suits predictable, repeatable multi-step work. Open-ended investigations need adaptive decomposition based on what each step discovers."
+    },
+    {
+      "id": "cc-ag-26",
+      "q": "Which task is the best fit for dynamic, adaptive decomposition?",
+      "options": [
+        "Translate a document, then proofread the translation",
+        "Extract invoice fields, then validate the totals",
+        "\"Add comprehensive tests to this legacy codebase\"",
+        "Check every PR for the same five style rules"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "Open-ended tasks benefit from an adaptive plan: map the structure, find high-impact areas, then prioritise and adapt as dependencies are discovered."
+    },
+    {
+      "id": "cc-ag-27",
+      "q": "How should an agent start \"add comprehensive tests to this legacy codebase\"?",
+      "options": [
+        "Write tests for files in alphabetical order",
+        "Map the structure, find high-impact areas, then plan",
+        "Generate one test for every function in the codebase, all in a single pass",
+        "Ask the user to list every function to test first"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Map the codebase, identify high-impact areas, then create a prioritised plan that adapts as dependencies are discovered."
+    },
+    {
+      "id": "cc-ag-28",
+      "q": "Why split a large code review into per-file passes plus a cross-file integration pass?",
+      "options": [
+        "To avoid attention dilution across many files",
+        "Because the API rejects requests with many files",
+        "To let each pass use a cheaper, smaller model",
+        "Because cross-file issues can't be detected"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Per-file passes give consistent depth on local issues; a separate integration pass looks at cross-file data flow. One big pass dilutes attention."
+    },
+    {
+      "id": "cc-ag-29",
+      "q": "Which flag continues a specific, named earlier Claude Code conversation?",
+      "options": [
+        "`--resume <session-name>`",
+        "`--continue-from <file>`",
+        "`--fork <session-name>`",
+        "`--session load <name>`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`--resume <session-name>` continues a named session across work sessions."
+    },
+    {
+      "id": "cc-ag-30",
+      "q": "From one shared codebase analysis you want to compare two refactoring strategies independently. What should you use?",
+      "options": [
+        "`--resume` the same session twice",
+        "`fork_session` to branch from the shared baseline",
+        "Two subagents that share a single conversation history between them",
+        "`/compact`, then a new prompt for each strategy"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "fork_session creates independent branches from a shared baseline so divergent approaches don't interfere with each other."
+    },
+    {
+      "id": "cc-ag-31",
+      "q": "You resume yesterday's investigation, but a teammate has since refactored two of the files it analysed. What should you do?",
+      "options": [
+        "Resume and say nothing; the agent will notice the changes",
+        "Resume and name the changed files for targeted re-analysis",
+        "Delete every session and re-explore the whole codebase",
+        "Fork the session so that the teammate's new changes are picked up automatically"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Tell the resumed agent which files changed so it re-analyses only those instead of relying on stale results or re-exploring everything."
+    },
+    {
+      "id": "cc-ag-32",
+      "q": "Most tool results in an old session are now stale after large code changes. What's more reliable than resuming it?",
+      "options": [
+        "Resume it and ask the agent to ignore old results",
+        "Start a new session and inject a structured summary",
+        "Fork the old session and continue working in the new fork instead",
+        "Run `/compact` in the old session, then continue"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "When prior tool results are stale, a fresh session seeded with a structured summary is more reliable than resuming with outdated context."
+    },
+    {
+      "id": "cc-ag-33",
+      "q": "When is resuming a prior session the right choice over starting fresh?",
+      "options": [
+        "When most of the prior context is still valid",
+        "When most files have been rewritten since then",
+        "Whenever the old session used a lot of tokens",
+        "Never; fresh sessions are always more reliable"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Resume when prior context is mostly valid; start fresh with an injected summary when prior tool results are stale."
+    },
+    {
+      "id": "cc-ag-34",
+      "q": "A synthesis subagent often needs simple fact-checks (dates, names). Each check currently goes back through the coordinator to the search agent, adding 40% latency. 85% are simple lookups. Best fix?",
+      "options": [
+        "Give synthesis every web-search tool so it never needs the coordinator",
+        "Give synthesis a scoped `verify_fact` tool; complex checks still go via the coordinator",
+        "Batch all verification needs and send them to the coordinator at the end",
+        "Have the search agent pre-cache extra context it guesses synthesis will need"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A scoped cross-role tool covers the common case with least privilege while complex verification keeps the existing coordination path."
+    },
+    {
+      "id": "cc-ag-35",
+      "q": "What does including a subagent's complete prior findings directly in the synthesis prompt achieve?",
+      "options": [
+        "It lets synthesis work without access it lacks: subagents don't share memory",
+        "It lowers cost, because repeated content is billed at a discount",
+        "It's required by the SDK even when subagents share memory",
+        "It makes the subagents run in parallel instead of sequentially"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents don't inherit parent context or share memory between invocations, so everything they need must be in their prompt."
+    },
+    {
+      "id": "cc-ag-36",
+      "q": "A coordinator gives subagents step-by-step procedures (\"search X, then Y, then Z\"). Results are poor when the topic doesn't fit those steps. What should change?",
+      "options": [
+        "Add more steps so every situation is covered",
+        "Describe goals and quality criteria instead of steps",
+        "Let subagents rewrite the coordinator's prompt",
+        "Give each subagent every available tool"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Goal- and criteria-based instructions let subagents adapt; rigid procedures break when reality doesn't match the plan."
+    },
+    {
+      "id": "cc-ag-37",
+      "q": "What happens to a subagent's memory between two separate invocations?",
+      "options": [
+        "Nothing is kept; each invocation starts with only its prompt",
+        "It keeps the full history of its own earlier invocations",
+        "It shares a memory store with all sibling subagents",
+        "It inherits whatever the coordinator remembers"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents don't automatically keep memory between invocations; pass any needed context in the prompt or via explicit state files."
+    },
+    {
+      "id": "cc-ag-38",
+      "q": "Where do hooks such as PostToolUse sit in the agent loop?",
+      "options": [
+        "Between a tool's execution and the model seeing its result",
+        "Inside the model, changing how it weighs its tools",
+        "Only at session start, before the first request",
+        "After the final answer has been sent to the user"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "PostToolUse runs after a tool executes and before the result reaches the model, so it can transform or filter results. Other hooks intercept calls before they run."
+    },
+    {
+      "id": "cc-ag-39",
+      "q": "A hook blocks a refund that exceeds the limit. What should happen next for a good customer experience?",
+      "options": [
+        "End the conversation with a generic error",
+        "Redirect to an alternative workflow such as human escalation",
+        "Retry the same refund until it goes through",
+        "Silently process a smaller refund instead"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Interception hooks should block the policy violation and redirect to an alternative path, typically escalation to a human."
+    },
+    {
+      "id": "cc-ag-40",
+      "q": "A coordinator receives two subagent results that contradict each other. What is the coordinator's role here?",
+      "options": [
+        "Discard both and start the research over",
+        "Decide how to reconcile, or annotate the conflict, before synthesis",
+        "Pass only the result that arrived first",
+        "Let each subagent overwrite the other's output"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The coordinator aggregates results and decides how to handle conflicts, for example by annotating both values with their sources before passing them to synthesis."
+    },
+    {
+      "id": "cc-ag-41",
+      "q": "What is fork-based session management mainly used for?",
+      "options": [
+        "Running the same prompt on several models at once",
+        "Exploring divergent approaches from a shared baseline",
+        "Recovering a session that crashed mid-turn",
+        "Sharing one session between several team members"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Forking creates independent branches from a common analysis, so you can compare approaches such as two testing strategies."
+    }
+  ]
+}

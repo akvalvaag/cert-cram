@@ -1,0 +1,524 @@
+{
+  "questions": [
+    {
+      "id": "a-sv-01",
+      "q": "Your app calls an Azure OpenAI deployment and must not store any keys. Which credential and role give it access to inference?",
+      "options": [
+        "`DefaultAzureCredential` with the app's managed identity holding Cognitive Services OpenAI User",
+        "`DefaultAzureCredential` with the app's managed identity holding Cognitive Services Contributor",
+        "`AzureKeyCredential` with the key read from an app setting at startup",
+        "`ClientSecretCredential` with a secret rotated every 90 days by a pipeline"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Cognitive Services OpenAI User allows inference calls. Contributor manages the resource but doesn't grant data-plane inference; key credentials are what you're trying to avoid."
+    },
+    {
+      "id": "a-sv-02",
+      "q": "A developer runs the app locally and it should authenticate as them; in Azure it should use the managed identity. What gives you this with no code change?",
+      "options": [
+        "`ManagedIdentityCredential`, which falls back to the developer's browser login",
+        "`DefaultAzureCredential`, which tries managed identity, then developer tools",
+        "`InteractiveBrowserCredential` in both places, with a cached token in Azure",
+        "`AzureCliCredential`, which works in App Service because the CLI is preinstalled"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`DefaultAzureCredential` walks a chain: environment variables, workload identity, managed identity, then Azure CLI / PowerShell / developer tool logins. One code path works in both places."
+    },
+    {
+      "id": "a-sv-03",
+      "q": "When calling an Azure OpenAI deployment with Entra ID, which token scope do you request?",
+      "options": [
+        "`https://management.azure.com/.default`",
+        "`https://cognitiveservices.azure.com/.default`",
+        "`https://graph.microsoft.com/.default`",
+        "`https://openai.azure.com/.default/user_impersonation`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Azure AI services, including Azure OpenAI, accept tokens for the `https://cognitiveservices.azure.com/.default` scope."
+    },
+    {
+      "id": "a-sv-04",
+      "q": "Your app gets HTTP 429 from Azure OpenAI during traffic spikes. What should the client do first?",
+      "options": [
+        "Retry immediately in a tight loop until the request succeeds",
+        "Retry with exponential backoff, honouring the `retry-after` header",
+        "Switch to a different API version on every failed request",
+        "Lower `max_tokens` to 1 and retry the same call straight away, in parallel"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "429 means the deployment's tokens-per-minute or requests-per-minute limit was hit. Back off and honour `retry-after`; the SDKs do this by default. For sustained load, raise quota or spread across deployments."
+    },
+    {
+      "id": "a-sv-05",
+      "q": "Users complain that chat answers appear all at once after a long wait. What improves perceived latency the most?",
+      "options": [
+        "Set `stream: true` and render tokens as server-sent events arrive",
+        "Raise `temperature` so the model commits to an answer a lot faster",
+        "Raise `max_tokens` so the model never has to pause mid-answer",
+        "Call the embeddings API first to warm up the chat deployment"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Streaming returns tokens as they're generated, so the first words show up in well under a second even if the full answer takes longer."
+    },
+    {
+      "id": "a-sv-06",
+      "q": "Order events for each customer must be processed in order, but different customers can be processed in parallel. Which Service Bus feature fits?",
+      "options": [
+        "Sessions, with the customer ID as the session ID",
+        "Duplicate detection, keyed on the customer ID",
+        "Auto-forwarding to a dedicated queue per customer",
+        "Scheduled messages with an increasing enqueue time"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Message sessions give FIFO ordering within a session and let different receivers lock different sessions concurrently."
+    },
+    {
+      "id": "a-sv-07",
+      "q": "A Service Bus consumer crashes halfway through processing a message. You don't want the message lost. Which receive mode should it use?",
+      "options": [
+        "Receive-and-delete, so the broker removes the message on delivery",
+        "Peek-lock, completing the message only after processing succeeds",
+        "Peek only, then delete the message by its sequence number",
+        "Deferred receive, so the message is parked until it's needed"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Peek-lock locks the message; if the lock expires or the receiver abandons it, the message becomes available again. Receive-and-delete loses it on a crash."
+    },
+    {
+      "id": "a-sv-08",
+      "q": "A message keeps failing and is retried over and over. Where does Service Bus put it once `MaxDeliveryCount` is exceeded?",
+      "options": [
+        "It's silently dropped once the count is exceeded",
+        "The dead-letter subqueue of the queue or subscription",
+        "A new queue named after the original with an `-errors` suffix",
+        "The Event Grid dead-letter blob container for the namespace"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Messages that exceed `MaxDeliveryCount`, expire (if configured) or are explicitly dead-lettered go to the `$DeadLetterQueue` subqueue for inspection and reprocessing."
+    },
+    {
+      "id": "a-sv-09",
+      "q": "One published 'document uploaded' message must reach the indexer, the thumbnailer and the audit service independently. What do you use?",
+      "options": [
+        "A Service Bus queue with three competing consumers",
+        "A Service Bus topic with one subscription per service",
+        "Three queues, with the sender writing to each in turn",
+        "A Service Bus queue with sessions, one per service"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Topics give publish/subscribe: each subscription gets its own copy and can add filters. Competing consumers on a queue would split messages between services."
+    },
+    {
+      "id": "a-sv-10",
+      "q": "A sender sometimes resends a message after a network timeout, producing duplicates. Which Service Bus feature drops them?",
+      "options": [
+        "Duplicate detection, using `MessageId` within a time window",
+        "Sessions, which reject repeated session IDs",
+        "Peek-lock, which locks any resent message until the original completes",
+        "Partitioning, which keeps one copy per partition"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With duplicate detection enabled on the queue or topic, messages with a `MessageId` already seen within the detection window are discarded."
+    },
+    {
+      "id": "a-sv-11",
+      "q": "A subscription should only receive messages whose `category` application property is `invoice`. What do you add?",
+      "options": [
+        "A SQL filter rule `category = 'invoice'` on the subscription",
+        "A session ID of `invoice` on every message sent",
+        "A second topic that only accepts messages with the invoice category",
+        "A dead-letter rule that moves non-invoice messages"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subscription rules (SQL or correlation filters) decide which messages a subscription receives. Correlation filters are cheaper for simple equality checks."
+    },
+    {
+      "id": "a-sv-12",
+      "q": "You want a function to run whenever a new blob lands in a storage account, with low latency and no polling. What's the recommended trigger?",
+      "options": [
+        "A timer trigger that lists the container every minute",
+        "A blob trigger using the Event Grid source",
+        "An HTTP trigger called by the uploading client",
+        "A queue trigger on a queue the storage account fills itself"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The Event Grid-based blob trigger (`source: EventGrid`) is pushed blob-created events instead of polling the container, so it's faster and scales better, and it's required on Flex Consumption."
+    },
+    {
+      "id": "a-sv-13",
+      "q": "Which kinds of events does Azure Event Grid handle best? (Select 2)",
+      "options": [
+        "Discrete events that announce something happened, e.g. a blob was created",
+        "Reacting to Azure resource events, with push delivery to handlers",
+        "High-throughput telemetry streams that consumers replay from an offset",
+        "Long-running ordered workflows that need transactions across messages"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Event Grid is a push-based event router for discrete events. Streams with offsets and replay are Event Hubs; ordered, transactional messaging is Service Bus."
+    },
+    {
+      "id": "a-sv-14",
+      "q": "Event Grid can't reach your webhook for 24 hours. How do you keep the undelivered events?",
+      "options": [
+        "Configure dead-lettering to a storage account blob container",
+        "Nothing; Event Grid keeps undelivered events until the endpoint returns",
+        "Enable duplicate detection on the Event Grid topic",
+        "Enable peek-lock on the event subscription"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "After retries run out (by attempts or time to live), Event Grid can write the event to a dead-letter blob container if you configure one. Otherwise it's dropped."
+    },
+    {
+      "id": "a-sv-15",
+      "q": "Event Grid sends a webhook endpoint a validation request when you create a subscription. What must the endpoint do?",
+      "options": [
+        "Echo the `validationCode` back, or open the `validationUrl`",
+        "Return HTTP 401 until a SAS key is added to the event subscription",
+        "Nothing; Event Grid trusts any HTTPS endpoint in the same tenant",
+        "Return the Event Grid topic's access key in the response body"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The handshake proves you own the endpoint. Azure Functions Event Grid triggers handle it for you; CloudEvents schema uses an HTTP OPTIONS handshake instead."
+    },
+    {
+      "id": "a-sv-16",
+      "q": "IoT devices send millions of telemetry events per minute that several analytics apps read at their own pace and sometimes replay. Which service fits?",
+      "options": [
+        "Azure Event Hubs, with a consumer group per app",
+        "Azure Service Bus queues, one per analytics app",
+        "Azure Event Grid, with a webhook per analytics app",
+        "Azure Queue Storage, with a visibility timeout per app"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Event Hubs is a partitioned log built for streaming ingestion; each consumer group keeps its own position and can rewind within the retention period."
+    },
+    {
+      "id": "a-sv-17",
+      "q": "An Event Hubs consumer restarts and must resume where it stopped instead of reprocessing everything. What makes this work?",
+      "options": [
+        "Checkpointing offsets per partition to a blob container",
+        "Deleting each event from the hub as soon as the consumer has read it",
+        "Using a new consumer group on each restart",
+        "Enabling duplicate detection on the event hub"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`EventProcessorClient` stores checkpoints (offset/sequence number per partition) in Blob Storage and balances partitions across instances. The Functions trigger does this for you."
+    },
+    {
+      "id": "a-sv-18",
+      "q": "Events for the same device must be read in order from Event Hubs. How do you send them?",
+      "options": [
+        "Use the device ID as the partition key",
+        "Send every event to partition 0 explicitly",
+        "Give each event a session ID equal to the device ID",
+        "Create one consumer group per device"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Order is only guaranteed within a partition. A partition key hashes the same device to the same partition without hard-coding one partition for everything."
+    },
+    {
+      "id": "a-sv-19",
+      "q": "Several teams share one Azure OpenAI deployment behind API Management. How do you stop one team using all the tokens?",
+      "options": [
+        "The `llm-token-limit` policy, with a counter key per subscription",
+        "A `rate-limit` policy of five calls per minute on the API, per team",
+        "Separate keys for each team on the Azure OpenAI resource",
+        "A `cors` policy that limits which origins can call the API"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The token limit policies count prompt and completion tokens per key (e.g. per subscription or IP) and return 429 when the tokens-per-minute budget is exhausted. A call-count limit can't see token use."
+    },
+    {
+      "id": "a-sv-20",
+      "q": "In API Management you want repeated, near-identical prompts to get a cached completion instead of calling the model. What do you use?",
+      "options": [
+        "The semantic cache lookup and store policies, backed by an embeddings deployment and Redis",
+        "The built-in `cache-lookup` policy keyed on the exact request URL, headers and query string",
+        "A `set-backend-service` policy that points at a static copy of earlier answers",
+        "Response caching on the Azure OpenAI resource, turned on in the deployment settings"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Semantic caching embeds the prompt and returns a stored completion when a previous prompt is similar enough. It needs an embeddings backend and an Azure Managed Redis with RediSearch."
+    },
+    {
+      "id": "a-sv-21",
+      "q": "You have Azure OpenAI deployments in two regions and want API Management to fail over when one returns 429. What do you configure?",
+      "options": [
+        "A backend pool with both deployments and a circuit breaker rule",
+        "Two APIs with the same path, so API Management picks one at random",
+        "A `retry` policy that calls the same backend with a longer timeout",
+        "Traffic Manager in front of both regions with weighted routing"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Load-balanced backend pools (round-robin, weighted or priority) with circuit breakers let API Management route around throttled or failing backends."
+    },
+    {
+      "id": "a-sv-22",
+      "q": "API Management should authenticate to Azure OpenAI without a stored key. How?",
+      "options": [
+        "Its managed identity with OpenAI User, plus `authentication-managed-identity`",
+        "Add the Azure OpenAI key to a named value and send it as the `api-key` header",
+        "Forward each caller's subscription key to Azure OpenAI unchanged",
+        "Use a `validate-jwt` policy so that Azure OpenAI accepts the APIM subscription key"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The `authentication-managed-identity` policy gets a token for the resource and adds it to the backend request. No secret is stored anywhere."
+    },
+    {
+      "id": "a-sv-23",
+      "q": "Clients call your API in API Management with Entra ID tokens. Which policy rejects requests with a missing or invalid token?",
+      "options": [
+        "`validate-jwt` (or `validate-azure-ad-token`)",
+        "`check-header` on the `Ocp-Apim-Subscription-Key`",
+        "`ip-filter` with the tenant's address range",
+        "`set-header` that removes the `Authorization` header"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "These policies check the signature, issuer, audience and required claims before the request reaches the backend."
+    },
+    {
+      "id": "a-sv-24",
+      "q": "An HTTP-triggered function must write a message to a Service Bus queue. What's the simplest approach in Azure Functions?",
+      "options": [
+        "A Service Bus output binding on the function",
+        "A Service Bus trigger on the same function",
+        "A timer trigger that polls the HTTP endpoint",
+        "An Event Grid output binding pointed at the queue"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Output bindings let the function return or assign a value that the runtime sends to the target, with connection settings in app configuration."
+    },
+    {
+      "id": "a-sv-25",
+      "q": "How should a Functions binding connect to Service Bus with a managed identity instead of a connection string?",
+      "options": [
+        "Set `<CONNECTION>__fullyQualifiedNamespace` and grant the identity a Data Receiver/Sender role",
+        "Put the namespace's connection string in Key Vault and reference it in `<CONNECTION>`",
+        "Set `<CONNECTION>__credential` to `managedidentity` with no role assignment needed",
+        "Add a `ManagedIdentity` attribute and the SAS key name to the binding definition"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Identity-based connections use settings with a double-underscore suffix such as `__fullyQualifiedNamespace`. The identity still needs data-plane roles like Azure Service Bus Data Receiver."
+    },
+    {
+      "id": "a-sv-26",
+      "q": "A document pipeline must call OCR, summarization and translation for 500 pages in parallel, then combine the results. Which Durable Functions pattern fits?",
+      "options": [
+        "Fan-out/fan-in: run the activities in parallel, then wait for all",
+        "Function chaining: call each page's activity in sequence, one after another",
+        "Monitor: poll each page's status until all are complete",
+        "Human interaction: wait for an external event per page"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Fan-out/fan-in schedules many activity calls, waits on all of them (`Task.WhenAll` / `context.task_all`) and aggregates. The orchestrator's state is checkpointed, so it survives restarts."
+    },
+    {
+      "id": "a-sv-27",
+      "q": "Why must Durable Functions orchestrator code be deterministic?",
+      "options": [
+        "It's replayed from its history, so it must make the same decisions each time",
+        "Orchestrators run on several instances at once, and they must always agree on the result",
+        "Non-deterministic code can't be compiled by the Functions host",
+        "Activity functions have to be called in alphabetical order"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Orchestrators rebuild state by replaying the event history. Use `context.CurrentUtcDateTime`, `NewGuid` and activities for I/O instead of `DateTime.Now`, random values or direct network calls."
+    },
+    {
+      "id": "a-sv-28",
+      "q": "You want to turn a new AI feature on for 10% of users without redeploying. Which service is designed for this?",
+      "options": [
+        "Azure App Configuration feature flags with a percentage filter",
+        "An App Service slot swap at 10% of traffic",
+        "A Key Vault secret holding the user percentage",
+        "An environment variable updated by the release pipeline for one instance in ten"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "App Configuration feature flags support targeting and percentage filters, and the Feature Management libraries evaluate them in the app at run time."
+    },
+    {
+      "id": "a-sv-29",
+      "q": "Apps cache settings from App Configuration. How do you make them reload a related group of keys together after an update?",
+      "options": [
+        "Watch a sentinel key and refresh all settings when it changes",
+        "Restart every instance after each update to the store",
+        "Set a cache expiration of zero so every read goes to the store",
+        "Use one App Configuration store per setting"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The provider polls one sentinel key (with `refreshAll: true`) on its refresh interval; updating it last makes clients reload the whole set consistently."
+    },
+    {
+      "id": "a-sv-30",
+      "q": "App Configuration should return a secret from Key Vault to the app without copying the secret value into App Configuration. What do you store?",
+      "options": [
+        "A Key Vault reference, resolved by the app's identity with Key Vault access",
+        "The secret value encrypted with the App Configuration access key",
+        "A label named `secret` on a key that holds the plain secret value, hidden in the portal",
+        "A feature flag whose name matches the Key Vault secret name"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "App Configuration stores only the secret's URI. The client provider resolves it directly from Key Vault using the app's credential, which needs Key Vault Secrets User."
+    },
+    {
+      "id": "a-sv-31",
+      "q": "An agent needs to call your internal REST API as a tool. In Azure OpenAI chat completions, how do you expose it?",
+      "options": [
+        "Describe it as a function tool with a JSON schema; your code makes the call when asked",
+        "Give the model the API's base URL in the system prompt so it can make the HTTP calls itself",
+        "Register the API in API Management, which makes Azure OpenAI call it automatically",
+        "Fine-tune the model on the API's OpenAPI document so it learns to call each endpoint"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With function calling the model returns a tool call with arguments; your code calls the API and sends the result back as a `tool` message. The model never makes network calls itself."
+    },
+    {
+      "id": "a-sv-32",
+      "q": "Model output must always parse as JSON matching a given schema. What's the most reliable option?",
+      "options": [
+        "Structured outputs: `response_format` with a JSON schema and `strict: true`",
+        "Ask for \"valid JSON only\" in the system prompt and retry if parsing fails",
+        "Set `temperature` to 0 so the model always uses the same JSON layout",
+        "Set `stop` to `}` so generation ends at the closing brace of the object"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Structured outputs constrain decoding to the schema, so responses always match. JSON mode only guarantees valid JSON, not your schema."
+    },
+    {
+      "id": "a-sv-33",
+      "q": "You need to classify 2 million product descriptions with Azure OpenAI by tomorrow at the lowest cost. What do you use?",
+      "options": [
+        "The Batch API with a global batch deployment and a JSONL input file",
+        "A loop of synchronous chat calls on a provisioned deployment",
+        "Fine-tuning a small model on the descriptions before classifying them",
+        "The real-time API with `stream: true` to finish each call faster"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Batch deployments process asynchronous jobs within 24 hours at a lower price, with a separate quota so they don't throttle your online traffic."
+    },
+    {
+      "id": "a-sv-34",
+      "q": "A Logic App must start a workflow when an email with an attachment arrives and send the attachment to your AI API. What do you build it from?",
+      "options": [
+        "A managed connector trigger (e.g. Outlook) and an HTTP action",
+        "A Functions timer trigger that checks the mailbox over IMAP",
+        "An Event Grid subscription on the mailbox's underlying storage account",
+        "A Service Bus topic that the mail server publishes to"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Logic Apps workflows start from a trigger, often from one of the managed connectors, and chain actions such as HTTP calls, conditions and loops without code."
+    },
+    {
+      "id": "a-sv-35",
+      "q": "In the Azure AI Foundry SDK, what do you use to get an authenticated client for a project's connected resources?",
+      "options": [
+        "`AIProjectClient` with the project endpoint and a `DefaultAzureCredential`",
+        "`ResourceManagementClient` with the subscription ID and the hub's account key",
+        "`BlobServiceClient` pointed at the hub's default storage account",
+        "`SecretClient` pointed at the Key Vault that the hub was created with"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The project client is the entry point for agents, connections, deployments and evaluations, and can hand you configured clients (e.g. an OpenAI client) for the project's resources."
+    },
+    {
+      "id": "a-sv-36",
+      "q": "A webhook receiver behind Event Grid sometimes sees the same event twice. What should the handler do?",
+      "options": [
+        "Be idempotent, e.g. track processed event IDs and skip repeats",
+        "Return HTTP 500 for duplicates so that Event Grid stops sending them",
+        "Enable Event Grid's exactly-once delivery mode on the subscription",
+        "Switch the topic to the Cloud Events schema, which removes duplicates"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Event Grid delivers at least once, so handlers must tolerate duplicates. Returning an error just causes more retries."
+    },
+    {
+      "id": "a-sv-37",
+      "q": "Which statements about Azure Queue Storage compared with Service Bus queues are true? (Select 2)",
+      "options": [
+        "Queue Storage suits simple, very large backlogs with messages up to 64 KB",
+        "Service Bus adds sessions, dead-lettering, transactions and duplicate detection",
+        "Queue Storage guarantees FIFO ordering and supports topics with subscriptions",
+        "Service Bus queues can only be read over HTTP, never over the AMQP protocol"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Queue Storage is a basic, cheap queue inside a storage account. Service Bus is an enterprise broker with ordering, sessions, dead-lettering, transactions and pub/sub topics over AMQP."
+    }
+  ]
+}

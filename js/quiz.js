@@ -13,11 +13,17 @@ export function shuffle(arr, rng = Math.random) {
   return a;
 }
 
-/** Create a fresh session for the given question ids. */
-export function createSession(examId, questionIds, rng = Math.random) {
+/**
+ * Create a fresh session for the given question ids.
+ * meta describes what is being drilled, e.g. { mode: 'domain', domain: 'storage', label: 'Storage' }.
+ */
+export function createSession(examId, questionIds, rng = Math.random, meta = {}) {
   return {
     examId,
-    version: 1,
+    version: 2,
+    mode: meta.mode || 'all',
+    domain: meta.domain || null,
+    label: meta.label || 'All questions',
     total: questionIds.length,
     queue: shuffle(questionIds, rng),
     mastered: [],
@@ -35,6 +41,11 @@ export function currentId(session) {
 
 export function isDone(session) {
   return session.queue.length === 0;
+}
+
+/** True when the question has not been answered yet in this session. */
+export function isFirstAttempt(session, id) {
+  return !session.misses[id] && !session.mastered.includes(id);
 }
 
 /**
@@ -124,4 +135,23 @@ export function validateExam(exam) {
     if (new Set(q.options || []).size !== (q.options || []).length) problems.push(`${where}: duplicate options`);
   }
   return problems;
+}
+
+/**
+ * How much the correct option stands out by length (single-answer questions only).
+ * longestShare: fraction of questions where the correct option is strictly the longest (≈0.25 is chance with 4 options).
+ * meanRatio: average of len(correct) / mean len(wrong options).
+ */
+export function answerLengthStats(questions) {
+  const single = questions.filter((q) => q.answer.length === 1);
+  let longest = 0;
+  let ratioSum = 0;
+  for (const q of single) {
+    const lens = q.options.map((o) => o.length);
+    const c = lens[q.answer[0]];
+    const others = lens.filter((_, i) => i !== q.answer[0]);
+    if (others.every((l) => c > l)) longest += 1;
+    ratioSum += c / (others.reduce((a, b) => a + b, 0) / others.length);
+  }
+  return { count: single.length, longestShare: longest / single.length, meanRatio: ratioSum / single.length };
 }

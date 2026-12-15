@@ -1,5 +1,5 @@
 [
-  { "file": "ai-200.json" },
-  { "file": "cka.json" },
-  { "file": "ccar-f.json" }
+  { "id": "ai-200" },
+  { "id": "cka" },
+  { "id": "ccar-f" }
 ]

@@ -1,0 +1,370 @@
+{
+  "questions": [
+    {
+      "id": "cc-cx-01",
+      "q": "In long support chats, summarised history turns \"$1,247.50 refund on order #88123 promised by Friday\" into \"customer wants a refund.\" What's the recommended fix?",
+      "options": [
+        "Stop summarising entirely and let the context window overflow",
+        "Keep a \"case facts\" block of amounts, dates and IDs in every prompt",
+        "Summarise more aggressively so the history takes fewer tokens",
+        "Ask the customer to repeat all of their details at the start of every turn"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Progressive summarisation loses numbers, dates and stated expectations. Persist transactional facts in a separate block outside the summarised history."
+    },
+    {
+      "id": "cc-cx-02",
+      "q": "A session covers three separate issues, each with its own order ID, amount and status. How should that data be kept?",
+      "options": [
+        "In a separate structured context layer per issue",
+        "Only in the running conversation summary",
+        "In the model's memory, which persists automatically",
+        "Nowhere; the model can look it up again later"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Extract structured issue data (IDs, amounts, statuses) into a separate context layer so it survives summarisation."
+    },
+    {
+      "id": "cc-cx-03",
+      "q": "Findings from the middle of a long aggregated input are often missing from the synthesis. What helps?",
+      "options": [
+        "Put the most important findings in the middle of the input",
+        "Lead with a key-findings summary and use clear section headers",
+        "Remove the section headers so the whole input reads as one continuous block",
+        "Repeat the entire input twice to reinforce every finding"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The \"lost in the middle\" effect: models handle the beginning and end of long inputs best. Lead with key findings and organise details under explicit headers."
+    },
+    {
+      "id": "cc-cx-04",
+      "q": "Each `lookup_order` call returns 40+ fields but only 5 matter for returns, and context fills quickly. What should you do?",
+      "options": [
+        "Raise `max_tokens` so responses have more room",
+        "Trim tool output to the relevant fields before it accumulates",
+        "Call `lookup_order` less often and estimate the other values",
+        "Copy every returned field into the system prompt so that it gets cached"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Tool results consume tokens out of proportion to their relevance. Trim them to the needed fields."
+    },
+    {
+      "id": "cc-cx-05",
+      "q": "Why must you send the complete conversation history with each Claude API request?",
+      "options": [
+        "The API is stateless; history is how the model knows what was said",
+        "It's required for billing purposes, even though the server keeps its own copy",
+        "The server rejects requests that don't include previous messages",
+        "Only to enable prompt caching; coherence is unaffected without it"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Each Messages API request is independent. Passing the full history maintains conversational coherence."
+    },
+    {
+      "id": "cc-cx-06",
+      "q": "A downstream synthesis agent has a small context budget and receives verbose reasoning chains from upstream agents. What should change?",
+      "options": [
+        "Upstream agents return structured key facts, citations and relevance scores",
+        "Synthesis should skip anything beyond the first 2,000 tokens it receives",
+        "Upstream agents should send their outputs as one long prose summary",
+        "Synthesis should be switched to the Message Batches API"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Modify upstream agents to return structured data instead of verbose content when downstream budgets are limited."
+    },
+    {
+      "id": "cc-cx-07",
+      "q": "A customer writes \"I want to talk to a human now.\" The issue looks simple. What should the agent do?",
+      "options": [
+        "Try to resolve it first, then offer to escalate if needed",
+        "Escalate to a human immediately",
+        "Ask the customer why they would rather talk to a human",
+        "Ignore the request unless their sentiment turns negative"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Explicit requests for a human are honoured immediately, without investigating first."
+    },
+    {
+      "id": "cc-cx-08",
+      "q": "A frustrated customer complains about a late delivery, which the agent can resolve, but hasn't asked for a human. What's best?",
+      "options": [
+        "Escalate immediately, because the customer's sentiment is negative",
+        "Acknowledge the frustration and offer the fix; escalate if they then ask",
+        "Ignore the frustration entirely and just process the case",
+        "End the conversation politely and send a follow-up email later"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Sentiment isn't a reliable proxy for complexity. Resolve what's within capability; escalate if the customer reiterates a preference."
+    },
+    {
+      "id": "cc-cx-09",
+      "q": "A customer asks for a competitor price match, but policy only covers adjustments on your own site. What should the agent do?",
+      "options": [
+        "Deny it, because the policy doesn't explicitly allow it",
+        "Escalate, because the policy is silent on this case",
+        "Approve it, because the policy doesn't forbid it",
+        "Invent a fair rule and apply it consistently"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Policy gaps and exceptions are escalation triggers, not just complex cases."
+    },
+    {
+      "id": "cc-cx-10",
+      "q": "`get_customer(\"John Smith\")` returns three matches. What should the agent do?",
+      "options": [
+        "Pick whichever account was active most recently",
+        "Ask for another identifier such as email or order number",
+        "Take the first result, since it's probably the best match",
+        "Apply the requested change to all three accounts"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "With multiple matches, request additional identifiers rather than selecting heuristically."
+    },
+    {
+      "id": "cc-cx-11",
+      "q": "First-contact resolution is 55%: the agent escalates simple photo-backed damage claims but tries to handle policy exceptions alone. Most effective fix?",
+      "options": [
+        "Explicit escalation criteria with few-shot examples in the system prompt",
+        "Have the agent self-rate its confidence and escalate below a threshold",
+        "Train a separate classifier model on historical tickets to predict which need escalation",
+        "Escalate automatically whenever sentiment analysis detects frustration"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The root cause is unclear decision boundaries. Explicit criteria with examples is the proportionate first fix; self-confidence is poorly calibrated and sentiment doesn't track complexity."
+    },
+    {
+      "id": "cc-cx-12",
+      "q": "Why are self-reported confidence scores a poor primary escalation trigger?",
+      "options": [
+        "The API doesn't allow numeric values in model responses",
+        "They're poorly calibrated to the actual case complexity",
+        "They are too expensive to compute on every single turn",
+        "Human reviewers aren't able to interpret the numbers"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Agents can be confidently wrong on hard cases. Explicit criteria with examples work better."
+    },
+    {
+      "id": "cc-cx-13",
+      "q": "A web search subagent times out. Which error propagation approach best enables recovery?",
+      "options": [
+        "Retry internally, then return a generic \"search unavailable\" status",
+        "Return failure type, the attempted query, partial results and alternatives",
+        "Catch the timeout and return an empty result set marked as successful",
+        "Raise the timeout to a top-level handler that stops the whole research workflow"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Structured error context lets the coordinator retry with a modified query, try alternatives or continue with partial results."
+    },
+    {
+      "id": "cc-cx-14",
+      "q": "Which subagent error-handling patterns are anti-patterns? (Select 2)",
+      "options": [
+        "Returning an empty result marked as success after a timeout",
+        "Terminating the entire workflow when one subagent fails",
+        "Retrying transient failures locally, then propagating context",
+        "Distinguishing access failures from valid empty results"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Silently suppressing errors and killing the whole workflow on one failure are both anti-patterns."
+    },
+    {
+      "id": "cc-cx-15",
+      "q": "Some sources were unavailable during research. How should the final report reflect that?",
+      "options": [
+        "Leave out any mention of the missing sources to keep it clean",
+        "Add coverage annotations showing well-supported areas and gaps",
+        "Fail the entire report until every source is available again",
+        "Fill the gaps from the model's general knowledge without saying so"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Coverage annotations tell readers where findings are strong and where gaps exist."
+    },
+    {
+      "id": "cc-cx-16",
+      "q": "During a long exploration session Claude starts citing \"typical patterns\" instead of the specific classes it found earlier. Which techniques help? (Select 2)",
+      "options": [
+        "Keep scratchpad files of key findings and refer back to them",
+        "Use `/compact` or delegate verbose exploration to subagents",
+        "Increase the temperature to refresh its reasoning",
+        "Paste the whole codebase into the prompt"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "That's context degradation. Scratchpad files persist findings; `/compact` and subagents keep the main context lean."
+    },
+    {
+      "id": "cc-cx-17",
+      "q": "Before spawning subagents for the next phase of a large exploration, what should the main agent do?",
+      "options": [
+        "Summarise the key findings so far and inject them into the subagents' prompts",
+        "Nothing; the subagents automatically inherit everything found so far",
+        "Restart Claude Code so each phase begins with an empty context",
+        "Give each subagent the full transcript of the earlier phases"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Summarise findings from one phase and inject them into the next phase's subagent prompts."
+    },
+    {
+      "id": "cc-cx-18",
+      "q": "How should a multi-agent system recover after a crash mid-run?",
+      "options": [
+        "Restart from the beginning every time something fails",
+        "Agents export state; the coordinator loads a manifest on resume",
+        "Rely on each subagent remembering its previous progress",
+        "Replay all of the log files at a higher speed to rebuild each agent's state"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Structured state exports plus a manifest the coordinator loads and injects into prompts enable crash recovery."
+    },
+    {
+      "id": "cc-cx-19",
+      "q": "Your extraction pipeline is 97% accurate overall. Before reducing human review, what should you check?",
+      "options": [
+        "Nothing more; 97% overall accuracy is clearly good enough",
+        "Accuracy by document type and field, which the aggregate can hide",
+        "The average response latency of all the extraction requests over the last month",
+        "The model's own confidence across the whole data set"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Aggregate metrics can mask poor performance on specific segments; validate by type and field first."
+    },
+    {
+      "id": "cc-cx-20",
+      "q": "How should you keep measuring error rates for extractions marked high confidence?",
+      "options": [
+        "Never review them, since the model is confident about them",
+        "Stratified random sampling of them for human review",
+        "Review only the ones that customers complain about",
+        "Review a fixed first batch of 100 once, then stop"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Stratified random sampling measures ongoing error rates and catches novel error patterns."
+    },
+    {
+      "id": "cc-cx-21",
+      "q": "How should field-level confidence scores be used to route human review?",
+      "options": [
+        "Use the raw scores directly with a fixed threshold of 0.5",
+        "Calibrate thresholds on a labelled set, then route low-confidence items",
+        "Ignore the scores and have humans review absolutely everything",
+        "Average all of a document's field-level scores into one number per document"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Calibrate against labelled validation data; then route low-confidence or contradictory items to limited reviewer capacity."
+    },
+    {
+      "id": "cc-cx-22",
+      "q": "Two credible sources report different market-size figures. What should the synthesis do?",
+      "options": [
+        "Keep both values with attribution and annotate the conflict",
+        "Pick the larger number, since it's likely more current",
+        "Average the two figures and report the mean",
+        "Drop the statistic from the report entirely"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Annotate conflicts with source attribution rather than arbitrarily choosing one value."
+    },
+    {
+      "id": "cc-cx-23",
+      "q": "Two sources give different user counts because one is from 2023 and one from 2026. How do you stop this being misread as a contradiction?",
+      "options": [
+        "Use only the newest source and quietly drop the older one",
+        "Require publication or collection dates in subagent outputs",
+        "Remove dates from all outputs to keep the report simpler",
+        "Ask the synthesis agent to guess which figure is more recent"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Temporal metadata lets downstream agents interpret differences correctly."
+    },
+    {
+      "id": "cc-cx-24",
+      "q": "Source attribution disappears after the summarisation step. What prevents this?",
+      "options": [
+        "Structured claim-source mappings that synthesis must preserve",
+        "Asking the summariser to \"remember the sources\" in prose",
+        "Appending a list of every source URL to the very end of the final report",
+        "Using a larger context window for summarisation"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Subagents output claim-to-source mappings (URL, document, excerpt) that downstream agents preserve and merge."
+    },
+    {
+      "id": "cc-cx-25",
+      "q": "How should a synthesis report present a mix of financial data, news and technical findings?",
+      "options": [
+        "Everything as bullet points, for consistency",
+        "Financial data as tables, news as prose, technical findings as lists",
+        "Everything as one continuous prose essay",
+        "Everything as raw JSON for downstream tools"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Render each content type appropriately rather than forcing a uniform format."
+    },
+    {
+      "id": "cc-cx-26",
+      "q": "How should a research report distinguish findings that are widely agreed from ones still disputed?",
+      "options": [
+        "Separate sections for well-established and contested findings, with sources",
+        "Mention only well-established findings and drop the contested ones",
+        "Average the competing claims into a single neutral statement that covers all sides",
+        "Mark everything as contested to stay on the safe side"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Structure reports to distinguish established from contested findings, preserving source characterisations and methodological context."
+    }
+  ]
+}

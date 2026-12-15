@@ -1,0 +1,638 @@
+{
+  "questions": [
+    {
+      "id": "k-ts-01",
+      "q": "A Pod is in `CrashLoopBackOff`. Which command shows logs from the previous, crashed container instance?",
+      "options": [
+        "`kubectl logs <pod> --crashed`",
+        "`kubectl logs <pod> --previous`",
+        "`kubectl describe logs <pod> --last-run`",
+        "`kubectl get pod <pod> -o logs`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`--previous` (`-p`) shows the last terminated container's logs. Add `-c <container>` for multi-container Pods."
+    },
+    {
+      "id": "k-ts-02",
+      "q": "A Pod shows `ImagePullBackOff`. Which are likely causes? (Select 2)",
+      "options": [
+        "A typo in the image name or tag",
+        "Missing or wrong `imagePullSecrets` for a private registry",
+        "The container's memory limit is set too low",
+        "The liveness probe keeps failing"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Pull failures come from bad image references, registry auth or reachability. `kubectl describe pod` shows the exact error under Events."
+    },
+    {
+      "id": "k-ts-03",
+      "q": "A Pod stays `Pending`, and its events say `0/3 nodes are available: 3 Insufficient cpu`. What does that mean?",
+      "options": [
+        "The nodes' CPUs are all running at close to 100% utilisation right now",
+        "No node has enough unrequested CPU for the Pod's CPU requests",
+        "The container's CPU limit was exceeded during startup",
+        "The kube-scheduler has crashed and is not running"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Scheduling compares requests with node allocatable capacity, not live usage. Lower the requests, free capacity or add nodes."
+    },
+    {
+      "id": "k-ts-04",
+      "q": "A worker node shows `NotReady`. What should you check first on that node?",
+      "options": [
+        "`systemctl status kubelet` and `journalctl -u kubelet`",
+        "`kubectl logs kubelet -n kube-system` from the control plane",
+        "The most recent etcd snapshot on the control plane node",
+        "The logs of the cluster's Ingress controller Pods"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The kubelet is a systemd service, not a Pod. Check its status and logs, then the container runtime and the CNI."
+    },
+    {
+      "id": "k-ts-05",
+      "q": "`kubectl` returns `The connection to the server ...:6443 was refused`. On the control plane node, which tool lists containers (including exited ones) to see why the API server is down?",
+      "options": [
+        "`kubectl get pods -A --all-containers`",
+        "`crictl ps -a`",
+        "`docker-compose ps --all`",
+        "`kubeadm status --containers`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "With the API server down, kubectl can't help. `crictl ps -a` and `crictl logs <id>` talk to the runtime directly; then check `/etc/kubernetes/manifests/kube-apiserver.yaml`."
+    },
+    {
+      "id": "k-ts-06",
+      "q": "A container terminated with exit code 137 and reason `OOMKilled`. What's the fix?",
+      "options": [
+        "Raise the CPU limit so the container runs faster",
+        "Raise the memory limit or reduce the app's memory use",
+        "Add a readiness probe so traffic waits until it's ready",
+        "Change the Pod's `restartPolicy` to `Never`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "137 = 128 + 9 (SIGKILL). OOMKilled means the container exceeded its memory limit."
+    },
+    {
+      "id": "k-ts-07",
+      "q": "How do you list recent events in a namespace in chronological order?",
+      "options": [
+        "`kubectl logs events --namespace <ns>`",
+        "`kubectl get events --sort-by=.metadata.creationTimestamp`",
+        "`kubectl describe events --all-namespaces --order=creationTime`",
+        "`kubectl top events --sort=time`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Events aren't ordered by default; `--sort-by` with a JSONPath sorts them. Newer kubectl also has `kubectl events`."
+    },
+    {
+      "id": "k-ts-08",
+      "q": "`kubectl top pods` returns `error: Metrics API not available`. Why?",
+      "options": [
+        "None of the Pods have resource limits configured",
+        "metrics-server isn't installed or isn't healthy",
+        "RBAC denies the `top` verb to every user by default",
+        "kube-proxy is running in IPVS mode instead of iptables"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`kubectl top` reads the metrics.k8s.io API served by metrics-server."
+    },
+    {
+      "id": "k-ts-09",
+      "q": "Pods can reach each other by IP but not by Service name. What's the best first check?",
+      "options": [
+        "The health of the etcd cluster members",
+        "CoreDNS Pods, plus `nslookup <svc>` from a test Pod",
+        "The kube-scheduler logs on the control plane",
+        "The PersistentVolumes and PersistentVolumeClaims bound in the namespace"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Name resolution failing while IPs work points to DNS: check the CoreDNS Pods, the kube-dns Service endpoints and the Pod's `/etc/resolv.conf`."
+    },
+    {
+      "id": "k-ts-10",
+      "q": "A Pod keeps restarting even though the app works when tested manually. Events show `Liveness probe failed: HTTP probe failed with statuscode: 404`. What's likely wrong?",
+      "options": [
+        "The readiness probe's period is too slow",
+        "The liveness probe's path or port is wrong",
+        "The image tag points to an older build",
+        "The node has run out of ephemeral disk"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Failing liveness probes make the kubelet restart the container. Fix the path or port, or add `initialDelaySeconds` or a `startupProbe` for slow starts."
+    },
+    {
+      "id": "k-ts-11",
+      "q": "What's the difference between a failing readiness probe and a failing liveness probe?",
+      "options": [
+        "Readiness removes the Pod from endpoints; liveness restarts the container",
+        "Readiness restarts the container; liveness removes it from endpoints",
+        "Both restart the container, but readiness waits longer before doing so",
+        "Both only record a warning event; neither changes the Pod's behaviour"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Readiness controls whether the Pod receives traffic; liveness controls whether the kubelet restarts the container."
+    },
+    {
+      "id": "k-ts-12",
+      "q": "New Pods stay `Pending` forever with no scheduling events, and there's no kube-scheduler Pod in kube-system. What should you inspect?",
+      "options": [
+        "The replica count in each Deployment's spec and the ReplicaSet controller's status conditions",
+        "`/etc/kubernetes/manifests/kube-scheduler.yaml` and the scheduler's container logs",
+        "The reclaim policy on every PersistentVolume",
+        "The Corefile in the CoreDNS ConfigMap"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Without a running scheduler, Pods are never assigned. A broken static Pod manifest (bad flag, wrong path) is a classic exam scenario."
+    },
+    {
+      "id": "k-ts-13",
+      "q": "How do you open an interactive shell in container `app` of Pod `web-1`?",
+      "options": [
+        "`kubectl attach web-1 --shell --container app`",
+        "`kubectl exec -it web-1 -c app -- sh`",
+        "`kubectl ssh web-1 app`",
+        "`kubectl run -it web-1 --container app -- sh`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`kubectl exec -it <pod> -c <container> -- <command>` runs a command inside a running container."
+    },
+    {
+      "id": "k-ts-14",
+      "q": "A container image has no shell. How can you debug the running Pod interactively?",
+      "options": [
+        "`kubectl exec -it <pod> -- bash`, since bash is always injected",
+        "`kubectl debug -it <pod> --image=busybox --target=<container>`",
+        "Rebuild the cluster's nodes with a debug-enabled image",
+        "`kubectl logs -f <pod> --shell` to get an interactive session"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Ephemeral containers via `kubectl debug` attach a debug image to a running Pod, optionally sharing the target's process namespace."
+    },
+    {
+      "id": "k-ts-15",
+      "q": "A Deployment's Pods are `Running` but never become `Ready`, and the Service has no endpoints. What's the most likely cause?",
+      "options": [
+        "A failing liveness probe",
+        "A failing readiness probe",
+        "A taint on the worker nodes",
+        "A full etcd database"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Pods failing readiness stay Running but aren't added to endpoints. Liveness failures cause restarts instead."
+    },
+    {
+      "id": "k-ts-16",
+      "q": "Where are the client certificate credentials kubectl uses to authenticate?",
+      "options": [
+        "In the kubeconfig file (default `~/.kube/config`), under `users`",
+        "In `/etc/hosts` on whichever machine kubectl happens to be running from",
+        "In the CoreDNS ConfigMap inside the kube-system namespace",
+        "In `/var/log/pods` on each of the control plane nodes"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "kubeconfig holds clusters, users (certificates, tokens or exec plugins) and contexts tying them together."
+    },
+    {
+      "id": "k-ts-17",
+      "q": "How do you check when kubeadm-managed control plane certificates expire?",
+      "options": [
+        "`kubectl get certificates -A`",
+        "`kubeadm certs check-expiration`",
+        "`openssl kubeadm --expiry`",
+        "`kubectl describe node --certs`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`kubeadm certs check-expiration` lists certificates and expiry dates; `kubeadm certs renew` renews them."
+    },
+    {
+      "id": "k-ts-18",
+      "q": "A Job's Pods keep failing and you want it to stop retrying after 3 failures. Which field?",
+      "options": [
+        "`spec.completions: 3`",
+        "`spec.backoffLimit: 3`",
+        "`spec.parallelism: 3`",
+        "`spec.activeDeadlineSeconds: 3`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`backoffLimit` sets how many retries before the Job is marked failed (default 6)."
+    },
+    {
+      "id": "k-ts-19",
+      "q": "A Pod is `Pending` with the event `pod has unbound immediate PersistentVolumeClaims`. Where should you look next?",
+      "options": [
+        "`kubectl logs <pod>` to see the application's startup output",
+        "`kubectl describe pvc <name>`",
+        "The Ingress controller's logs for routing errors",
+        "`kubectl top nodes` to check node memory pressure"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "The Pod waits on its claim. The PVC's events show whether provisioning failed or no matching PV exists."
+    },
+    {
+      "id": "k-ts-20",
+      "q": "A container shows `CreateContainerConfigError` and events say `secret \"db-creds\" not found`. What fixes it?",
+      "options": [
+        "Increase the container's memory limit",
+        "Create `db-creds` in the Pod's namespace, or fix the reference",
+        "Add a toleration for the node's taints",
+        "Restart the kubelet on the affected node so it re-reads all of its Secrets"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Missing Secrets or ConfigMaps referenced by env or volumes block container creation. Secrets are namespaced."
+    },
+    {
+      "id": "k-ts-21",
+      "q": "A Pod shows `ErrImagePull` then `ImagePullBackOff`, and `describe` says `manifest unknown`. What's wrong?",
+      "options": [
+        "The image tag doesn't exist in the registry",
+        "The registry credentials are invalid or have expired",
+        "The node has no free disk space left for images",
+        "The container's command exits with a non-zero code"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`manifest unknown` means the registry has no image with that name and tag. Auth problems show `unauthorized` instead."
+    },
+    {
+      "id": "k-ts-22",
+      "q": "A container keeps exiting with code 1 immediately after starting. What's the best first step?",
+      "options": [
+        "Read the container's logs, including `--previous`",
+        "Increase the node's allocatable CPU and memory",
+        "Delete the Deployment and create it again",
+        "Restart the kube-scheduler on the control plane"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Exit code 1 is an application error. The logs, often from the previous instance, usually show why it exited."
+    },
+    {
+      "id": "k-ts-23",
+      "q": "A Pod is `Pending` with `0/4 nodes are available: 4 node(s) had untolerated taint {dedicated: gpu}`. What are valid fixes? (Select 2)",
+      "options": [
+        "Add a matching toleration to the Pod",
+        "Remove the taint from a suitable node",
+        "Increase the Pod's memory request",
+        "Add a readiness probe to the Pod"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Either let the Pod tolerate the taint or remove the taint. Resource changes don't affect taint filtering."
+    },
+    {
+      "id": "k-ts-24",
+      "q": "A Pod is `Pending` with `node(s) didn't match Pod's node affinity/selector`. What should you check?",
+      "options": [
+        "Whether any node carries the labels the Pod's selector requires",
+        "Whether the Pod's image exists in the container registry",
+        "Whether the Service selector in the namespace matches the Pod's own labels",
+        "Whether the namespace has a NetworkPolicy blocking traffic"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Compare `nodeSelector`/affinity with `kubectl get nodes --show-labels`; label a node or fix the selector."
+    },
+    {
+      "id": "k-ts-25",
+      "q": "A Service has endpoints, but `curl` to the Service IP times out from another Pod while curling the Pod IP directly works. What's a likely cause?",
+      "options": [
+        "The Service's `targetPort` doesn't match the container's port",
+        "The Pods' liveness probes are failing, so the kubelet keeps restarting them",
+        "The cluster's etcd database is running out of space",
+        "The Deployment has fewer replicas than it should"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "If traffic via the Service fails but the Pod works directly, check the port mapping (`port` → `targetPort`) and kube-proxy."
+    },
+    {
+      "id": "k-ts-26",
+      "q": "Which command shows a Pod's assigned node, IP and status in one line?",
+      "options": [
+        "`kubectl get pod <pod> -o wide`",
+        "`kubectl logs <pod> --node`",
+        "`kubectl top pod <pod> --ip`",
+        "`kubectl explain pod <pod>`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`-o wide` adds node, IP and nominated node columns."
+    },
+    {
+      "id": "k-ts-27",
+      "q": "Pod logs are no longer available via `kubectl logs` because the API server is down. Where are container logs on the node?",
+      "options": [
+        "Under `/var/log/pods/` (and symlinks in `/var/log/containers/`)",
+        "Under `/etc/kubernetes/logs/` next to the manifests",
+        "Only in etcd; the nodes themselves don't keep any container logs on disk",
+        "Under `/opt/cni/logs/` written by the network plugin"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The kubelet writes container logs to `/var/log/pods/`. You can also use `crictl logs <container-id>`."
+    },
+    {
+      "id": "k-ts-28",
+      "q": "The kubelet log shows `failed to load Kubelet config file /var/lib/kubelet/config.yaml`. What's the likely fix?",
+      "options": [
+        "Restore or fix the kubelet config file, then restart the kubelet",
+        "Delete every Pod running on that node and let the controllers reschedule them",
+        "Run `kubectl uncordon` on the node from the control plane",
+        "Increase the memory available to the node's container runtime"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The kubelet can't start without a valid config. Fix the file (or its path in the systemd drop-in), then `systemctl restart kubelet`."
+    },
+    {
+      "id": "k-ts-29",
+      "q": "After editing the kubelet's systemd drop-in, what must you run for the change to take effect?",
+      "options": [
+        "`systemctl daemon-reload` then `systemctl restart kubelet`",
+        "`kubectl apply -f /etc/systemd/system/kubelet.service.d/`",
+        "`kubeadm reset` on that node",
+        "Nothing; systemd picks up unit changes automatically"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "systemd needs `daemon-reload` to read changed unit files; then restart the service."
+    },
+    {
+      "id": "k-ts-30",
+      "q": "The kube-apiserver static Pod won't start after you edited its manifest. Which is a common mistake to look for?",
+      "options": [
+        "A typo in a flag or a wrong certificate file path",
+        "The Pod has no readiness probe configured",
+        "The manifest is missing a `replicas` field",
+        "The manifest uses `kind: Pod` instead of `Deployment`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Static Pod manifests are plain Pods. Bad flags, YAML errors or wrong cert paths stop the API server from starting; check with `crictl ps -a` and `crictl logs`."
+    },
+    {
+      "id": "k-ts-31",
+      "q": "A Deployment rollout is stuck. Which command shows whether it's progressing?",
+      "options": [
+        "`kubectl rollout status deployment/<name>`",
+        "`kubectl top deployment <name>`",
+        "`kubectl logs deployment/<name> --rollout`",
+        "`kubectl get events --rollout <name>`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`rollout status` waits on the rollout and reports progress or a `ProgressDeadlineExceeded` failure."
+    },
+    {
+      "id": "k-ts-32",
+      "q": "Pods are being evicted from a node with reason `DiskPressure`. What's happening?",
+      "options": [
+        "The node's disk usage crossed the kubelet's eviction threshold",
+        "The PersistentVolumes used by Pods on that node have filled up completely",
+        "etcd has exceeded its storage quota",
+        "The container registry is out of space"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The kubelet evicts Pods when node filesystem or image filesystem usage crosses eviction thresholds. Free space (images, logs) or add disk."
+    },
+    {
+      "id": "k-ts-33",
+      "q": "`kubectl get nodes` shows a node as `Ready,SchedulingDisabled`. What does it mean?",
+      "options": [
+        "The node is healthy but has been cordoned",
+        "The kubelet on the node has stopped running",
+        "The node has run out of allocatable memory",
+        "The node is still joining the cluster"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Cordoned nodes accept no new Pods. Run `kubectl uncordon <node>` when maintenance is done."
+    },
+    {
+      "id": "k-ts-34",
+      "q": "A container exits with code 127. What does that usually indicate?",
+      "options": [
+        "The command or entrypoint wasn't found in the image",
+        "The container was killed for exceeding its memory limit",
+        "The container finished successfully and exited cleanly",
+        "The liveness probe killed the container after failures"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "127 is \"command not found\": check `command`/`args` and that the binary exists in the image. 137 is SIGKILL, often OOM."
+    },
+    {
+      "id": "k-ts-35",
+      "q": "How do you see the full YAML of a running Deployment, including status, to compare with what you applied?",
+      "options": [
+        "`kubectl get deployment <name> -o yaml`",
+        "`kubectl explain deployment <name>`",
+        "`kubectl describe deployment <name> --raw`",
+        "`kubectl logs deployment/<name> -o yaml`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`-o yaml` prints the live object, including defaults and status. `kubectl explain` documents fields of the resource type."
+    },
+    {
+      "id": "k-ts-36",
+      "q": "A Pod can't resolve external names like `example.com`, but cluster names resolve fine. Where should you look?",
+      "options": [
+        "The CoreDNS Corefile `forward` setting and the node's upstream DNS",
+        "The `port` and `targetPort` fields on the kube-dns Service in kube-system",
+        "The kube-scheduler configuration on the control plane",
+        "The PersistentVolume used by the CoreDNS Deployment"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "CoreDNS forwards non-cluster names upstream (usually via `/etc/resolv.conf`). A broken `forward` or upstream resolver breaks external lookups."
+    },
+    {
+      "id": "k-ts-37",
+      "q": "Which command checks the health of the control plane's API server endpoints?",
+      "options": [
+        "`kubectl get --raw='/readyz?verbose'`",
+        "`kubectl top apiserver`",
+        "`kubectl describe apiserver`",
+        "`kubeadm health --api`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The API server exposes `/livez` and `/readyz` with per-check detail when you add `?verbose`."
+    },
+    {
+      "id": "k-ts-38",
+      "q": "A Pod is stuck in `Terminating` for a long time. Which option forces its removal from the API?",
+      "options": [
+        "`kubectl delete pod <pod> --grace-period=0 --force`",
+        "`kubectl drain <pod> --force`",
+        "`kubectl rollout restart pod/<pod>`",
+        "`kubectl cordon <pod>`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Force deletion removes the object without waiting for confirmation from the kubelet. Use with care; also check for finalizers."
+    },
+    {
+      "id": "k-ts-39",
+      "q": "A namespace is stuck in `Terminating`. What's a common cause?",
+      "options": [
+        "Resources in it still have finalizers that can't complete",
+        "The namespace contains a Service of type NodePort",
+        "The namespace's ResourceQuota has been exceeded, which blocks the deletion",
+        "kube-proxy is running in IPVS mode on the nodes"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Deletion waits for finalizers; if the controller handling them is gone (e.g. an uninstalled CRD operator), it hangs."
+    },
+    {
+      "id": "k-ts-40",
+      "q": "A Pod's container is `Running` but the app logs show `connection refused` when calling `db:5432`. The `db` Service exists. What should you verify?",
+      "options": [
+        "That the `db` Service has endpoints and the right `targetPort`",
+        "That the Pod has a liveness probe defined on port 5432",
+        "That the Pod's image was pulled with `imagePullPolicy: Always`",
+        "That etcd has a recent snapshot of the `db` Service"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "\"Connection refused\" via a Service usually means no ready backends or a wrong port. Check `kubectl get endpoints db`."
+    },
+    {
+      "id": "k-ts-41",
+      "q": "A Pod is `Pending` with `pod didn't trigger scale-up` and `Insufficient memory` on all nodes. The Pod requests 64Gi and nodes have 32Gi. What's the fix?",
+      "options": [
+        "Lower the request or add nodes large enough to fit it",
+        "Add a toleration so it can run on the control plane",
+        "Add a readiness probe so the scheduler retries",
+        "Set the memory limit lower than the request"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A request larger than any node's allocatable memory can never be scheduled. Limits must be ≥ requests."
+    },
+    {
+      "id": "k-ts-42",
+      "q": "How can you quickly test whether a Service is reachable from inside the cluster?",
+      "options": [
+        "`kubectl run tmp --rm -it --image=busybox -- wget -qO- http://<svc>:<port>`",
+        "`kubectl port-forward svc/<svc> --check` from your workstation only",
+        "`kubectl describe svc <svc> --test-connection`",
+        "`kubectl top svc <svc>` to see whether it receives requests"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "A throwaway Pod with `--rm -it` lets you test DNS and connectivity from inside the cluster network."
+    },
+    {
+      "id": "k-ts-43",
+      "q": "Which kubelet-reported node conditions indicate resource pressure? (Select 3)",
+      "options": [
+        "`MemoryPressure`",
+        "`DiskPressure`",
+        "`PIDPressure`",
+        "`CPUPressure`"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Nodes report MemoryPressure, DiskPressure and PIDPressure (plus Ready and NetworkUnavailable). There's no CPUPressure condition."
+    },
+    {
+      "id": "k-ts-44",
+      "q": "A Pod's status shows `Init:CrashLoopBackOff`. Where's the problem?",
+      "options": [
+        "An init container keeps failing",
+        "The main container's liveness probe fails",
+        "The node's kubelet keeps restarting",
+        "The Pod's Service has no endpoints"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Init containers must succeed before app containers start. Check them with `kubectl logs <pod> -c <init-container>`."
+    },
+    {
+      "id": "k-ts-45",
+      "q": "Which command shows the current resource usage of every node?",
+      "options": [
+        "`kubectl top nodes`",
+        "`kubectl describe nodes --usage`",
+        "`kubectl get nodes -o metrics`",
+        "`kubectl logs nodes --resources`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl top nodes` shows CPU and memory usage (needs metrics-server). `kubectl describe node` shows requests and limits allocated."
+    }
+  ]
+}

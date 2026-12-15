@@ -1,0 +1,354 @@
+{
+  "questions": [
+    {
+      "id": "k-wl-01",
+      "q": "Which command rolls a Deployment back to its previous revision?",
+      "options": [
+        "`kubectl rollback deployment/web`",
+        "`kubectl rollout undo deployment/web`",
+        "`kubectl rollout restart deployment/web --previous`",
+        "`kubectl revert deployment/web`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`rollout undo` reverts to the previous revision (or `--to-revision=N`). `rollout history` lists revisions; `rollout restart` recreates Pods with the same spec."
+    },
+    {
+      "id": "k-wl-02",
+      "q": "A Deployment has 10 replicas, `maxSurge: 25%` and `maxUnavailable: 25%`. What's the maximum number of Pods during a rolling update?",
+      "options": [
+        "12",
+        "13",
+        "10",
+        "15"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "maxSurge rounds up: 25% of 10 = 2.5 → 3, so up to 13 Pods. maxUnavailable rounds down: 2.5 → 2, so at least 8 stay available."
+    },
+    {
+      "id": "k-wl-03",
+      "q": "How do you update the image of container `app` in Deployment `web` to `nginx:1.27`?",
+      "options": [
+        "`kubectl update image deployment/web nginx:1.27`",
+        "`kubectl set image deployment/web app=nginx:1.27`",
+        "`kubectl rollout image web --container app nginx:1.27`",
+        "`kubectl patch web --image nginx:1.27`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`kubectl set image <resource> <container>=<image>` changes the Pod template and triggers a rolling update."
+    },
+    {
+      "id": "k-wl-04",
+      "q": "Which Deployment strategy terminates all old Pods before creating new ones?",
+      "options": [
+        "`Recreate`",
+        "`RollingUpdate`",
+        "`BlueGreen`",
+        "`OnDelete`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`Recreate` causes downtime but avoids running two versions at once. `OnDelete` is a StatefulSet/DaemonSet update strategy; BlueGreen isn't built in."
+    },
+    {
+      "id": "k-wl-05",
+      "q": "Which workload runs exactly one Pod on every eligible node, e.g. a log collector?",
+      "options": [
+        "Deployment with `replicas` equal to the node count",
+        "DaemonSet",
+        "StatefulSet",
+        "ReplicaSet with pod anti-affinity"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A DaemonSet runs one Pod per matching node and adds Pods automatically when nodes join."
+    },
+    {
+      "id": "k-wl-06",
+      "q": "Which workload provides stable names (`db-0`, `db-1`) and a persistent volume per replica?",
+      "options": [
+        "Deployment",
+        "StatefulSet",
+        "DaemonSet",
+        "Job"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "StatefulSets give ordinal Pod names, per-Pod PVCs from `volumeClaimTemplates` and ordered rollout, usually with a headless Service."
+    },
+    {
+      "id": "k-wl-07",
+      "q": "Node `gpu1` has taint `gpu=true:NoSchedule`. What must a Pod have to be scheduled there?",
+      "options": [
+        "A `nodeSelector` of `gpu: \"true\"` and nothing else",
+        "A toleration with key `gpu`, value `\"true\"`, effect `NoSchedule`",
+        "Nothing; taints only affect Pods that are already running",
+        "A label `gpu=true` on the Pod itself"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "A toleration allows scheduling onto a tainted node but doesn't force it there; combine with a nodeSelector or affinity to pin it."
+    },
+    {
+      "id": "k-wl-08",
+      "q": "Which taint effect also evicts already-running Pods that don't tolerate it?",
+      "options": [
+        "`NoSchedule`",
+        "`NoExecute`",
+        "`PreferNoSchedule`",
+        "`NoEvict`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`NoExecute` evicts non-tolerating Pods (after `tolerationSeconds` if set). `NoSchedule` blocks only new Pods."
+    },
+    {
+      "id": "k-wl-09",
+      "q": "How do you add the taint `dedicated=db:NoSchedule` to node `n3`, and how do you remove it?",
+      "options": [
+        "`kubectl taint node n3 dedicated=db:NoSchedule`; remove with the same command plus a trailing `-`",
+        "`kubectl label node n3 dedicated=db:NoSchedule`; remove with `kubectl label node n3 dedicated-`",
+        "`kubectl cordon n3 --taint dedicated=db`; remove with `kubectl uncordon n3`",
+        "`kubectl annotate node n3 taint=dedicated=db`; remove with `--overwrite`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl taint node n3 dedicated=db:NoSchedule-` removes the taint."
+    },
+    {
+      "id": "k-wl-10",
+      "q": "Which node affinity type is a hard requirement at scheduling time but doesn't evict running Pods if labels change later?",
+      "options": [
+        "`preferredDuringSchedulingIgnoredDuringExecution`",
+        "`requiredDuringSchedulingIgnoredDuringExecution`",
+        "`requiredDuringSchedulingRequiredDuringExecution`",
+        "`nodeSelectorTerms` with a `weight` field"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`required...IgnoredDuringExecution` must match to schedule; later label changes are ignored for running Pods. `preferred...` is soft and weighted."
+    },
+    {
+      "id": "k-wl-11",
+      "q": "How do you spread a Deployment's replicas so no two run on the same node?",
+      "options": [
+        "Pod anti-affinity on the app label with `topologyKey: kubernetes.io/hostname`",
+        "Replace the Deployment with a DaemonSet that runs on every node in the cluster",
+        "A taint on every node with the app's name",
+        "`maxSurge: 0` in the rolling update strategy"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Required pod anti-affinity against Pods with the same label per hostname topology keeps one replica per node. `topologySpreadConstraints` is a softer alternative."
+    },
+    {
+      "id": "k-wl-12",
+      "q": "A container has `requests.memory: 256Mi` and `limits.memory: 512Mi`. What happens if it uses 600Mi?",
+      "options": [
+        "It's throttled, the same way CPU limits work",
+        "It's OOM-killed (exit code 137)",
+        "The node gives it more memory automatically",
+        "The Pod is moved to a node with more memory"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Exceeding a memory limit gets the container OOM-killed; exceeding a CPU limit only throttles it."
+    },
+    {
+      "id": "k-wl-13",
+      "q": "Which object sets default requests and limits for containers created in a namespace without them?",
+      "options": [
+        "ResourceQuota",
+        "LimitRange",
+        "PriorityClass",
+        "PodDisruptionBudget"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "LimitRange sets defaults and min/max per container or Pod. ResourceQuota caps total consumption in the namespace."
+    },
+    {
+      "id": "k-wl-14",
+      "q": "A namespace has a ResourceQuota on `requests.cpu`. A Pod without CPU requests is rejected. Why?",
+      "options": [
+        "With a compute quota, Pods must specify those requests (or get defaults from a LimitRange)",
+        "ResourceQuotas block all new Pods in the namespace until an administrator approves each one",
+        "The scheduler can't place Pods without requests on any node at all",
+        "The quota only allows Pods with `Guaranteed` QoS to be created"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "When a quota tracks a resource, every new Pod must declare it. A LimitRange with defaults fixes this automatically."
+    },
+    {
+      "id": "k-wl-15",
+      "q": "Which QoS class does a Pod get when every container's requests equal its limits for CPU and memory?",
+      "options": [
+        "`Burstable`",
+        "`Guaranteed`",
+        "`BestEffort`",
+        "`Critical`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Guaranteed Pods are the last to be evicted under node pressure. Pods with no requests or limits are BestEffort; the rest are Burstable."
+    },
+    {
+      "id": "k-wl-16",
+      "q": "A HorizontalPodAutoscaler shows `<unknown>/50%` for CPU. What's the most likely cause?",
+      "options": [
+        "The Deployment already has too many replicas for it to scale",
+        "metrics-server is missing, or the Pods have no CPU requests",
+        "HPA only works with StatefulSets, not with Deployments",
+        "The node running the Pods has been cordoned"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Resource HPA needs the metrics API, and CPU utilisation is calculated relative to the containers' CPU requests."
+    },
+    {
+      "id": "k-wl-17",
+      "q": "Which command creates an HPA for Deployment `web` targeting 70% CPU with 2–10 replicas?",
+      "options": [
+        "`kubectl autoscale deployment web --cpu-percent=70 --min=2 --max=10`",
+        "`kubectl scale deployment web --auto --cpu=70 --replicas=2-10`",
+        "`kubectl create hpa web --target=70 --range=2:10`",
+        "`kubectl set autoscale deployment/web cpu=70% min=2 max=10`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl autoscale` creates an `autoscaling/v2` HorizontalPodAutoscaler."
+    },
+    {
+      "id": "k-wl-18",
+      "q": "How do you expose all keys of ConfigMap `app-config` as environment variables?",
+      "options": [
+        "`env: [{ configMap: app-config }]` in the container",
+        "`envFrom: [{ configMapRef: { name: app-config } }]`",
+        "`volumes: [{ configMap: app-config, env: true }]` in the Pod",
+        "`configMapEnv: app-config` on the container spec"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`envFrom` + `configMapRef` imports every key; use `env[].valueFrom.configMapKeyRef` for single keys."
+    },
+    {
+      "id": "k-wl-19",
+      "q": "You update a ConfigMap consumed as environment variables. When does the running Pod see the new values?",
+      "options": [
+        "Immediately, as soon as the ConfigMap is saved",
+        "Only after the Pod restarts",
+        "Within about a minute, automatically",
+        "Never; ConfigMaps can't be edited"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Env vars are set at container start. Volume-mounted ConfigMaps (without subPath) are refreshed eventually by the kubelet."
+    },
+    {
+      "id": "k-wl-20",
+      "q": "How do you create a generic Secret `db` with key `password=s3cr3t` imperatively?",
+      "options": [
+        "`kubectl create secret db password=s3cr3t`",
+        "`kubectl create secret generic db --from-literal=password=s3cr3t`",
+        "`kubectl secret create generic db -p s3cr3t`",
+        "`kubectl create configmap db --secret --from-literal=password=s3cr3t`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`create secret generic` supports `--from-literal`, `--from-file` and `--from-env-file`. Values are base64-encoded, not encrypted."
+    },
+    {
+      "id": "k-wl-21",
+      "q": "Which command generates a Deployment manifest without creating it?",
+      "options": [
+        "`kubectl generate deployment web --image=nginx --replicas=3`",
+        "`kubectl create deployment web --image=nginx --replicas=3 --dry-run=client -o yaml`",
+        "`kubectl run web --image=nginx --deployment -o yaml`",
+        "`kubectl explain deployment web --yaml --replicas=3`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`--dry-run=client -o yaml` prints the object instead of creating it, which saves a lot of time in the hands-on exam."
+    },
+    {
+      "id": "k-wl-22",
+      "q": "Which workload runs a task on a schedule, e.g. every night at 02:00?",
+      "options": [
+        "Job with `restartPolicy: Always`",
+        "CronJob with `schedule: \"0 2 * * *\"`",
+        "DaemonSet with a `schedule` field",
+        "Deployment scaled by an HPA"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "CronJobs create Jobs on a cron schedule. Job Pods use restartPolicy `Never` or `OnFailure`."
+    },
+    {
+      "id": "k-wl-23",
+      "q": "What is an init container used for?",
+      "options": [
+        "Running setup steps to completion before the app containers start",
+        "Running alongside the app for its whole lifetime, e.g. a log shipper",
+        "Restarting the app container whenever it fails a health check",
+        "Initialising the node's container runtime before Pods are scheduled"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Init containers run sequentially and must succeed before app containers start. Long-running helpers are sidecars (`restartPolicy: Always` on an init container in recent versions)."
+    },
+    {
+      "id": "k-wl-24",
+      "q": "How do you scale Deployment `web` to 5 replicas imperatively?",
+      "options": [
+        "`kubectl scale deployment web --replicas=5`",
+        "`kubectl set replicas deployment/web 5`",
+        "`kubectl autoscale deployment web --count=5`",
+        "`kubectl rollout scale web 5`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`kubectl scale` sets `spec.replicas`. If an HPA manages the Deployment, it will adjust the count again."
+    },
+    {
+      "id": "k-wl-25",
+      "q": "What does a PodDisruptionBudget protect against?",
+      "options": [
+        "Too many Pods being evicted at once during voluntary disruptions like drains",
+        "Pods using more CPU or memory than their configured limits allow over a sustained period",
+        "Containers crashing repeatedly because of application bugs",
+        "Nodes failing unexpectedly because of hardware problems"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "PDBs (`minAvailable` or `maxUnavailable`) limit voluntary evictions such as `kubectl drain`. They don't prevent involuntary failures."
+    }
+  ]
+}

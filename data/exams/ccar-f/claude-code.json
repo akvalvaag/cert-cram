@@ -1,0 +1,363 @@
+{
+  "questions": [
+    {
+      "id": "cc-cc-01",
+      "q": "A new team member says Claude Code ignores the team's coding standards, which work for you. The standards are in `~/.claude/CLAUDE.md` on your machine. What's wrong?",
+      "options": [
+        "The new member has to run `/compact` before the standards load",
+        "User-level CLAUDE.md isn't shared; move them to the project CLAUDE.md",
+        "CLAUDE.md is only read while Claude Code is running in plan mode",
+        "The new member's Claude Code install needs to be reinstalled"
+      ],
+      "answer": [1],
+      "explanation": "`~/.claude/CLAUDE.md` applies only to you. Team standards belong in project-level config (root `CLAUDE.md` or `.claude/CLAUDE.md`), shared via version control."
+    },
+    {
+      "id": "cc-cc-02",
+      "q": "Which are valid locations for project-level CLAUDE.md instructions? (Select 2)",
+      "options": [
+        "`CLAUDE.md` in the repository root",
+        "`.claude/CLAUDE.md` in the repository",
+        "`~/.claude/CLAUDE.md` in your home directory",
+        "`.mcp.json` under an `instructions` key"
+      ],
+      "answer": [0, 1],
+      "explanation": "Project-level CLAUDE.md can live at the repo root or in `.claude/`. `~/.claude/CLAUDE.md` is user-level; `.mcp.json` configures MCP servers."
+    },
+    {
+      "id": "cc-cc-03",
+      "q": "Which command shows which memory (CLAUDE.md) files are loaded, to diagnose inconsistent behaviour?",
+      "options": ["`/compact`", "`/memory`", "`/config list`", "`/status --files`"],
+      "answer": [1],
+      "explanation": "`/memory` shows the loaded memory files and lets you edit them."
+    },
+    {
+      "id": "cc-cc-04",
+      "q": "In a monorepo, each package should pull in only the standards files relevant to it. Which CLAUDE.md feature supports this?",
+      "options": [
+        "A `standards:` array in `.claude/settings.json`",
+        "`@import` (e.g. `@docs/api-standards.md`) in each package's CLAUDE.md",
+        "Symlinking every standards file into the repository root",
+        "A skill with `context: fork` for each package's standards"
+      ],
+      "answer": [1],
+      "explanation": "`@import` references external files so each package includes only what it needs, keeping configuration modular."
+    },
+    {
+      "id": "cc-cc-05",
+      "q": "Your root CLAUDE.md has grown to 1,500 lines covering testing, API conventions and deployment. What's the recommended reorganisation?",
+      "options": [
+        "Move the whole file into `~/.claude/CLAUDE.md` for everyone",
+        "Split it into topic files under `.claude/rules/`",
+        "Convert the entire file into a single slash command",
+        "Delete any guidance Claude is likely to know already"
+      ],
+      "answer": [1],
+      "explanation": "`.claude/rules/` holds focused topic files (e.g. `testing.md`, `api-conventions.md`, `deployment.md`) as an alternative to one monolithic CLAUDE.md."
+    },
+    {
+      "id": "cc-cc-06",
+      "q": "Terraform conventions should load only when Claude edits Terraform files. How?",
+      "options": [
+        "A \"Terraform\" section in the root CLAUDE.md that Claude reads when relevant",
+        "A `.claude/rules/` file with frontmatter `paths: [\"terraform/**/*\"]`",
+        "A skill that developers must remember to invoke for Terraform work",
+        "An entry for Terraform in the project's `.mcp.json` configuration"
+      ],
+      "answer": [1],
+      "explanation": "Path-scoped rules use YAML frontmatter `paths` globs and load only when editing matching files, reducing irrelevant context."
+    },
+    {
+      "id": "cc-cc-07",
+      "q": "Test files live next to source files throughout the repo. Why is a glob rule (`**/*.test.tsx`) better than subdirectory CLAUDE.md files for test conventions?",
+      "options": [
+        "Subdirectory CLAUDE.md files aren't supported by Claude Code at all",
+        "Glob rules apply by file type anywhere; CLAUDE.md files are directory-bound",
+        "Glob rules are always loaded, even when you're not editing any tests",
+        "Glob rules can run shell commands to check the test conventions"
+      ],
+      "answer": [1],
+      "explanation": "Path-specific rules handle conventions that span many directories; directory CLAUDE.md files apply only in their directory."
+    },
+    {
+      "id": "cc-cc-08",
+      "q": "What's the main benefit of path-scoped rules for token usage?",
+      "options": [
+        "They load only when matching files are edited",
+        "They are compressed before being sent to the model",
+        "They are cached and billed at a lower rate",
+        "They replace the system prompt entirely"
+      ],
+      "answer": [0],
+      "explanation": "Conditional loading keeps irrelevant conventions out of context, saving tokens and reducing noise."
+    },
+    {
+      "id": "cc-cc-09",
+      "q": "Where should a `/deploy-check` command live so every developer gets it when they pull the repo?",
+      "options": [
+        "`~/.claude/commands/` on each developer's machine",
+        "`.claude/commands/` in the repository",
+        "Inside the root CLAUDE.md under a commands heading",
+        "In a `commands` array in `.claude/config.json`"
+      ],
+      "answer": [1],
+      "explanation": "Project-scoped commands in `.claude/commands/` are version-controlled and shared; `~/.claude/commands/` is personal. `.claude/config.json` commands don't exist."
+    },
+    {
+      "id": "cc-cc-10",
+      "q": "Where do project skills live, and what file defines each one?",
+      "options": [
+        "`.claude/skills/<name>/SKILL.md`",
+        "`.claude/commands/<name>.json`",
+        "`.mcp.json` under a `skills` key",
+        "`CLAUDE.md` under a `## Skills` heading"
+      ],
+      "answer": [0],
+      "explanation": "Skills live in `.claude/skills/`, each with a SKILL.md whose frontmatter supports options like `context: fork`, `allowed-tools` and `argument-hint`."
+    },
+    {
+      "id": "cc-cc-11",
+      "q": "A codebase-analysis skill produces huge output that pollutes the main conversation. Which SKILL.md frontmatter fixes this?",
+      "options": ["`allowed-tools: []`", "`context: fork`", "`argument-hint: verbose`", "`model: small`"],
+      "answer": [1],
+      "explanation": "`context: fork` runs the skill in an isolated sub-agent context so verbose or exploratory output stays out of the main session."
+    },
+    {
+      "id": "cc-cc-12",
+      "q": "A skill should only be able to write files, never run Bash. Which frontmatter option restricts this?",
+      "options": ["`context: fork`", "`argument-hint`", "`allowed-tools`", "`paths`"],
+      "answer": [2],
+      "explanation": "`allowed-tools` restricts which tools the skill may use while it runs."
+    },
+    {
+      "id": "cc-cc-13",
+      "q": "Developers often invoke your `/migrate` skill without saying which table to migrate. Which frontmatter helps?",
+      "options": ["`allowed-tools`", "`context: fork`", "`argument-hint`", "`description: required`"],
+      "answer": [2],
+      "explanation": "`argument-hint` prompts developers for the parameters the skill expects."
+    },
+    {
+      "id": "cc-cc-14",
+      "q": "You want a personal variant of the team's `review` skill without affecting teammates. What should you do?",
+      "options": [
+        "Edit the shared project skill in `.claude/skills/` directly",
+        "Create it in `~/.claude/skills/` under a different name",
+        "Override the team skill with an entry in `.mcp.json`",
+        "Paste your variant into the project's root CLAUDE.md"
+      ],
+      "answer": [1],
+      "explanation": "Personal variants go in `~/.claude/skills/` with a different name so the shared skill is untouched."
+    },
+    {
+      "id": "cc-cc-15",
+      "q": "When should guidance be a skill rather than part of CLAUDE.md?",
+      "options": [
+        "When it's a coding standard that applies to every file",
+        "When it's a task-specific workflow invoked on demand",
+        "When it must be applied to every single request",
+        "Never, because skills have replaced CLAUDE.md"
+      ],
+      "answer": [1],
+      "explanation": "Skills are on-demand workflows; CLAUDE.md holds always-loaded universal standards."
+    },
+    {
+      "id": "cc-cc-16",
+      "q": "Why is a skill a poor place for conventions that must ALWAYS apply when editing certain files?",
+      "options": [
+        "Skills load on demand, so the conventions may not be loaded",
+        "Skills can't contain any Markdown formatting",
+        "Skills are limited to a single sentence of guidance",
+        "Skills can only be used in CI pipelines"
+      ],
+      "answer": [0],
+      "explanation": "Skills need invocation (or Claude choosing to load them). For deterministic, file-based application, use path-scoped rules."
+    },
+    {
+      "id": "cc-cc-17",
+      "q": "Which task is best handled with direct execution rather than plan mode?",
+      "options": [
+        "Migrating a logging library that is used in more than 45 files",
+        "A single-file bug fix with a clear stack trace",
+        "Choosing between two integrations with different infrastructure needs",
+        "Splitting a monolith into microservices with new service boundaries"
+      ],
+      "answer": [1],
+      "explanation": "Direct execution suits simple, well-scoped changes. Plan mode is for large-scale, multi-file or architectural work."
+    },
+    {
+      "id": "cc-cc-18",
+      "q": "You must restructure a monolith into microservices across dozens of files. Which approach?",
+      "options": [
+        "Plan mode: explore dependencies and design the approach first",
+        "Direct execution, letting the boundaries emerge as you go",
+        "Direct execution with exhaustive upfront instructions for every service",
+        "Start directly and switch to plan mode only if it gets complicated"
+      ],
+      "answer": [0],
+      "explanation": "Plan mode is designed for architectural decisions and large changes; the complexity is known up front, so plan first."
+    },
+    {
+      "id": "cc-cc-19",
+      "q": "What's a good way to combine plan mode and direct execution for a library migration?",
+      "options": [
+        "Plan the migration in plan mode, then execute the plan directly",
+        "Execute directly first, then use plan mode to document it",
+        "Use plan mode for every individual file edit",
+        "Alternate modes randomly to avoid bias"
+      ],
+      "answer": [0],
+      "explanation": "Use plan mode to investigate and design, then switch to direct execution to implement the agreed approach."
+    },
+    {
+      "id": "cc-cc-20",
+      "q": "A multi-phase task keeps exhausting the context window during discovery. What helps most?",
+      "options": [
+        "Switching from plan mode to direct execution for the discovery",
+        "Using the Explore subagent so discovery returns only summaries",
+        "Temporarily disabling CLAUDE.md to free up some context",
+        "Asking Claude to keep every answer much shorter"
+      ],
+      "answer": [1],
+      "explanation": "The Explore subagent isolates verbose discovery and returns summaries, preserving main-conversation context."
+    },
+    {
+      "id": "cc-cc-21",
+      "q": "Prose instructions for a data transformation are interpreted inconsistently. What's most effective?",
+      "options": [
+        "Rewrite the instructions in capital letters for emphasis",
+        "Give 2–3 concrete input/output examples",
+        "Make the prose description longer and more detailed",
+        "Ask Claude to be more careful with the transformation"
+      ],
+      "answer": [1],
+      "explanation": "Concrete input/output examples communicate expected transformations far better than prose."
+    },
+    {
+      "id": "cc-cc-22",
+      "q": "What does test-driven iteration with Claude Code look like?",
+      "options": [
+        "Write tests first, then iterate by sharing test failures",
+        "Generate the code first and ask Claude whether it's correct",
+        "Write tests only after the feature has shipped to production",
+        "Let Claude decide whether tests are needed for each change"
+      ],
+      "answer": [0],
+      "explanation": "Write a suite covering expected behaviour, edge cases and performance up front, then iterate by feeding back failures."
+    },
+    {
+      "id": "cc-cc-23",
+      "q": "You're implementing caching in a domain you don't know well. Which technique surfaces design questions like invalidation and failure modes before coding?",
+      "options": [
+        "Direct execution with no instructions so Claude decides freely",
+        "The interview pattern: Claude asks you questions first",
+        "Running `/compact` before you start implementing anything",
+        "Sending the request through the Message Batches API"
+      ],
+      "answer": [1],
+      "explanation": "In the interview pattern, Claude asks questions to surface considerations you may not have anticipated."
+    },
+    {
+      "id": "cc-cc-24",
+      "q": "You have three bugs whose fixes interact. How should you give them to Claude?",
+      "options": [
+        "One at a time, each in a brand-new session",
+        "All in one detailed message",
+        "Only the most severe one; the others will follow",
+        "In three parallel subagents with no shared context"
+      ],
+      "answer": [1],
+      "explanation": "Interacting problems should be handled together in one message; independent problems can be fixed sequentially."
+    },
+    {
+      "id": "cc-cc-25",
+      "q": "A migration script mishandles null values. What's the most effective way to get it fixed?",
+      "options": [
+        "Say \"handle edge cases better\" and re-run the script",
+        "Give a specific test case: example input with nulls and the expected output",
+        "Ask Claude to rewrite the whole migration from scratch",
+        "Lower the temperature so Claude's output is more consistent"
+      ],
+      "answer": [1],
+      "explanation": "Specific test cases with example input and expected output pin down edge-case handling."
+    },
+    {
+      "id": "cc-cc-26",
+      "q": "A CI job running `claude \"review this PR\"` hangs forever. What's the fix?",
+      "options": [
+        "Set the environment variable `CLAUDE_HEADLESS=true`",
+        "Use the `-p` (`--print`) flag",
+        "Add `--batch` to the command",
+        "Redirect stdin from `/dev/null`"
+      ],
+      "answer": [1],
+      "explanation": "`-p`/`--print` runs non-interactively: it processes the prompt, prints the result and exits. The other options don't exist or don't address the issue."
+    },
+    {
+      "id": "cc-cc-27",
+      "q": "CI needs machine-parseable review findings to post as inline PR comments. Which flags help?",
+      "options": [
+        "`--verbose` together with `--color never`",
+        "`--output-format json` with `--json-schema`",
+        "`--resume` together with `fork_session`",
+        "`--plan` with a custom system prompt"
+      ],
+      "answer": [1],
+      "explanation": "`--output-format json` and `--json-schema` enforce structured output CI can parse."
+    },
+    {
+      "id": "cc-cc-28",
+      "q": "How does CI-invoked Claude Code get project context such as testing standards and review criteria?",
+      "options": [
+        "Through the project's CLAUDE.md",
+        "Through `--context` flags on every command",
+        "Through environment variables only",
+        "It can't; CI runs have no project context"
+      ],
+      "answer": [0],
+      "explanation": "CLAUDE.md provides project context (testing standards, fixtures, review criteria) to Claude Code in CI too."
+    },
+    {
+      "id": "cc-cc-29",
+      "q": "Why should code generated by one Claude session be reviewed by a separate instance?",
+      "options": [
+        "A session can't read files that it wrote itself",
+        "The generating session keeps its reasoning and rarely questions it",
+        "Independent instances always run on a cheaper model",
+        "A session may only make one tool call per turn"
+      ],
+      "answer": [1],
+      "explanation": "An independent reviewer without the generator's reasoning context catches more subtle issues than self-review."
+    },
+    {
+      "id": "cc-cc-30",
+      "q": "After new commits, your CI re-runs the review and posts duplicate comments. What should change?",
+      "options": [
+        "Only ever run the review once per pull request",
+        "Include earlier findings and ask only for new or unaddressed issues",
+        "Delete all previous comments before every review run",
+        "Lower `max_tokens` so that fewer findings are produced"
+      ],
+      "answer": [1],
+      "explanation": "Feeding back prior findings and asking for only new or still-unaddressed issues avoids duplicates."
+    },
+    {
+      "id": "cc-cc-31",
+      "q": "CI-generated tests are low-value and duplicate existing ones. Which two changes help most? (Select 2)",
+      "options": [
+        "Provide the existing test files in context",
+        "Document testing standards and fixtures in CLAUDE.md",
+        "Generate the tests with the Message Batches API",
+        "Ask for twice as many tests each run"
+      ],
+      "answer": [0, 1],
+      "explanation": "Existing tests prevent duplicate scenarios; CLAUDE.md conveys what valuable tests look like and which fixtures exist."
+    },
+    {
+      "id": "cc-cc-32",
+      "q": "Which command reduces context usage during a long exploration session?",
+      "options": ["`/memory`", "`/compact`", "`/resume`", "`/fork`"],
+      "answer": [1],
+      "explanation": "`/compact` summarises the conversation to free context when it fills with verbose discovery output."
+    }
+  ]
+}

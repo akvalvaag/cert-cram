@@ -1,0 +1,426 @@
+{
+  "questions": [
+    {
+      "id": "k-net-01",
+      "q": "What is the default port range for NodePort Services?",
+      "options": [
+        "1–1024",
+        "30000–32767",
+        "8000–9000",
+        "20000–29999"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "NodePorts come from 30000–32767 by default (configurable with the API server's `--service-node-port-range`)."
+    },
+    {
+      "id": "k-net-02",
+      "q": "What is the fully qualified DNS name of Service `api` in namespace `shop` with the default cluster domain?",
+      "options": [
+        "`shop.api.svc.cluster.local`",
+        "`api.shop.svc.cluster.local`",
+        "`api.svc.shop.cluster.local`",
+        "`api.shop.pod.cluster.local`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Services resolve as `<service>.<namespace>.svc.<cluster-domain>`; within the same namespace, `api` alone works."
+    },
+    {
+      "id": "k-net-03",
+      "q": "What does `clusterIP: None` on a Service create?",
+      "options": [
+        "A headless Service whose DNS returns the Pod IPs",
+        "A Service that's reachable only from outside the cluster",
+        "A Service that gets a new random IP on every restart",
+        "An invalid Service that the API server will reject"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Headless Services get no virtual IP or kube-proxy load balancing; DNS returns the Pod IPs. Common with StatefulSets."
+    },
+    {
+      "id": "k-net-04",
+      "q": "A Service exists but `kubectl get endpoints web` shows `<none>`. What's the most likely cause?",
+      "options": [
+        "kube-proxy is configured to run in IPVS mode",
+        "The selector matches no ready Pods",
+        "The Service type is ClusterIP rather than NodePort",
+        "CoreDNS isn't running in the kube-system namespace"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Endpoints come from ready Pods matching the selector. Compare `kubectl describe svc` with `kubectl get pods --show-labels`."
+    },
+    {
+      "id": "k-net-05",
+      "q": "Which Service type maps a name to an external DNS name via a CNAME record?",
+      "options": [
+        "LoadBalancer",
+        "ExternalName",
+        "NodePort",
+        "ClusterIP with `externalIPs`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "ExternalName Services return a CNAME to `spec.externalName`, with no proxying or selector."
+    },
+    {
+      "id": "k-net-06",
+      "q": "Which NetworkPolicy denies all ingress traffic to every Pod in its namespace?",
+      "options": [
+        "`podSelector: {}`, `policyTypes: [Ingress]`, no `ingress` rules",
+        "`podSelector: {}` with `ingress: [{}]` as the only rule",
+        "`podSelector: { matchLabels: { all: \"true\" } }` and `policyTypes: [Egress]`",
+        "A `deny-all: \"true\"` annotation on the namespace object"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "An empty podSelector selects all Pods; Ingress in policyTypes with no rules allows nothing in. `ingress: [{}]` would allow everything."
+    },
+    {
+      "id": "k-net-07",
+      "q": "You applied a valid NetworkPolicy but traffic isn't blocked at all. What should you suspect first?",
+      "options": [
+        "NetworkPolicies take about an hour to propagate to every node",
+        "The CNI plugin doesn't enforce NetworkPolicy",
+        "NetworkPolicies only apply to NodePort and LoadBalancer Services",
+        "The kube-scheduler has to be restarted to load new policies"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "Enforcement is done by the network plugin; some (e.g. plain Flannel) don't implement it, while Calico and Cilium do."
+    },
+    {
+      "id": "k-net-08",
+      "q": "In a NetworkPolicy `from` rule, what does putting `namespaceSelector` and `podSelector` in the SAME list element mean?",
+      "options": [
+        "Pods matching the podSelector AND in namespaces matching the namespaceSelector",
+        "Any Pod in a matching namespace OR any Pod matching the podSelector in any namespace at all",
+        "The policy is invalid and the API server rejects it",
+        "Only the namespaceSelector is evaluated; the podSelector is ignored"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Within one element the selectors are ANDed. As separate elements (each with its own `-`) they're ORed. A classic trap."
+    },
+    {
+      "id": "k-net-09",
+      "q": "A default-deny egress policy is in place and Pods can no longer resolve any names. What must you allow?",
+      "options": [
+        "Egress to the cluster DNS (kube-dns) on port 53 UDP and TCP",
+        "Ingress from the kube-system namespace on port 443",
+        "Egress to the API server on port 6443",
+        "Ingress from all nodes on port 10250"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With egress denied, DNS queries to CoreDNS are blocked too. Add an egress rule to the kube-dns Pods on port 53 (UDP and TCP)."
+    },
+    {
+      "id": "k-net-10",
+      "q": "Which NetworkPolicy selects which traffic sources are allowed by IP range?",
+      "options": [
+        "`ipBlock` with `cidr` (and optional `except`)",
+        "`hostNetwork: true`",
+        "`externalTrafficPolicy`",
+        "`loadBalancerSourceRanges`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`ipBlock` allows CIDR ranges, typically for traffic from outside the cluster. The other fields are Service or Pod settings."
+    },
+    {
+      "id": "k-net-11",
+      "q": "In the Gateway API, which resource defines HTTP routing rules (hostnames, paths) to backend Services?",
+      "options": [
+        "GatewayClass",
+        "Gateway",
+        "HTTPRoute",
+        "IngressClass"
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": "GatewayClass names the implementation, Gateway defines listeners (ports, protocols, TLS), and HTTPRoute attaches to a Gateway and routes to Services."
+    },
+    {
+      "id": "k-net-12",
+      "q": "In the Gateway API, where do you configure the listener port and TLS certificate?",
+      "options": [
+        "On the Gateway's `listeners`",
+        "On the HTTPRoute's `rules`",
+        "On the GatewayClass's `parametersRef` only",
+        "On the backend Service's annotations"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Gateways define listeners (protocol, port, hostname, TLS `certificateRefs`). HTTPRoutes attach to them via `parentRefs`."
+    },
+    {
+      "id": "k-net-13",
+      "q": "How does an HTTPRoute attach to a Gateway?",
+      "options": [
+        "Through `spec.parentRefs` naming the Gateway",
+        "Through a label that matches the Gateway's selector",
+        "Through `spec.gatewayClassName` on the route",
+        "Automatically, to every Gateway in the cluster"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Routes reference their Gateway(s) in `parentRefs`; the Gateway's `allowedRoutes` controls which namespaces may attach."
+    },
+    {
+      "id": "k-net-14",
+      "q": "With the Gateway API, how do you send 90% of traffic to `web-v1` and 10% to `web-v2`?",
+      "options": [
+        "Two `backendRefs` in the HTTPRoute rule with `weight: 90` and `weight: 10`",
+        "Two Gateways listening on different ports, with DNS weighted between their addresses",
+        "Scale `web-v1` to 9 replicas and `web-v2` to 1 replica",
+        "Set a `canary: 10%` annotation on the `web-v2` Service"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HTTPRoute `backendRefs` support weights for traffic splitting."
+    },
+    {
+      "id": "k-net-15",
+      "q": "An Ingress exists but no traffic reaches the app, and the Ingress has no address. What's commonly missing?",
+      "options": [
+        "A running Ingress controller, or the right `ingressClassName`",
+        "A headless Service in front of the application's Pods",
+        "A PersistentVolume for the Ingress controller's state",
+        "A NodePort range configured on the API server"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Ingress resources do nothing without a controller (e.g. ingress-nginx) watching the matching IngressClass."
+    },
+    {
+      "id": "k-net-16",
+      "q": "Which Ingress `pathType` matches `/api` and `/api/users` but not `/apiv2`?",
+      "options": [
+        "`Prefix`",
+        "`Exact`",
+        "`ImplementationSpecific`",
+        "`Regex`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`Prefix` matches by path elements split on `/`, so `/api` matches `/api/users` but not `/apiv2`. `Exact` matches only `/api`."
+    },
+    {
+      "id": "k-net-17",
+      "q": "How do you terminate TLS on an Ingress?",
+      "options": [
+        "Add a `tls` section naming the hosts and a Secret of type `kubernetes.io/tls`",
+        "Set `spec.https: true` and the Ingress controller generates and rotates the certificates",
+        "Mount the certificate into the backend Pods and set port 443",
+        "Create a NetworkPolicy that allows port 443 only"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The Ingress `tls` list references a TLS Secret (`kubectl create secret tls`) for the listed hosts."
+    },
+    {
+      "id": "k-net-18",
+      "q": "Which component programs node-level rules so Service virtual IPs reach backend Pods?",
+      "options": [
+        "CoreDNS",
+        "kube-proxy",
+        "The kubelet",
+        "kube-controller-manager"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "kube-proxy runs on every node and implements Service VIPs with iptables, IPVS or nftables. Some CNIs (e.g. Cilium) can replace it with eBPF."
+    },
+    {
+      "id": "k-net-19",
+      "q": "How do you quickly expose Deployment `web` on port 80 (container port 8080) as a ClusterIP Service?",
+      "options": [
+        "`kubectl create service web --port=80:8080 --from=deployment`",
+        "`kubectl expose deployment web --port=80 --target-port=8080`",
+        "`kubectl port-forward deployment/web 80:8080 --service`",
+        "`kubectl run web --expose --port=80 --target-port=8080`"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`kubectl expose` creates a Service with the Deployment's selector. Add `--type=NodePort` or `LoadBalancer` to change the type."
+    },
+    {
+      "id": "k-net-20",
+      "q": "Which component provides cluster DNS in modern Kubernetes?",
+      "options": [
+        "kube-dns-proxy",
+        "CoreDNS",
+        "etcd",
+        "BIND installed on each node"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "CoreDNS runs as a Deployment in kube-system behind the `kube-dns` Service; its config is the Corefile in the `coredns` ConfigMap."
+    },
+    {
+      "id": "k-net-21",
+      "q": "What's the DNS name of Pod `db-0` behind headless Service `db` in namespace `prod` (StatefulSet)?",
+      "options": [
+        "`db-0.db.prod.svc.cluster.local`",
+        "`db.db-0.prod.svc.cluster.local`",
+        "`db-0.prod.pod.cluster.local`",
+        "`prod.db-0.db.svc.cluster.local`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "StatefulSet Pods with a governing headless Service get stable names: `<pod>.<service>.<namespace>.svc.<domain>`."
+    },
+    {
+      "id": "k-net-22",
+      "q": "A Service has `port: 80`, `targetPort: 8080` and type NodePort with `nodePort: 30080`. Which port does the container listen on?",
+      "options": [
+        "80",
+        "8080",
+        "30080",
+        "443"
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": "`port` is the Service's port, `targetPort` the container's, and `nodePort` the port on every node."
+    },
+    {
+      "id": "k-net-23",
+      "q": "What does `externalTrafficPolicy: Local` do on a NodePort or LoadBalancer Service?",
+      "options": [
+        "Only routes to Pods on the receiving node and preserves the client source IP",
+        "Blocks all traffic coming from outside the cluster network",
+        "Sends all traffic to the oldest Pod for session stickiness",
+        "Makes the Service reachable only from Pods running in the same namespace as the Service"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`Local` avoids the extra hop and SNAT, preserving source IPs, but nodes without local Pods drop the traffic."
+    },
+    {
+      "id": "k-net-24",
+      "q": "How do you make a Service send a client's requests to the same Pod each time?",
+      "options": [
+        "`sessionAffinity: ClientIP`",
+        "`externalTrafficPolicy: Local`",
+        "`publishNotReadyAddresses: true`",
+        "`clusterIP: None`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`sessionAffinity: ClientIP` keeps a client's connections on the same endpoint (timeout configurable)."
+    },
+    {
+      "id": "k-net-25",
+      "q": "Which object types back a Service's list of Pod addresses in current Kubernetes? (Select 2)",
+      "options": [
+        "EndpointSlice",
+        "Endpoints",
+        "IngressClass",
+        "PodDisruptionBudget"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "EndpointSlices are the scalable successor to Endpoints; the endpoints controller still maintains both for compatibility."
+    },
+    {
+      "id": "k-net-26",
+      "q": "From your laptop, how do you reach a ClusterIP Service `web` on port 80 for a quick test?",
+      "options": [
+        "`kubectl port-forward svc/web 8080:80`",
+        "`kubectl expose svc web --local`",
+        "`kubectl proxy svc/web`",
+        "`kubectl attach svc/web -p 80`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "`port-forward` tunnels a local port to the Service (via one of its Pods) through the API server."
+    },
+    {
+      "id": "k-net-27",
+      "q": "Where does a Pod's `/etc/resolv.conf` point for DNS by default (`dnsPolicy: ClusterFirst`)?",
+      "options": [
+        "The ClusterIP of the `kube-dns` Service",
+        "The node's own upstream DNS server",
+        "The API server's IP address",
+        "`127.0.0.1` inside the Pod"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "With ClusterFirst, the kubelet writes the kube-dns Service IP plus cluster search domains into the Pod's resolv.conf."
+    },
+    {
+      "id": "k-net-28",
+      "q": "Which `dnsPolicy` should a Pod with `hostNetwork: true` use to still resolve cluster Service names?",
+      "options": [
+        "`ClusterFirstWithHostNet`",
+        "`Default`",
+        "`None`",
+        "`ClusterFirst`"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Host-network Pods fall back to the node's DNS unless `dnsPolicy: ClusterFirstWithHostNet` is set."
+    },
+    {
+      "id": "k-net-29",
+      "q": "Which statement about the Kubernetes network model is true?",
+      "options": [
+        "Every Pod gets its own IP and can reach every other Pod without NAT",
+        "Pods share the node's IP and must use different ports",
+        "Pods can reach each other only through Services",
+        "Pods on different nodes need an Ingress or a NodePort Service before they can communicate"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "The model requires a flat network: each Pod has a unique IP and can talk to all Pods without NAT. The CNI plugin implements it."
+    },
+    {
+      "id": "k-net-30",
+      "q": "Which of these network plugins enforce NetworkPolicy? (Select 2)",
+      "options": [
+        "Calico",
+        "Cilium",
+        "Flannel on its own",
+        "kube-proxy"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Calico and Cilium enforce NetworkPolicy. Flannel alone provides connectivity only; kube-proxy isn't a CNI."
+    }
+  ]
+}
