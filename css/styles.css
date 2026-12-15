@@ -148,12 +148,16 @@ button.card:disabled { opacity: .55; }
 /* quiz */
 .quiz-top { display: flex; justify-content: space-between; align-items: center; }
 .quiz-code { font-weight: 700; color: var(--muted); text-align: right; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.progress-text { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.progress .meter { flex: 1; margin: 0; }
+.progress-text { flex: none; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress-text strong { color: var(--text); }
 .question { margin-top: 16px; padding: 18px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag {
   display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px;
   background: var(--accent-soft); color: var(--accent);
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tag.retry { background: var(--bad-soft); color: var(--bad); }
 .q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.45; margin: 12px 0; }
@@ -191,6 +195,11 @@ button.card:disabled { opacity: .55; }
 .answer-line { font-weight: 600; margin: 0 0 6px; }
 .explanation { margin: 0; }
 .kbd-hint { color: var(--muted); font-size: .8rem; text-align: center; }
+kbd {
+  font: 600 .75rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 2px 5px; margin: 0 1px; border: 1px solid var(--border); border-bottom-width: 2px;
+  border-radius: 5px; background: var(--surface); color: var(--text);
+}
 @media (hover: none) { .kbd-hint { display: none; } }
 
 /* done */
@@ -205,3 +214,33 @@ button.card:disabled { opacity: .55; }
 .done h3 { text-align: left; margin-top: 28px; }
 .hardest { text-align: left; padding: 0; list-style: none; display: grid; gap: 8px; }
 .hardest li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: .95rem; }
+
+/* phones: less nested padding, tighter type, and Next always within thumb reach */
+@media (max-width: 560px) {
+  .container { padding-left: 12px; padding-right: 12px; }
+  .top h1 { font-size: 1.6rem; }
+  .sub { font-size: .9rem; margin-bottom: 14px; }
+  .exam-list { gap: 10px; }
+  .exam-open { padding: 14px; gap: 2px; }
+  .exam-name { font-size: 1.05rem; line-height: 1.3; }
+  .exam-desc { font-size: .875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .exam-head { margin: 4px 0 8px; }
+  .exam-title { font-size: 1.3rem; }
+  .exam-head .exam-desc { -webkit-line-clamp: 3; }
+  .section { margin: 20px 0 8px; }
+  .rows { gap: 8px; }
+  .row { padding: 12px 14px; }
+  .row-sub { font-size: .85rem; }
+
+  .question { margin-top: 12px; padding: 0; background: none; border: none; }
+  .q-text { font-size: 1.05rem; margin: 10px 0 12px; }
+  .options { gap: 8px; }
+  .option { padding: 10px 12px; gap: 10px; font-size: .95rem; line-height: 1.4; }
+  .option .letter { width: 24px; height: 24px; font-size: .8rem; }
+  .reveal { padding: 12px; font-size: .95rem; }
+  .reveal .next {
+    position: sticky; bottom: max(12px, env(safe-area-inset-bottom));
+    box-shadow: 0 6px 20px rgb(0 0 0 / .18);
+  }
+  .question .primary { margin-top: 12px; }
+}

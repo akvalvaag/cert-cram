@@ -8,7 +8,9 @@ import * as hist from './history.js';
 import { renderLineChart, fmtDate } from './charts.js';
 
 const app = document.getElementById('app');
-const LETTERS = 'ABCDEFGHIJ';
+// Options are labelled 1, 2, 3... and picked with the number keys (the letters a, b, c... still work).
+const LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const LETTER_KEYS = 'abcdefghi';
 
 let exams = [];
 let view = { name: 'home' };
@@ -260,10 +262,7 @@ function renderQuiz() {
     <header class="quiz-top">${back.html}<span class="quiz-code">${esc(session.label)}</span></header>
     <div class="progress">
       ${meter(pct(session.mastered.length, session.total), 'Session progress')}
-      <div class="progress-text">
-        <span><strong>${session.mastered.length}</strong> / ${session.total} mastered</span>
-        <span>${session.queue.length} left in rotation</span>
-      </div>
+      <span class="progress-text" title="${session.mastered.length} of ${session.total} mastered, ${session.queue.length} left in rotation"><strong>${session.mastered.length}</strong>/${session.total} · ${session.queue.length} left</span>
     </div>
     <article class="question card">
       <div class="tags">
@@ -275,13 +274,13 @@ function renderQuiz() {
       <ol class="options">
         ${order.map((orig, k) => `
           <li><button class="option" data-pos="${k}" aria-pressed="false">
-            <span class="letter">${LETTERS[k]}</span><span class="opt-text">${fmt(q.options[orig])}</span>
+            <span class="letter">${LABELS[k]}</span><span class="opt-text">${fmt(q.options[orig])}</span>
           </button></li>`).join('')}
       </ol>
       ${multi ? '<button class="primary submit" disabled>Check answer</button>' : ''}
       <div class="reveal" hidden></div>
     </article>
-    <p class="kbd-hint">Keys: ${LETTERS.slice(0, order.length).split('').join(' ')} to answer${multi ? ', Enter to check' : ''} · Enter for next</p>
+    <p class="kbd-hint">Keys: <kbd>1</kbd>–<kbd>${order.length}</kbd> to ${multi ? 'select, <kbd>Enter</kbd> to check' : 'answer'} · <kbd>Enter</kbd> or <kbd>Space</kbd> for next · <kbd>↑</kbd><kbd>↓</kbd> to move</p>
   `));
   back.bind();
 
@@ -314,7 +313,7 @@ function renderQuiz() {
     reveal.className = `reveal ${correct ? 'ok' : 'bad'}`;
     reveal.replaceChildren(h(`
       <p class="verdict">${correct ? '✓ Correct' : '✗ Not quite. This one will come back later.'}</p>
-      ${correct ? '' : `<p class="answer-line">Answer: ${answer.map((k) => LETTERS[k]).sort().join(', ')}</p>`}
+      ${correct ? '' : `<p class="answer-line">Answer: ${answer.map((k) => LABELS[k]).sort().join(', ')}</p>`}
       <p class="explanation">${fmt(q.explanation)}</p>
       <button class="primary next">${isDone(updated) ? 'Finish' : 'Next question'}</button>
     `));
@@ -335,12 +334,32 @@ function renderQuiz() {
   submitBtn?.addEventListener('click', submit);
 
   keyHandler = (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const idx = LETTERS.indexOf(e.key.toUpperCase());
-    if (!answered && idx >= 0 && idx < optionBtns.length) { optionBtns[idx].click(); e.preventDefault(); }
-    else if (e.key === 'Enter') {
-      if (answered) { render(); e.preventDefault(); }
-      else if (multi && !submitBtn.disabled) { submit(); e.preventDefault(); }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const key = e.key.toLowerCase();
+    // Match the physical key too, so the numpad works with NumLock off and AZERTY digits work without Shift.
+    const code = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+    let idx = code ? Number(code[1]) - 1 : LABELS.indexOf(key);
+    if (idx < 0 && key.length === 1) idx = LETTER_KEYS.indexOf(key);
+    const confirmKey = key === 'enter' || key === ' ';
+    const onOption = optionBtns.includes(document.activeElement);
+
+    if (!answered && idx >= 0 && idx < optionBtns.length) {
+      optionBtns[idx].click();
+      e.preventDefault();
+    } else if (!answered && (key === 'arrowdown' || key === 'arrowup')) {
+      // Walk focus through the options; Space (or Enter on single-answer questions) picks the focused one.
+      const n = optionBtns.length;
+      const at = optionBtns.indexOf(document.activeElement);
+      const to = at < 0 ? (key === 'arrowdown' ? 0 : n - 1) : (at + (key === 'arrowdown' ? 1 : -1) + n) % n;
+      optionBtns[to].focus();
+      e.preventDefault();
+    } else if (confirmKey && answered) {
+      render();
+      e.preventDefault();
+    } else if (multi && !submitBtn.disabled && (key === 'enter' || (key === ' ' && !onOption))) {
+      // Enter always checks a multi-select answer; Space on a focused option toggles it instead.
+      submit();
+      e.preventDefault();
     }
   };
 }

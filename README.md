@@ -15,6 +15,8 @@ Progress is saved on your device (localStorage), and the app works offline once 
 - **Missed before.** A session made of every question you've ever got wrong.
 - **Spaced repetition.** A question you get right on the first try is scheduled for review after 1, 3, 7, 16, 35 and then 60 days, one step further each time you get it right again (Leitner boxes). A miss sends it back to the start. Due questions show up under *Review due questions*.
 - **Progress page.** Mastery per topic area, first-try accuracy per day (overall and per topic area), and the same data as a table.
+- **Keyboard shortcuts.** Press <kbd>1</kbd>–<kbd>9</kbd> (number row or numpad) to pick an option, <kbd>↑</kbd>/<kbd>↓</kbd> to move between options, and <kbd>Enter</kbd> or <kbd>Space</kbd> to go to the next question. On a multi-select question, the number keys toggle options and <kbd>Enter</kbd> checks the answer.
+- **Phone-friendly.** On small screens the layout tightens so a question and its options fit on one screen, and the *Next question* button stays in reach at the bottom.
 - **No giveaway answers.** The wrong options are written to be as specific as the right one. A test checks that the correct option is rarely the longest.
 
 ## Exams
