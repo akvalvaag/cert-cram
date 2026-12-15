@@ -1,0 +1,11 @@
+{
+  "name": "cert-cram",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PWA for cramming technical certification exams",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8080"
+  }
+}
